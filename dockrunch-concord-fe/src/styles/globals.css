@@ -1,0 +1,878 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========== LIGHT THEME (Default) - Scoped to themed pages only ========== */
+[data-theme="light"],
+.light-theme
+{
+	/* Status Colors (Universal) */
+	--success: #10b981;
+	--success-light: #d1fae5;
+	--danger: #ef4444;
+	--danger-light: #fee2e2;
+	--warning: #f59e0b;
+	--warning-light: #fef3c7;
+	--not_processed: #6d28d9;
+	--not_processed_light: #ede9fe;
+	--info: #3b82f6;
+	--info-light: #dbeafe;
+
+	/* Brand Colors */
+	--cortus-gold: #fbbf24;
+	--cortus-amber: #f59e0b;
+	--cortus-orange: #ea580c;
+	--cortus-blue: #0ea5e9;
+	--cortus-teal: #14b8a6;
+
+	/* Accent */
+	--accent-color: var(--cortus-gold);
+	--shadow-color: rgba(0, 0, 0, 0.1);
+	--cortus-primary: var(--cortus-gold);
+
+	/* Grayscale */
+	--gray-50: #f9fafb;
+	--gray-100: #f1f5f9;
+	--gray-200: #e2e8f0;
+	--gray-300: #cbd5e1;
+	--gray-400: #94a3b8;
+	--gray-500: #64748b;
+	--gray-600: #475569;
+	--gray-700: #334155;
+	--gray-800: #1e293b;
+	--gray-900: #0f172a;
+
+	/* Icons */
+	--icon-1003: #4f46e5;
+	--icon-docs: #0ea5e9;
+	--icon-upload: #10b981;
+	--icon-email: #f59e0b;
+
+	/* Sizing */
+	--navbarHeight: 70px;
+	--newPBg: #061C39;
+	--newSBg: #FFC000;
+	/* Light Theme Specific */
+	--primary: #061C39;
+	--primary-dark: #1d4ed8;
+	--primary-light: rgb(219, 234, 254);
+	--secondary: #FFC000;
+	--light: rgb(255, 255, 255);
+	--dark: #1e293b;
+	--sidebar-bg: #061C39;
+		--sidebar-txt: #061C39;
+	--text-primary: #334155;
+	--text-secondary: #64748b;
+	--text-tertiary: #94a3b8;
+	--bg-primary: #f3f3f3;
+	--bg-secondary: #e0e0e0;
+	--bg-tertiary: #d4d4d4;
+	--bg-main: #ffffff;
+	--bg-page: #f8fafc;
+	--border-color: #e2e8f0;
+	--box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+	--input-bg: #ffffff;
+	--input-border: #cbd5e1;
+	--input-text: #334155;
+	--button-bg: #2563eb;
+	--button-text: #ffffff;
+	--button-hover: #1d4ed8;
+}
+
+/* ========== DARK THEME ========== */
+[data-theme="dark"],
+.dark-theme
+{
+	/* Status Colors (Universal) */
+	--success: #10b981;
+	--success-light: #064e3b;
+	--danger: #ef4444;
+	--danger-light: #7f1d1d;
+	--warning: #f59e0b;
+	--warning-light: #78350f;
+	--not_processed: #a78bfa;
+	--not_processed_light: #3f2f8f;
+	--info: #3b82f6;
+	--info-light: #1e3a8a;
+
+	/* Brand Colors */
+	--cortus-gold: #fbbf24;
+	--cortus-amber: #f59e0b;
+	--cortus-orange: #ea580c;
+	--cortus-blue: #0ea5e9;
+	--cortus-teal: #14b8a6;
+
+	/* Accent */
+	--accent-color: var(--cortus-gold);
+	--shadow-color: rgba(0, 0, 0, 0.5);
+	--cortus-primary: var(--cortus-gold);
+
+	/* Grayscale (Inverted) */
+	--gray-50: #0f172a;
+	--gray-100: #1e293b;
+	--gray-200: #334155;
+	--gray-300: #475569;
+	--gray-400: #64748b;
+	--gray-500: #94a3b8;
+	--gray-600: #cbd5e1;
+	--gray-700: #e2e8f0;
+	--gray-800: #f1f5f9;
+	--gray-900: #f9fafb;
+
+	/* Icons */
+	--icon-1003: #818cf8;
+	--icon-docs: #38bdf8;
+	--icon-upload: #4ade80;
+	--icon-email: #facc15;
+
+	/* Sizing */
+	--navbarHeight: 70px;
+
+	/* Dark Theme Specific */
+	--primary: #3b82f6;
+	--newPBg: #3b82f6;
+	--primary-dark: #1e40af;
+	--primary-light: #1e3a8a;
+	--secondary: #94a3b8;
+	--light: #0f172a;
+	--dark: #f9fafb;
+	--sidebar-bg: #1e293b;
+--sidebar-txt: #1e293b;
+	--text-primary: #f1f5f9;
+	--text-secondary: #cbd5e1;
+	--text-tertiary: #94a3b8;
+	--bg-primary: #0f172a;
+	--bg-secondary: #1e293b;
+	--bg-tertiary: #334155;
+	--bg-main: #1e293b;
+	--bg-page: #0f172a;
+	--border-color: #334155;
+	--box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+	--input-bg: #1e293b;
+	--input-border: #475569;
+	--input-text: #f1f5f9;
+	--button-bg: #3b82f6;
+	--button-text: #ffffff;
+	--button-hover: #2563eb;
+}
+
+/* ========== FINANCIAL GREEN THEME ========== */
+[data-theme="financial"],
+.financial-theme
+{
+	/* Status Colors (Universal) */
+	--success: #10b981;
+	--success-light: #d1fae5;
+	--danger: #ef4444;
+	--danger-light: #fee2e2;
+	--warning: #f59e0b;
+	--warning-light: #fef3c7;
+	--not_processed: #6d28d9;
+	--not_processed_light: #ede9fe;
+	--info: #3b82f6;
+	--info-light: #dbeafe;
+
+	/* Brand Colors */
+	--cortus-gold: #fbbf24;
+	--cortus-amber: #f59e0b;
+	--cortus-orange: #ea580c;
+	--cortus-blue: #0ea5e9;
+	--cortus-teal: #14b8a6;
+
+	/* Financial Green Specific */
+	--financial-green-50: #f0fdf4;
+	--financial-green-100: #dcfce7;
+	--financial-green-200: #bbf7d0;
+	--financial-green-300: #86efac;
+	--financial-green-400: #4ade80;
+	--financial-green-500: #22c55e;
+	--financial-green-600: #16a34a;
+	--financial-green-700: #15803d;
+	--financial-green-800: #166534;
+	--financial-green-900: #145231;
+
+	/* Financial Green Dark Variant */
+	--financial-green-dark: #0d5a2e;
+
+	/* Accent */
+	--accent-color: #16a34a;
+	--shadow-color: rgba(22, 163, 74, 0.15);
+	--cortus-primary: #16a34a;
+
+	/* Grayscale */
+	--gray-50: #f9fafb;
+	--gray-100: #f1f5f9;
+	--gray-200: #e2e8f0;
+	--gray-300: #cbd5e1;
+	--gray-400: #94a3b8;
+	--gray-500: #64748b;
+	--gray-600: #475569;
+	--gray-700: #334155;
+	--gray-800: #1e293b;
+	--gray-900: #0f172a;
+
+	/* Icons */
+	--icon-1003: #16a34a;
+	--icon-docs: #0ea5e9;
+	--icon-upload: #10b981;
+	--icon-email: #f59e0b;
+
+	/* Sizing */
+	--navbarHeight: 70px;
+
+	/* Financial Theme Specific */
+	--primary: #16a34a;
+	--newPBg: #16a34a;
+	--primary-dark: #15803d;
+	--primary-light: #dcfce7;
+	--secondary: #0d5a2e;
+	--light: #f5fff8;
+	--dark: #1e293b;
+	--sidebar-bg: #15803d;
+	--sidebar-txt: #f5fff8;
+	--text-primary: #0d5a2e;
+	--text-secondary: #16a34a;
+	--text-tertiary: #22c55e;
+	--bg-primary: #f0fdf4;
+	--bg-secondary: #dcfce7;
+	--bg-tertiary: #bbf7d0;
+	--bg-main: #ffffff;
+	--bg-page: #f5fff8;
+	--border-color: #86efac;
+	--box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15);
+	--input-bg: #ffffff;
+	--input-border: #bbf7d0;
+	--input-text: #0d5a2e;
+	--button-bg: #16a34a;
+	--button-text: #ffffff;
+	--button-hover: #15803d;
+}
+
+*
+{
+	box-sizing: border-box;
+	text-rendering: optimizeLegibility;
+}
+
+body
+{
+	line-height: 1.5;
+	display: block;
+	min-height: 100vh;
+	width: 100%;
+	position: relative;
+	margin: 0;
+	padding: 0;
+	font-family: Inter, system-ui, Arial, Helvetica, sans-serif;
+	background-color: var(--bg-page);
+	color: var(--text-primary);
+	transition: background-color 0.3s ease, color 0.3s ease;
+
+	/* Responsive sizing tokens */
+	--radius-sm: 0.25rem;
+	--radius-md: 0.375rem;
+	--radius-lg: 0.5rem;
+
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.25rem;
+	--space-6: 1.5rem;
+
+	/* Button sizing (used by modules) */
+	--btn-font: clamp(0.82rem, 0.9vw, 0.95rem);
+	--btn-px: clamp(0.75rem, 1.4vw, 1rem);
+	--btn-py: clamp(0.5rem, 0.9vw, 0.625rem);
+	--btn-h: 2.25rem;
+}
+
+body>div
+{
+	font-family: Inter, system-ui, Arial, Helvetica, sans-serif;
+	width: 100%;
+	background-color: var(--gray-100);
+}
+
+#__next
+{
+	width: 100%;
+	min-height: 100vh;
+}
+
+main
+{
+	flex-grow: 1;
+	height: 100%;
+	overflow: auto;
+	position: relative;
+}
+
+img
+{
+	height: auto;
+}
+
+a
+{
+	text-decoration: none !important;
+}
+
+#chatbot-icon
+{
+	position: fixed;
+	z-index: 20;
+	bottom: 20px;
+	right: 20px;
+	width: 60px;
+	height: 45px;
+	background-color: var(--primary);
+	border-radius: 20px 20px 20px 5px;
+	-webkit-border-radius: 20px 20px 20px 5px;
+	-moz-border-radius: 20px 20px 20px 5px;
+	-ms-border-radius: 20px 20px 20px 5px;
+	-o-border-radius: 20px 20px 20px 5px;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+#chatbot-icon::before
+{
+	content: 'Ask AI';
+	font-size: 13px;
+	color: white;
+}
+
+#layout
+{
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: row;
+	align-items: flex-start;
+}
+
+#sidebar
+{
+	width: 280px;
+	min-width: 280px;
+	flex: 0 0 280px;
+	background-color: var(--sidebar-bg);
+	color: white;
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+	height: 100dvh;
+	max-height: 100dvh;
+	min-height: 0;
+	overflow: hidden;
+	transition: all 0.3s;
+	-webkit-transition: all 0.3s;
+	-moz-transition: all 0.3s;
+	-ms-transition: all 0.3s;
+	-o-transition: all 0.3s;
+}
+
+#sidebarLogo
+{
+	max-width: 150px;
+	max-height: 70px;
+	margin: auto;
+}
+
+.tabs
+{
+	display: inline-flex;
+	width: 100%;
+	justify-content: flex-start;
+	align-items: center;
+	background-color: var(--bg-primary);
+	border-bottom: 1px solid var(--border-color);
+	padding: 0 1rem;
+}
+
+.tabs>a
+{
+	padding: 0.5rem 1rem;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	color: var(--text-secondary);
+	text-decoration: none;
+	font-size: 0.875rem;
+	border-bottom: 2px solid transparent;
+	transition: all 0.2s;
+	-webkit-transition: all 0.2s;
+	-moz-transition: all 0.2s;
+	-ms-transition: all 0.2s;
+	-o-transition: all 0.2s;
+}
+
+.tabs>a.active
+{
+	color: var(--primary);
+	border-bottom-color: var(--primary);
+	font-weight: 500;
+}
+
+.tabs>a:hover
+{
+	color: var(--primary);
+}
+
+.content
+{
+	padding: 1.5rem;
+	background-color: var(--light);
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.actionButton
+{
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	background-color: var(--primary);
+	color: white;
+	border: none;
+	border-radius: 0.375rem;
+	padding: 0.625rem 1rem;
+	font-weight: 500;
+	font-size: 0.875rem;
+	cursor: pointer;
+	transition: background-color 0.2s;
+	-webkit-transition: background-color 0.2s;
+	-moz-transition: background-color 0.2s;
+	-ms-transition: background-color 0.2s;
+	-o-transition: background-color 0.2s;
+	-webkit-border-radius: 0.375rem;
+	-moz-border-radius: 0.375rem;
+	-ms-border-radius: 0.375rem;
+	-o-border-radius: 0.375rem;
+}
+
+.actionButton:hover
+{
+	background-color: var(--primary-dark);
+}
+
+.actionButton:active
+{
+	position: relative;
+	top: 2px
+}
+
+.actionButton svg
+{
+	font-size: 1rem;
+}
+
+.actionButton:disabled
+{
+	opacity: 0.75;
+	cursor: not-allowed;
+}
+
+.status
+{
+	display: inline-block;
+	padding: 0.25rem 0.5rem;
+	border-radius: 0.25rem;
+	font-size: 0.75rem;
+	font-weight: 500;
+	-webkit-border-radius: 0.25rem;
+	-moz-border-radius: 0.25rem;
+	-ms-border-radius: 0.25rem;
+	-o-border-radius: 0.25rem;
+}
+
+/* Status Colors */
+.statusNew
+{
+	background-color: var(--info-light);
+	color: var(--info);
+}
+
+.statusInProgress
+{
+	background-color: var(--warning-light);
+	color: var(--warning);
+}
+
+.statusCompleted
+{
+	background-color: var(--success-light);
+	color: var(--success);
+}
+
+.statusRejected
+{
+	background-color: var(--danger-light);
+	color: var(--danger);
+}
+
+.statusDefault
+{
+	background-color: #e2e8f0;
+	color: #2d3748;
+}
+
+.spinner
+{
+	border: 4px solid rgba(0, 0, 0, 0.1);
+	border-radius: 50%;
+	border-top: 4px solid #3498db;
+	width: 40px;
+	height: 40px;
+	animation: spin 1s linear infinite;
+	-webkit-animation: spin 1s linear infinite;
+}
+
+@keyframes spin
+{
+	to
+	{
+		transform: rotate(360deg);
+		-webkit-transform: rotate(360deg);
+		-moz-transform: rotate(360deg);
+		-ms-transform: rotate(360deg);
+		-o-transform: rotate(360deg);
+	}
+}
+
+.react-transform-component
+{
+	cursor: grab;
+}
+
+.react-transform-component:active
+{
+	cursor: grabbing;
+}
+
+.bulkMenuSelect__option--is-selected
+{
+	background-color: var(--primary-light) !important;
+	color: var(--dark) !important;
+}
+
+/* Crotus.css */
+.cortus-chat-container
+{
+	width: 370px;
+	height: 500px;
+	position: fixed;
+	bottom: 90px;
+	right: 20px;
+	z-index: 1000;
+	display: flex;
+	flex-direction: column;
+	background-color: var(--bg-primary);
+	border: 1px solid var(--border-color);
+	border-radius: 0.5rem;
+	box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+	overflow: hidden;
+	font-family: Inter, system-ui, Arial, Helvetica, sans-serif;
+}
+
+.cortus-chat-header
+{
+	padding: 1rem;
+	background-color: var(--bg-secondary);
+	border-bottom: 1px solid var(--border-color);
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.cortus-chat-header h2
+{
+	margin: 0;
+	font-size: 1.125rem;
+	font-weight: 600;
+	color: var(--text-primary);
+}
+
+.cortus-chat-close-btn
+{
+	background: none;
+	border: none;
+	font-size: 1.25rem;
+	cursor: pointer;
+	color: var(--text-secondary);
+	padding: 0;
+	line-height: 1;
+}
+
+.cortus-chat-close-btn:hover
+{
+	color: var(--text-primary);
+}
+
+.cortus-chat-messages
+{
+	flex-grow: 1;
+	padding: 1rem;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.cortus-message
+{
+	display: flex;
+	flex-direction: column;
+	max-width: 80%;
+}
+
+.cortus-message-sender
+{
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: var(--text-secondary);
+	margin-bottom: 0.25rem;
+}
+
+.cortus-message-text
+{
+	padding: 0.75rem 1rem;
+	border-radius: 0.75rem;
+	font-size: 0.875rem;
+	line-height: 1.4;
+}
+
+.cortus-message.user
+{
+	align-self: flex-end;
+	align-items: flex-end;
+}
+
+.cortus-message.user .cortus-message-text
+{
+	background-color: var(--primary);
+	color: white;
+	border-bottom-right-radius: 0.25rem;
+}
+
+.cortus-message.ai
+{
+	align-self: flex-start;
+	align-items: flex-start;
+}
+
+.cortus-message.ai .cortus-message-text
+{
+	background-color: var(--bg-tertiary);
+	color: var(--text-primary);
+	border-bottom-left-radius: 0.25rem;
+}
+
+.cortus-chat-input-form
+{
+	display: flex;
+	padding: 0.75rem;
+	border-top: 1px solid var(--border-color);
+	background-color: var(--bg-primary);
+}
+
+.cortus-chat-input
+{
+	flex-grow: 1;
+	border: 1px solid var(--border-color);
+	border-radius: 0.375rem;
+	padding: 0.625rem 0.75rem;
+	font-size: 0.875rem;
+	background-color: var(--light);
+	color: var(--text-primary);
+	transition: border-color 0.2s;
+	-webkit-transition: border-color 0.2s;
+	-moz-transition: border-color 0.2s;
+	-ms-transition: border-color 0.2s;
+	-o-transition: border-color 0.2s;
+}
+
+.cortus-chat-input:focus
+{
+	outline: none;
+	border-color: var(--primary);
+	box-shadow: 0 0 0 2px var(--primary-light);
+}
+
+.cortus-chat-input::placeholder
+{
+	color: var(--gray-400);
+}
+
+.cortus-chat-input:disabled
+{
+	background-color: var(--gray-100);
+	cursor: not-allowed;
+}
+
+.cortus-chat-send-btn
+{
+	margin-left: 0.5rem;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	background-color: var(--primary);
+	color: white;
+	border: none;
+	border-radius: 0.375rem;
+	padding: 0.625rem 1rem;
+	font-weight: 500;
+	font-size: 0.875rem;
+	cursor: pointer;
+	transition: background-color 0.2s;
+	-webkit-transition: background-color 0.2s;
+	-moz-transition: background-color 0.2s;
+	-ms-transition: background-color 0.2s;
+	-o-transition: background-color 0.2s;
+}
+
+.cortus-chat-send-btn:hover
+{
+	background-color: var(--primary-dark);
+}
+
+.cortus-chat-send-btn:disabled
+{
+	opacity: 0.75;
+	cursor: not-allowed;
+}
+
+.cortus-typing-indicator
+{
+	display: flex;
+	align-items: center;
+	padding: 0.75rem 1rem;
+}
+
+.cortus-typing-indicator span
+{
+	height: 8px;
+	width: 8px;
+	background-color: var(--gray-400);
+	border-radius: 50%;
+	display: inline-block;
+	margin: 0 2px;
+	animation: cortus-typing-animation 1.4s infinite ease-in-out both;
+	-webkit-animation: cortus-typing-animation 1.4s infinite ease-in-out both;
+}
+
+.cortus-typing-indicator span:nth-child(1)
+{
+	animation-delay: -0.32s;
+}
+
+.cortus-typing-indicator span:nth-child(2)
+{
+	animation-delay: -0.16s;
+}
+
+/* ========== TABLE STYLING FOR ALL THEMES ========== */
+
+/* Dark theme table handling - when table cells have white/light backgrounds */
+[data-theme="dark"] table tr[style*="background-color: white"],
+[data-theme="dark"] table tr[style*="background-color: #fff"],
+[data-theme="dark"] table tr[style*="background-color: rgb(255"],
+.dark-theme table tr[style*="background-color: white"],
+.dark-theme table tr[style*="background-color: #fff"],
+.dark-theme table tr[style*="background-color: rgb(255"] {
+	color: #000000 !important;
+}
+
+[data-theme="dark"] table tr[style*="background-color: white"] td,
+[data-theme="dark"] table tr[style*="background-color: #fff"] td,
+[data-theme="dark"] table tr[style*="background-color: rgb(255"] td,
+.dark-theme table tr[style*="background-color: white"] td,
+.dark-theme table tr[style*="background-color: #fff"] td,
+.dark-theme table tr[style*="background-color: rgb(255"] td {
+	color: #000000 !important;
+}
+
+/* Generic light background text fix for dark theme */
+[data-theme="dark"] [style*="background-color: white"],
+[data-theme="dark"] [style*="background-color: #fff"],
+[data-theme="dark"] [style*="background-color: rgb(255"] {
+	color: #000000 !important;
+}
+
+[data-theme="dark"] [style*="background-color: white"] *,
+[data-theme="dark"] [style*="background-color: #fff"] *,
+[data-theme="dark"] [style*="background-color: rgb(255"] * {
+	color: #000000 !important;
+}
+
+@keyframes cortus-typing-animation
+{
+
+	0%,
+	80%,
+	100%
+	{
+		transform: scale(0);
+		-webkit-transform: scale(0);
+		-moz-transform: scale(0);
+		-ms-transform: scale(0);
+		-o-transform: scale(0);
+	}
+
+	40%
+	{
+		transform: scale(1.0);
+		-webkit-transform: scale(1.0);
+		-moz-transform: scale(1.0);
+		-ms-transform: scale(1.0);
+		-o-transform: scale(1.0);
+	}
+}
+
+/* ========== DEFAULT ROOT STYLES (for public pages: home, login, register, agent-onboarding) ========== */
+:root {
+	/* Use default CSS without theme variables for public pages */
+	--success: #10b981;
+	--success-light: #d1fae5;
+	--danger: #ef4444;
+	--danger-light: #fee2e2;
+	--warning: #f59e0b;
+	--warning-light: #fef3c7;
+	--not_processed: #6d28d9;
+	--not_processed_light: #ede9fe;
+	--info: #3b82f6;
+	--info-light: #dbeafe;
+
+	--cortus-gold: #fbbf24;
+	--cortus-amber: #f59e0b;
+	--cortus-orange: #ea580c;
+	--cortus-blue: #0ea5e9;
+	--cortus-teal: #14b8a6;
+
+	--accent-color: var(--cortus-gold);
+	--shadow-color: rgba(0, 0, 0, 0.1);
+	--cortus-primary: var(--cortus-gold);
+
+	--gray-50: #f9fafb;
+	--gray-100: #f1f5f9;
+	--gray-200: #e2e8f0;
+	--gray-300: #cbd5e1;
+	--gray-400: #94a3b8;
+	--gray-500: #64748b;
+	--gray-600: #475569;
+	--gray-700: #334155;
+	--gray-800: #1e293b;
+	--gray-900: #0f172a;
+
+	--icon-1003: #4f46e5;
+	--icon-docs: #0ea5e9;
+	--icon-upload: #10b981;
+	--icon-email: #f59e0b;
+
+	--navbarHeight: 70px;
+}

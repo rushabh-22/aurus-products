@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aurus">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — Convergence Queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#061C39;--navy-2:#0a2a52;--gold:#FFC000;
+  --surface:#f2f5fa;--white:#fff;--border:#e2e8f0;--border-dark:#cbd5e1;
+  --text-1:#0f172a;--text-2:#475569;--text-3:#94a3b8;--text-4:#cbd5e1;
+  --green:#10b981;--green-bg:#ecfdf5;--green-dk:#065f46;
+  --red:#ef4444;--red-bg:#fef2f2;--red-dk:#991b1b;
+  --amber:#f59e0b;--amber-bg:#fffbeb;--amber-dk:#92400e;
+  --blue:#3b82f6;--blue-bg:#eff6ff;--blue-dk:#1e40af;
+  --purple:#8b5cf6;--purple-bg:#f5f3ff;--purple-dk:#5b21b6;
+  --sidebar-w:228px;--hdr-h:60px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-1);display:flex;height:100vh;overflow:hidden;font-size:13px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column;padding:16px 22px 12px;gap:12px}
+
+/* ── PAGE HEADER ── */
+.pg-hdr{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.pg-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25)}
+.pg-icon svg{width:20px;height:20px;color:var(--amber)}
+.pg-eyebrow{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin-bottom:2px}
+.pg-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text-1);letter-spacing:-.4px}
+.pg-sub{font-size:11px;color:var(--text-3);margin-top:2px}
+.pg-sub b{color:var(--text-2)}
+.pg-actions{margin-left:auto;display:flex;gap:7px;align-items:center}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap}
+.btn svg{width:11px;height:11px}
+.btn-gold{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:800}.btn-gold:hover{filter:brightness(1.07)}
+.btn-navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}.btn-navy:hover{background:var(--navy-2)}
+.btn-ghost{background:var(--white);color:var(--text-2);border-color:var(--border)}.btn-ghost:hover{background:var(--surface)}
+.btn-green{background:var(--green-bg);color:var(--green-dk);border-color:#a7f3d0}.btn-green:hover{background:var(--green);color:#fff}
+.btn-amber{background:var(--amber-bg);color:var(--amber-dk);border-color:#fde68a}.btn-amber:hover{background:var(--amber);color:#fff}
+
+/* ── HERO STAT STRIP ── */
+.hero-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;flex-shrink:0}
+.hs-card{background:var(--white);border:1px solid var(--border);border-radius:11px;padding:11px 14px;border-top:3px solid}
+.hs-v{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text-1);line-height:1}
+.hs-l{font-size:8.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);margin-top:3px}
+.hs-d{font-size:9.5px;margin-top:4px}
+
+/* ── EXPLANATION BAR ── */
+.explain-bar{background:var(--amber-bg);border:1px solid #fde68a;border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.explain-bar svg{width:16px;height:16px;color:var(--amber-dk);flex-shrink:0}
+.explain-text{font-size:11px;color:var(--amber-dk);line-height:1.5;flex:1}
+.explain-text b{font-weight:700}
+
+/* ── SPLIT LAYOUT ── */
+.split{flex:1;display:grid;grid-template-columns:380px 1fr;gap:10px;overflow:hidden;min-height:0}
+
+/* ── LEFT: CLUSTER LIST ── */
+.cluster-panel{background:var(--white);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.cp-hdr{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0;background:var(--surface)}
+.cp-title{font-size:11px;font-weight:700;color:var(--text-1);flex:1}
+.cp-count{font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--amber-bg);color:var(--amber-dk);border:1px solid #fde68a}
+.cluster-scroll{flex:1;overflow-y:auto}
+.cluster-scroll::-webkit-scrollbar{width:3px}.cluster-scroll::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:3px}
+
+/* cluster type group headers */
+.cg-hdr{padding:7px 14px 4px;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--text-3);background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1}
+
+/* cluster item */
+.cluster-item{padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;position:relative}
+.cluster-item:last-child{border-bottom:none}
+.cluster-item:hover{background:#fafcff}
+.cluster-item.active{background:var(--amber-bg);border-left:3px solid var(--amber)}
+.cluster-item.resolved{opacity:.45}
+.ci-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.ci-badge{font-size:8px;font-weight:800;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.05em}
+.ci-vendor{font-size:11px;font-weight:600;color:var(--text-1);flex:1}
+.ci-age{font-size:9.5px;color:var(--text-3);font-family:'DM Mono',monospace}
+.ci-docs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px}
+.ci-doc-pill{font-size:8.5px;font-weight:700;padding:1px 7px;border-radius:12px;border:1px solid}
+.ci-conf{display:flex;align-items:center;gap:6px}
+.ci-conf-bar{flex:1;height:3px;border-radius:2px;background:var(--border);overflow:hidden}
+.ci-conf-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.ci-conf-pct{font-size:9px;font-weight:700;font-family:'DM Mono',monospace;flex-shrink:0}
+.ci-status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* ── RIGHT: DETAIL PANEL ── */
+.detail-panel{background:var(--white);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.dp-hdr{padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.dp-hdr-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.dp-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--text-1);flex:1}
+.dp-scroll{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.dp-scroll::-webkit-scrollbar{width:4px}.dp-scroll::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:4px}
+
+/* section sub-headers inside detail */
+.dp-sec-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--text-3);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+
+/* document cards inside detail */
+.doc-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.doc-type-block{font-size:9px;font-weight:800;padding:3px 8px;border-radius:6px;text-transform:uppercase;flex-shrink:0;margin-top:1px}
+.doc-meta{flex:1;min-width:0}
+.doc-id{font-family:'DM Mono',monospace;font-size:11px;font-weight:600;color:var(--text-1)}
+.doc-desc{font-size:10.5px;color:var(--text-2);margin-top:2px}
+.doc-fields{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:6px}
+.doc-field{display:flex;flex-direction:column;gap:0}
+.df-lbl{font-size:7.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3)}
+.df-val{font-family:'DM Mono',monospace;font-size:10.5px;font-weight:500;color:var(--text-1)}
+
+/* anchor suggestion card */
+.anchor-card{border:1px solid;border-radius:10px;padding:12px 14px;transition:all .2s;cursor:pointer;position:relative;overflow:hidden}
+.anchor-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 60%,rgba(255,255,255,.4));pointer-events:none}
+.anchor-card:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.anchor-card.high-conf{background:var(--green-bg);border-color:#a7f3d0}
+.anchor-card.mid-conf{background:var(--amber-bg);border-color:#fde68a}
+.anchor-card.low-conf{background:var(--red-bg);border-color:#fecaca}
+.anchor-card.selected{box-shadow:0 0 0 2px var(--blue)}
+.ac-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ac-conf-badge{font-size:12px;font-weight:800;font-family:'Syne',sans-serif}
+.ac-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.high-conf .ac-label{color:var(--green-dk)}.mid-conf .ac-label{color:var(--amber-dk)}.low-conf .ac-label{color:var(--red-dk)}
+.high-conf .ac-conf-badge{color:var(--green-dk)}.mid-conf .ac-conf-badge{color:var(--amber-dk)}.low-conf .ac-conf-badge{color:var(--red-dk)}
+.ac-po{font-family:'DM Mono',monospace;font-size:12px;font-weight:700;color:var(--text-1)}
+.ac-vendor{font-size:11px;color:var(--text-2);margin-top:2px}
+.ac-evidence{display:flex;flex-direction:column;gap:3px;margin-top:8px}
+.evidence-row{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-2)}
+.evidence-row svg{width:11px;height:11px;flex-shrink:0}
+.ev-match{color:var(--green)}.ev-warn{color:var(--amber)}.ev-miss{color:var(--red)}
+
+/* resolution actions */
+.resolve-actions{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:7px;flex-shrink:0;background:var(--white)}
+.resolve-actions .btn-green{flex:1;justify-content:center;font-size:12px}
+
+/* empty/placeholder state */
+.detail-placeholder{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;opacity:.45}
+.detail-placeholder svg{width:40px;height:40px;color:var(--text-4)}
+.detail-placeholder p{font-size:11px;color:var(--text-3);max-width:220px;line-height:1.6}
+
+/* ── RESOLVED TOAST ── */
+.resolved-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:var(--gold);padding:10px 20px;border-radius:20px;font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 6px 24px rgba(6,28,57,.35);z-index:500;opacity:0;pointer-events:none;transition:opacity .3s}
+.resolved-toast.show{opacity:1}
+
+/* DOC TYPE pill colors (shared) */
+.dt-inv{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.dt-grn{background:#f5f3ff;color:#5b21b6;border-color:#ddd6fe}
+.dt-bol{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.dt-pod{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}
+.dt-edi{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.dt-unk{background:var(--surface);color:var(--text-3);border-color:var(--border)}
+</style>
+</head>
+<body>
+<aside id="sidenav-root"></aside>
+<div class="main">
+  <div id="topnav-root"></div>
+  <div id="sorbar-root"></div>
+  <div class="content">
+
+    <!-- PAGE HEADER -->
+    <div class="pg-hdr">
+      <div class="pg-icon">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" stroke-width="1.5"/></svg>
+      </div>
+      <div>
+        <div class="pg-eyebrow">Reconcile · HITL Queue</div>
+        <div class="pg-title">Convergence Queue</div>
+        <div class="pg-sub">Documents without a PO anchor — <b>match, merge, or escalate</b>. This queue is always live.</div>
+      </div>
+      <div class="pg-actions">
+        <button class="btn btn-ghost" onclick="location.href='dokrunch-doc-inbox.html'">← Document Inbox</button>
+        <button class="btn btn-ghost" onclick="autoResolveAll()">⚡ Auto-resolve High Confidence</button>
+        <button class="btn btn-gold" onclick="location.href='dokrunch-matching-center.html'">
+          Send Resolved to Matching →
+        </button>
+      </div>
+    </div>
+
+    <!-- HERO STATS -->
+    <div class="hero-strip">
+      <div class="hs-card" style="border-top-color:var(--amber)">
+        <div class="hs-v" style="color:var(--amber)" id="count-open">23</div>
+        <div class="hs-l">Unanchored</div>
+        <div class="hs-d" style="color:var(--amber)">Need resolution</div>
+      </div>
+      <div class="hs-card" style="border-top-color:var(--green)">
+        <div class="hs-v" style="color:var(--green)">14</div>
+        <div class="hs-l">Resolved Today</div>
+        <div class="hs-d" style="color:var(--green)">+14 this batch</div>
+      </div>
+      <div class="hs-card" style="border-top-color:var(--blue)">
+        <div class="hs-v" style="color:var(--blue)">9</div>
+        <div class="hs-l">≥ 90% Confidence</div>
+        <div class="hs-d">Auto-resolvable</div>
+      </div>
+      <div class="hs-card" style="border-top-color:var(--purple)">
+        <div class="hs-v" style="color:var(--purple)">7</div>
+        <div class="hs-l">50–89% Confidence</div>
+        <div class="hs-d">Human review needed</div>
+      </div>
+      <div class="hs-card" style="border-top-color:var(--red)">
+        <div class="hs-v" style="color:var(--red)">7</div>
+        <div class="hs-l">No Match Found</div>
+        <div class="hs-d">Manual entry / new PO</div>
+      </div>
+      <div class="hs-card" style="border-top-color:var(--text-3)">
+        <div class="hs-v" style="color:var(--text-2)">4.2d</div>
+        <div class="hs-l">Avg Orphan Age</div>
+        <div class="hs-d">Oldest: 22 days</div>
+      </div>
+    </div>
+
+    <!-- EXPLAIN BAR -->
+    <div class="explain-bar">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.5"/></svg>
+      <div class="explain-text">
+        <b>What is the Convergence Queue?</b> Documents arrive without a PO anchor — an invoice with no matching PO, a GRN for a shipment not yet in the system, an EDI transaction with no cross-reference. DoKrunch holds them here, proposes anchor candidates using AI matching, and lets your team confirm or override. Once anchored, they <b>converge into their PO chain</b> and proceed to matching. This queue never empties in real operations — that's by design.
+      </div>
+    </div>
+
+    <!-- SPLIT BODY -->
+    <div class="split">
+
+      <!-- LEFT: CLUSTER LIST -->
+      <div class="cluster-panel">
+        <div class="cp-hdr">
+          <div class="cp-title">Unanchored Clusters</div>
+          <span class="cp-count" id="cp-count">23 open</span>
+          <select style="font-size:10.5px;border:1px solid var(--border);border-radius:6px;padding:3px 8px;background:var(--white);color:var(--text-2);font-family:'DM Sans',sans-serif;cursor:pointer" onchange="sortClusters(this.value)">
+            <option value="age">Sort: Oldest first</option>
+            <option value="conf">Sort: Highest confidence</option>
+            <option value="value">Sort: Highest value</option>
+          </select>
+        </div>
+        <div class="cluster-scroll" id="cluster-scroll"></div>
+      </div>
+
+      <!-- RIGHT: DETAIL -->
+      <div class="detail-panel" id="detail-panel">
+        <div id="detail-content">
+          <div class="detail-placeholder">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" stroke-width="1.5"/></svg>
+            <p>Select a cluster from the queue to view documents and anchor suggestions</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- RESOLVED TOAST -->
+<div class="resolved-toast" id="resolved-toast">
+  <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.5"/></svg>
+  <span id="resolved-msg">Cluster anchored — moving to matching</span>
+</div>
+
+<script src="sidenav-bar.js"></script>
+<script src="topnav-bar.js"></script>
+<script>
+
+var VENDORS = {
+  CM:{name:'Coastal Marine Supply Co.',code:'CM',color:'#185FA5'},
+  PL:{name:'Pacific Logistics Inc.',code:'PL',color:'#0F6E56'},
+  HS:{name:'Harbor Services Ltd.',code:'HS',color:'#BA7517'},
+  GF:{name:'Global Freight Solutions',code:'GF',color:'#534AB7'},
+  AC:{name:'Apex Container Services',code:'AC',color:'#065f46'},
+  WC:{name:'West Coast Terminal Ops',code:'WC',color:'#993C1D'},
+  UK:{name:'Unknown Vendor',code:'??',color:'#94a3b8'},
+};
+
+var CLUSTERS = [
+  /* ── HIGH CONFIDENCE (≥90) ── */
+  {id:'CVG-001',vendor:'CM',age:'1d',docs:[{type:'INV',id:'CMS-2024-9088',amt:31200,desc:'Invoice · Demurrage charges',fields:{date:'Dec 23, 2024',terms:'Net 30',ref:'BOL-2024-4798'}},{type:'BOL',id:'BOL-2024-4798',amt:null,desc:'Bill of Lading · CNSHA → USLAX',fields:{vessel:'Pacific Horizon MV',eta:'Dec 22'}}],anchors:[{poId:'PO-SLX-2024-1203',vendor:'CM',conf:94,confClass:'high-conf',evidence:[{match:true,txt:'Vendor match: Coastal Marine Supply Co.'},{match:true,txt:'BOL reference cross-matched'},{match:true,txt:'Amount within 2% tolerance'},{match:false,txt:'PO reference not on invoice'}]},{poId:'PO-SLX-2024-1198',vendor:'CM',conf:61,confClass:'mid-conf',evidence:[{match:true,txt:'Vendor match'},{match:false,txt:'Date range mismatch (+18 days)'},{match:false,txt:'BOL vessel differs'}]}]},
+  {id:'CVG-002',vendor:'PL',age:'2d',docs:[{type:'GRN',id:'GRN-2024-4181',amt:null,desc:'Goods receipt · 2 containers confirmed',fields:{qty:'2 FCL',warehouse:'USLGB-W1',inspector:'A. Rodriguez'}}],anchors:[{poId:'PO-SLX-2024-1241',vendor:'PL',conf:91,confClass:'high-conf',evidence:[{match:true,txt:'Vendor match: Pacific Logistics Inc.'},{match:true,txt:'Warehouse location matches'},{match:true,txt:'Container count matches expected'},{match:false,txt:'GRN date 3 days early'}]}]},
+  {id:'CVG-003',vendor:'GF',age:'4h',docs:[{type:'INV',id:'GFS-2024-1198',amt:8400,desc:'Supplemental storage · Dec 20–23',fields:{date:'Dec 23',ref:'GF-CTR-441'}}],anchors:[{poId:'PO-SLX-2024-1238',vendor:'GF',conf:96,confClass:'high-conf',evidence:[{match:true,txt:'Vendor ID: VND-GF-001 exact match'},{match:true,txt:'Contract reference matched'},{match:true,txt:'Amount within tolerance'},{match:true,txt:'Date range within PO period'}]}]},
+  {id:'CVG-004',vendor:'AC',age:'6h',docs:[{type:'INV',id:'ACS-2024-2299',amt:14800,desc:'Additional storage period',fields:{date:'Dec 23',period:'Dec 15–23'}},{type:'BOL',id:'BOL-2024-4801',amt:null,desc:'BOL · CMA CGM Bellini',fields:{vessel:'CMA CGM Bellini',port:'USNYC'}}],anchors:[{poId:'PO-SLX-2024-1232',vendor:'AC',conf:92,confClass:'high-conf',evidence:[{match:true,txt:'Vendor match: Apex Container Services'},{match:true,txt:'Vessel name matches PO logistics'},{match:true,txt:'Storage period within PO dates'},{match:false,txt:'BOL amount not on original PO'}]}]},
+  /* ── MID CONFIDENCE (50–89) ── */
+  {id:'CVG-005',vendor:'HS',age:'3d',docs:[{type:'INV',id:'HS-2024-1199',amt:31700,desc:'Second invoice · additional storage',fields:{date:'Dec 22',ref:'HS-2024-1104'}}],anchors:[{poId:'PO-SLX-2024-1219',vendor:'HS',conf:74,confClass:'mid-conf',evidence:[{match:true,txt:'Vendor match: Harbor Services Ltd.'},{match:true,txt:'Invoice references prior HS-2024-1104'},{match:false,txt:'Amount exceeds PO value by 12%'},{match:false,txt:'Second invoice not expected'}]},{poId:'PO-SLX-2024-1196',vendor:'HS',conf:44,confClass:'low-conf',evidence:[{match:true,txt:'Vendor match'},{match:false,txt:'PO closed — 75 days old'},{match:false,txt:'Date well outside PO period'}]}]},
+  {id:'CVG-006',vendor:'WC',age:'5d',docs:[{type:'GRN',id:'GRN-2024-4172',amt:null,desc:'Terminal receipt · Berth 12',fields:{berth:'Berth 12, LAMT',containers:'1 FCL'}}],anchors:[{poId:'PO-SLX-2024-1236',vendor:'WC',conf:68,confClass:'mid-conf',evidence:[{match:true,txt:'Vendor match: West Coast Terminal Ops'},{match:true,txt:'Berth location matches'},{match:false,txt:'GRN date 5 days after expected'},{match:false,txt:'Container count differs (1 vs 2 expected)'}]}]},
+  {id:'CVG-007',vendor:'CM',age:'12d',docs:[{type:'POD',id:'POD-2024-3122',amt:null,desc:'Late proof of delivery · holiday delay',fields:{signed:'M. Rodriguez',loc:'Long Beach Warehouse'}},{type:'BOL',id:'BOL-2024-4688',amt:null,desc:'Matching BOL from same shipment',fields:{vessel:'Pacific Glory',eta:'Dec 12'}}],anchors:[{poId:'PO-SLX-2024-1172',vendor:'CM',conf:82,confClass:'mid-conf',evidence:[{match:true,txt:'Vendor match: Coastal Marine Supply Co.'},{match:true,txt:'POD signatory matches vendor contact'},{match:true,txt:'BOL vessel on PO transit record'},{match:false,txt:'POD date 12 days late — holiday period'}]},{poId:'PO-SLX-2024-1187',vendor:'CM',conf:55,confClass:'mid-conf',evidence:[{match:true,txt:'Vendor match'},{match:false,txt:'PO-1187 already has POD'},{match:false,txt:'Vessel name differs'}]}]},
+  /* ── NO MATCH ── */
+  {id:'CVG-008',vendor:'UK',age:'22d',docs:[{type:'INV',id:'UNKNOWN-2024-0441',amt:12400,desc:'Invoice with no vendor code — faxed document',fields:{date:'Dec 01',method:'FAX/OCR'}}],anchors:[]},
+  {id:'CVG-009',vendor:'PL',age:'8d',docs:[{type:'EDI',id:'EDI-850-2024-0499',amt:24800,desc:'EDI 850 PO — no matching system PO found',fields:{type:'EDI 850',isa:'000000499',partner:'Pacific Logistics'}}],anchors:[]},
+];
+
+var _activeCluster = null;
+var _selectedAnchor = null;
+var _resolved = [];
+
+/* ── RENDER CLUSTER LIST ── */
+function renderClusters() {
+  var scroll = document.getElementById('cluster-scroll');
+  var groups = [
+    {label:'≥ 90% Confidence — Auto-resolvable', filter:function(c){return c.anchors.length && c.anchors[0].conf>=90}},
+    {label:'50–89% Confidence — Review recommended', filter:function(c){return c.anchors.length && c.anchors[0].conf>=50 && c.anchors[0].conf<90}},
+    {label:'No Anchor Found — Manual action required', filter:function(c){return !c.anchors.length}},
+  ];
+
+  scroll.innerHTML = groups.map(function(g) {
+    var items = CLUSTERS.filter(function(c){ return !_resolved.includes(c.id) && g.filter(c); });
+    if (!items.length) return '';
+    return '<div class="cg-hdr">'+g.label+'</div>' +
+      items.map(function(c) {
+        return renderClusterItem(c);
+      }).join('');
+  }).join('');
+
+  document.getElementById('cp-count').textContent = (CLUSTERS.length - _resolved.length) + ' open';
+  document.getElementById('count-open').textContent = CLUSTERS.length - _resolved.length;
+}
+
+function renderClusterItem(c) {
+  var v = VENDORS[c.vendor];
+  var topConf = c.anchors.length ? c.anchors[0].conf : 0;
+  var confColor = topConf>=90?'var(--green)':topConf>=50?'var(--amber)':'var(--red)';
+  var isActive = _activeCluster && _activeCluster.id === c.id;
+  var dotColor = topConf>=90?'var(--green)':topConf>=50?'var(--amber)':'var(--red)';
+
+  var docPills = c.docs.map(function(d) {
+    var dtCls = 'ci-doc-pill dt-'+(d.type.toLowerCase().substring(0,3));
+    return '<span class="'+dtCls+'">'+d.type+'</span>';
+  }).join('');
+
+  return '<div class="cluster-item'+(isActive?' active':'') + '" onclick="selectCluster(\''+c.id+'\')">' +
+    '<div class="ci-top">' +
+      '<div class="ci-status-dot" style="background:'+dotColor+'"></div>' +
+      '<div class="v-av-sm" style="width:22px;height:22px;border-radius:5px;background:'+v.color+';display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;flex-shrink:0">'+v.code+'</div>' +
+      '<span class="ci-vendor">'+v.name.split(' ').slice(0,2).join(' ')+'</span>' +
+      '<span class="ci-age">'+c.age+'</span>' +
+    '</div>' +
+    '<div class="ci-docs">'+docPills+'</div>' +
+    (topConf>0 ? '<div class="ci-conf"><span style="font-size:8px;color:var(--text-3);flex-shrink:0">Best match</span><div class="ci-conf-bar"><div class="ci-conf-fill" style="width:'+topConf+'%;background:'+confColor+'"></div></div><span class="ci-conf-pct" style="color:'+confColor+'">'+topConf+'%</span></div>' :
+     '<div style="font-size:9px;color:var(--red);font-weight:600">No anchor found</div>') +
+  '</div>';
+}
+
+/* ── RENDER DETAIL ── */
+function selectCluster(id) {
+  _activeCluster = CLUSTERS.find(function(c){return c.id===id});
+  _selectedAnchor = null;
+  renderClusters();
+  renderDetail();
+}
+
+function renderDetail() {
+  if (!_activeCluster) return;
+  var c = _activeCluster;
+  var v = VENDORS[c.vendor];
+
+  var docsHTML = c.docs.map(function(d) {
+    var typeClass = 'ct-'+d.type.toLowerCase().substring(0,3);
+    var dtCls = 'dt-'+(d.type.toLowerCase().substring(0,3));
+    var fieldsHTML = Object.entries(d.fields).map(function(kv){
+      return '<div class="doc-field"><div class="df-lbl">'+kv[0]+'</div><div class="df-val">'+kv[1]+'</div></div>';
+    }).join('');
+    return '<div class="doc-card">' +
+      '<div class="doc-type-block '+dtCls+'">'+d.type+'</div>' +
+      '<div class="doc-meta">' +
+        '<div class="doc-id">'+d.id+'</div>' +
+        '<div class="doc-desc">'+d.desc+(d.amt?'  ·  $'+d.amt.toLocaleString():'')+'</div>' +
+        '<div class="doc-fields">'+fieldsHTML+'</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  var anchorsHTML = c.anchors.length ? c.anchors.map(function(a, i) {
+    var isSelected = _selectedAnchor === i;
+    var evHTML = a.evidence.map(function(e) {
+      var icon = e.match
+        ? '<svg class="ev-match" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-width="2"/></svg>'
+        : '<svg class="ev-miss" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-width="2"/></svg>';
+      return '<div class="evidence-row">'+icon+e.txt+'</div>';
+    }).join('');
+    return '<div class="anchor-card '+a.confClass+(isSelected?' selected':'')+ '" onclick="selectAnchor('+i+')">' +
+      '<div class="ac-top">' +
+        '<div class="ac-conf-badge">'+a.conf+'%</div>' +
+        '<div><div class="ac-label">'+a.confClass.replace('-',' ')+'</div><div class="ac-po">'+a.poId+'</div><div class="ac-vendor">'+VENDORS[a.vendor].name+'</div></div>' +
+        (isSelected ? '<span style="margin-left:auto;font-size:9px;font-weight:700;color:var(--blue)">✓ Selected</span>' : '') +
+      '</div>' +
+      '<div class="ac-evidence">'+evHTML+'</div>' +
+    '</div>';
+  }).join('') :
+  '<div style="background:var(--red-bg);border:1px solid #fecaca;border-radius:10px;padding:14px;text-align:center;">' +
+    '<div style="font-size:13px;font-weight:700;color:var(--red-dk);margin-bottom:6px">No anchor found</div>' +
+    '<div style="font-size:11px;color:var(--red-dk);line-height:1.6">DoKrunch could not identify a matching PO.<br>Options: Create a new PO, link manually, or escalate to Finance.</div>' +
+    '<div style="display:flex;gap:8px;justify-content:center;margin-top:12px">' +
+      '<button class="btn btn-ghost" style="font-size:11px" onclick="location.href=\'dokrunch-po-dashboard.html\'">Create New PO</button>' +
+      '<button class="btn btn-ghost" style="font-size:11px;color:var(--red);border-color:var(--red)" onclick="escalate()">Escalate to Finance</button>' +
+    '</div>' +
+  '</div>';
+
+  document.getElementById('detail-content').innerHTML =
+    '<div class="dp-hdr">' +
+      '<div class="dp-hdr-row">' +
+        '<div class="dp-title">'+c.id+' · '+v.name.split(' ').slice(0,2).join(' ')+'</div>' +
+        '<span style="font-size:9.5px;color:var(--text-3);font-family:DM Mono,monospace">'+c.age+' old</span>' +
+      '</div>' +
+      '<div style="font-size:10.5px;color:var(--text-3)">'+c.docs.length+' document'+(c.docs.length>1?'s':'')+' in this cluster · No PO anchor confirmed yet</div>' +
+    '</div>' +
+    '<div class="dp-scroll">' +
+      '<div class="dp-sec-title">Documents in Cluster</div>' +
+      docsHTML +
+      '<div class="dp-sec-title" style="margin-top:4px">Anchor Candidates'+(c.anchors.length?' (AI-scored)':' — None found')+'</div>' +
+      anchorsHTML +
+    '</div>' +
+    '<div class="resolve-actions" id="resolve-actions">' +
+      (c.anchors.length ?
+        '<button class="btn btn-green" id="btn-anchor" onclick="resolveCluster()" '+(c.anchors.length&&_selectedAnchor===null?'disabled style="opacity:.45;cursor:not-allowed"':'')+'>' +
+          '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101" stroke-width="1.5"/></svg>' +
+          (_selectedAnchor!==null ? 'Anchor to '+c.anchors[_selectedAnchor].poId+' ✓' : 'Select an anchor above') +
+        '</button>' :
+        '<button class="btn btn-ghost" onclick="location.href=\'dokrunch-po-dashboard.html\'">Create New PO</button>'
+      ) +
+      '<button class="btn btn-ghost" onclick="skipCluster()">Skip →</button>' +
+      '<button class="btn btn-ghost" style="color:var(--amber);border-color:var(--amber)" onclick="escalate()">Flag &amp; Escalate</button>' +
+    '</div>';
+}
+
+function selectAnchor(i) {
+  _selectedAnchor = i;
+  renderDetail();
+}
+
+function resolveCluster() {
+  if (_selectedAnchor === null || !_activeCluster) return;
+  var a = _activeCluster.anchors[_selectedAnchor];
+  _resolved.push(_activeCluster.id);
+  showToast('Anchored to '+a.poId+' — cluster joining matching queue');
+  _activeCluster = null; _selectedAnchor = null;
+  renderClusters();
+  document.getElementById('detail-content').innerHTML = '<div class="detail-placeholder"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.5"/></svg><p>Cluster resolved ✓ Select next cluster to continue</p></div>';
+}
+
+function skipCluster() {
+  var ids = CLUSTERS.filter(function(c){return !_resolved.includes(c.id)}).map(function(c){return c.id});
+  var cur = ids.indexOf(_activeCluster ? _activeCluster.id : '');
+  var next = ids[(cur+1) % ids.length];
+  selectCluster(next);
+}
+
+function escalate() {
+  if (_activeCluster) {
+    showToast('Cluster '+_activeCluster.id+' escalated to Finance team');
+    _resolved.push(_activeCluster.id); _activeCluster = null;
+    renderClusters();
+    document.getElementById('detail-content').innerHTML = '<div class="detail-placeholder"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.5"/></svg><p>Escalated — select next</p></div>';
+  }
+}
+
+function autoResolveAll() {
+  var highConf = CLUSTERS.filter(function(c){ return !_resolved.includes(c.id) && c.anchors.length && c.anchors[0].conf>=90; });
+  highConf.forEach(function(c){ _resolved.push(c.id); });
+  showToast('Auto-resolved '+highConf.length+' high-confidence clusters');
+  _activeCluster = null; renderClusters();
+  document.getElementById('detail-content').innerHTML = '<div class="detail-placeholder"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.5"/></svg><p>High-confidence clusters resolved — '+highConf.length+' anchored</p></div>';
+}
+
+function sortClusters(by) { renderClusters(); }
+
+function showToast(msg) {
+  var t = document.getElementById('resolved-toast');
+  document.getElementById('resolved-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 3000);
+}
+
+/* ── INIT ── */
+renderClusters();
+
+DoKrunchNav.init({ active: 'convergence' });
+DoKrunchTopNav.init({
+  org: 'Sealogix LLC',
+  title: 'Convergence Queue',
+  crumbs: [{label:'Dashboard',href:'dokrunch-dashboard.html'},{label:'Convergence Queue'}],
+  search: 'Search clusters, documents…',
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,523 @@
+.userManagementSection {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sectionHeader {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.sectionHeader h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: var(--text-primary);
+}
+
+.sectionHeader p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.sectionCard {
+  background: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: clamp(0.9rem, 1.5vw, 1.2rem);
+  box-shadow: 0 12px 30px -24px var(--shadow-color);
+  display: grid;
+  gap: 0.8rem;
+}
+
+.sectionTitleWrap {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.06rem;
+  font-weight: 700;
+}
+
+.sectionHint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.userManagementSection :global(label) {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.userManagementSection :global(input),
+.userManagementSection :global(select),
+.userManagementSection :global(textarea) {
+  width: 100%;
+  min-height: 2.35rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--input-text);
+  font-size: 0.88rem;
+  padding: 0.55rem 0.7rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.userManagementSection :global(textarea) {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+.userManagementSection :global(input:focus),
+.userManagementSection :global(select:focus),
+.userManagementSection :global(textarea:focus) {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.userManagementSection :global(input::placeholder),
+.userManagementSection :global(textarea::placeholder) {
+  color: var(--text-tertiary);
+}
+
+.userManagementSection :global(table) {
+  border-collapse: collapse;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.userManagementSection :global(thead th) {
+  background: var(--primary-light);
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.userManagementSection :global(tbody tr:hover) {
+  background: var(--primary-light);
+}
+
+.userManagementSection :global(tbody td) {
+  color: var(--text-primary);
+}
+
+.validationMessage {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.validationInvalid {
+  color: var(--danger);
+}
+
+.validationValid {
+  color: var(--success);
+}
+
+.tableHeaderRow {
+  text-align: left;
+}
+
+.tableWrap {
+  margin-top: 0.65rem;
+  overflow: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 0.8rem;
+  background: var(--bg-main);
+}
+
+.tableRow {
+  border-top: 1px solid var(--border-color);
+}
+
+.tableCell {
+  padding: 0.65rem 0.55rem;
+  vertical-align: top;
+  white-space: normal;
+}
+
+.selectColumn {
+  width: 2.6rem;
+}
+
+.memberColumn {
+  min-width: 16rem;
+}
+
+.roleColumn {
+  min-width: 14rem;
+}
+
+.statusColumn {
+  min-width: 10rem;
+}
+
+.activityColumn {
+  min-width: 11rem;
+}
+
+.actionsColumn {
+  width: 4.4rem;
+}
+
+.memberPrimary {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+
+.memberSecondary {
+  margin: 0.2rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.roleBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.roleBadge {
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+}
+
+.statusToggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.statusChip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding: 0.16rem 0.52rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.statusChipActive {
+  color: var(--success);
+  border-color: var(--success);
+  background: var(--success-light);
+}
+
+.statusChipInactive {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-light);
+}
+
+.rowActions {
+  display: flex;
+  gap: 0.42rem;
+  flex-wrap: nowrap;
+}
+
+.iconActionButton {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.52rem;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.iconActionButton:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+.iconActionButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.iconDeleteButton {
+  color: var(--danger);
+}
+
+.iconDeleteButton:hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-light);
+}
+
+.bulkActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bulkActionButton {
+  border: 1px solid var(--border-color);
+  border-radius: 0.55rem;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  min-height: 2.15rem;
+  padding: 0.42rem 0.66rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bulkActionButton:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+.bulkActionButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bulkDangerButton {
+  color: var(--danger);
+}
+
+.bulkDangerButton:hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-light);
+}
+
+.bulkRoleControls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bulkRoleControls select {
+  min-width: 10rem;
+}
+
+.roleChecklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.roleOption {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.statusTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.statusTab {
+  border: 1px solid var(--border-color);
+  border-radius: 0.55rem;
+  min-height: 2.2rem;
+  padding: 0.42rem 0.7rem;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.statusTab:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+.statusTab:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.statusTabSelectedActive {
+  border-color: var(--success);
+  color: var(--success);
+  background: var(--success-light);
+}
+
+.statusTabSelectedInactive {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-light);
+}
+
+.otherRoles {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.userManagementSection :global(.text-gray-500),
+.userManagementSection :global(.text-gray-600) {
+  color: var(--text-secondary) !important;
+}
+
+.seatUsage {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.65rem;
+  background: var(--primary-light);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  padding: 0.62rem 0.8rem;
+}
+
+.seatUsageWarning {
+  border-color: #f97316;
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.errorMessage,
+.successMessage {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.errorMessage {
+  color: var(--danger);
+}
+
+.successMessage {
+  color: var(--success);
+}
+
+.editModalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.editModal {
+  width: min(740px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  background: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  box-shadow: 0 25px 60px -25px rgba(2, 6, 23, 0.55);
+  padding: 1.2rem;
+  display: grid;
+  gap: 0.95rem;
+}
+
+.editModalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.editModalTitle {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--text-primary);
+}
+
+.editModalClose {
+  border: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.editModalClose:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.modalActions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .sectionCard {
+    padding: 0.85rem;
+  }
+
+  .tableCell {
+    padding: 0.58rem 0.4rem;
+    font-size: 0.76rem;
+  }
+
+  .memberColumn {
+    min-width: 13rem;
+  }
+
+  .roleColumn {
+    min-width: 10.5rem;
+  }
+
+  .statusColumn,
+  .activityColumn {
+    min-width: 9rem;
+  }
+
+  .memberPrimary {
+    font-size: 0.8rem;
+  }
+
+  .memberSecondary {
+    font-size: 0.7rem;
+  }
+
+  .bulkRoleControls {
+    width: 100%;
+  }
+
+  .bulkRoleControls select {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .seatUsage {
+    padding: 0.55rem 0.65rem;
+  }
+}

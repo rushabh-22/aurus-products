@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — Document Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="sidenav-bar.js"></script>
+<script src="topnav-bar.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold-pale:#fff8e1;--gold-dim:#e6ac00;
+  --green-bg:#ecfdf5;--green-dk:#065f46;
+  --red-bg:#fef2f2;--red-dk:#991b1b;
+  --amber-bg:#fffbeb;--amber-dk:#92400e;
+  --blue-bg:#eff6ff;--blue-dk:#1e40af;
+  --purple-bg:#f5f3ff;--purple-dk:#5b21b6;
+  --teal:#0d9488;--teal-bg:#f0fdfa;
+}
+
+/* ── KPI ── */
+.kpi-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;background:var(--ka,var(--border))}
+.kpi-l{font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:5px}
+.kpi-v{font-size:20px;font-weight:600;letter-spacing:-.5px;color:var(--kc,var(--text-1))}
+.kpi-d{font-size:10px;margin-top:4px}.kpi-s{font-size:9.5px;color:var(--text-3);margin-top:2px}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--text-3)}
+
+/* ── FILTER BAR ── */
+.filter-bar{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:9px 14px;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fb-lbl{font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);white-space:nowrap}
+.fchip{padding:3px 10px;border-radius:20px;border:1px solid var(--border);font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;transition:all .15s;background:#fff;white-space:nowrap;user-select:none}
+.fchip:hover{border-color:var(--navy);color:var(--navy)}
+.fchip.active{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.fb-div{width:1px;height:18px;background:var(--border)}
+.fb-search{flex:1;min-width:180px;max-width:280px;position:relative}
+.fb-search input{width:100%;padding:6px 10px 6px 28px;border:1px solid var(--border);border-radius:7px;font-size:11.5px;color:var(--text-2);outline:none;font-family:'DM Sans',sans-serif;background:var(--surface);transition:border .15s}
+.fb-search input:focus{border-color:var(--navy);background:#fff}
+.fb-search svg{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:12px;height:12px;color:var(--text-3)}
+
+/* ── MAIN LAYOUT ── */
+.vault-layout{display:grid;grid-template-columns:1fr 320px;gap:14px}
+.doc-panel{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+
+/* ── DOC TABLE ── */
+.doc-table{width:100%;border-collapse:collapse}
+.doc-table th{padding:8px 12px;font-size:9px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);border-bottom:1px solid var(--border);background:#f8fafd;text-align:left;white-space:nowrap;position:sticky;top:0;z-index:2}
+.doc-table th.r{text-align:right}.doc-table th.c{text-align:center}
+.doc-table td{padding:0;border-bottom:1px solid var(--border);vertical-align:top}
+.doc-table tr:last-child td{border-bottom:none}
+.doc-table tr:hover td{background:#fafcff}
+.doc-table tr.expanded td{background:#f5f8ff}
+.tc{padding:9px 12px;display:flex;align-items:flex-start;min-height:44px}
+.tc-c{justify-content:center;align-items:center}.tc-r{justify-content:flex-end;align-items:center}.tc-mid{align-items:center}
+.mono{font-family:'DM Mono',monospace}
+
+/* Doc type icon */
+.doc-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;margin-right:8px;font-family:'DM Mono',monospace;border:1px solid}
+.di-po{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}
+.di-inv{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.di-grn{background:var(--purple-bg);color:var(--purple-dk);border-color:#ddd6fe}
+.di-bol{background:var(--amber-bg);color:var(--amber-dk);border-color:#fde68a}
+.di-pod{background:var(--teal-bg);color:var(--teal);border-color:#99f6e4}
+.di-edi{background:var(--gold-pale);color:#92650a;border-color:#fde68a}
+.di-other{background:var(--surface);color:var(--text-3);border-color:var(--border)}
+
+/* Confidence bar */
+.conf-bar-wrap{display:flex;flex-direction:column;gap:2px;min-width:70px}
+.conf-pct{font-size:10px;font-weight:600;font-family:'DM Mono',monospace}
+.conf-bar{height:3px;border-radius:2px;background:var(--border);overflow:hidden}
+.conf-fill{height:100%;border-radius:2px}
+
+/* Status badge */
+.doc-status{font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:4px;display:inline-flex;align-items:center}
+.ds-extracted{background:var(--green-bg);color:var(--green-dk)}
+.ds-pending{background:var(--amber-bg);color:var(--amber-dk)}
+.ds-processing{background:var(--blue-bg);color:var(--blue-dk)}
+.ds-failed{background:var(--red-bg);color:var(--red-dk)}
+.ds-edi{background:var(--gold-pale);color:#92650a}
+
+/* Expand btn */
+.expand-btn{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);flex-shrink:0;transition:all .15s}
+.expand-btn:hover{background:var(--surface);color:var(--navy)}
+.expand-btn svg{width:11px;height:11px;transition:transform .2s}
+.expand-btn.open svg{transform:rotate(180deg)}
+
+/* Extraction preview (expanded row) */
+.extract-row td{padding:0;border-bottom:1px solid var(--border)}
+.extract-inner{background:#f5f8ff;padding:12px 14px 14px 52px;border-top:1px dashed var(--border-dark)}
+.extract-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.extract-col{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.extract-col-title{font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:8px}
+.field-row{display:flex;justify-content:space-between;align-items:flex-start;padding:4px 0;border-bottom:1px solid var(--border);gap:8px;font-size:10.5px}
+.field-row:last-child{border-bottom:none}
+.field-key{color:var(--text-3);flex-shrink:0;font-size:10px}
+.field-val{font-family:'DM Mono',monospace;font-weight:500;color:var(--text-1);text-align:right;max-width:140px;font-size:10.5px}
+.chain-links{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chain-link{font-size:9px;padding:2px 7px;border-radius:4px;cursor:pointer;font-weight:600;font-family:'DM Mono',monospace;border:1px solid;transition:all .15s}
+.chain-link:hover{opacity:.75}
+
+/* Upload drop zone */
+.upload-zone{border:1.5px dashed var(--border-dark);border-radius:10px;padding:20px;text-align:center;cursor:pointer;transition:all .15s;background:var(--surface);margin-bottom:10px}
+.upload-zone:hover{border-color:var(--navy);background:#f0f4ff}
+.upload-icon{width:36px;height:36px;background:var(--navy);border-radius:9px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;color:var(--gold)}
+.upload-icon svg{width:18px;height:18px}
+.doc-type-chips{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.dtc{font-size:9.5px;padding:2px 7px;border-radius:4px;border:1px solid var(--border);color:var(--text-2);font-family:'DM Mono',monospace;background:#fff}
+
+/* Side panels */
+.side-stack{display:flex;flex-direction:column;gap:10px}
+.panel{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.panel-hdr{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.panel-title{font-size:12.5px;font-weight:600;color:var(--text-1)}
+.collapse-btn{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);margin-left:auto}
+.collapse-btn svg{width:11px;height:11px;transition:transform .25s}
+.collapse-btn.open svg{transform:rotate(-90deg)}
+.collapsible{transition:max-height .3s ease,opacity .25s ease;max-height:600px;overflow:hidden;opacity:1}
+.collapsible.collapsed{max-height:0;opacity:0}
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--border);font-size:11.5px}
+.stat-row:last-child{border-bottom:none}
+.stat-key{color:var(--text-2)}.stat-val{font-weight:600;font-family:'DM Mono',monospace}
+.prog-wrap{display:flex;align-items:center;gap:8px;padding:7px 14px;border-bottom:1px solid var(--border)}
+.prog-wrap:last-child{border-bottom:none}
+.prog-lbl{font-size:11px;flex:1;color:var(--text-2)}.prog-bar{width:70px;height:5px;border-radius:3px;background:var(--border);overflow:hidden}
+.prog-fill{height:100%;border-radius:3px}
+.prog-pct{font-size:10px;font-family:'DM Mono',monospace;font-weight:600;min-width:30px;text-align:right;color:var(--text-1)}
+
+/* Recent activity */
+.act-row{display:flex;align-items:flex-start;gap:8px;padding:9px 14px;border-bottom:1px solid var(--border);font-size:11px}
+.act-row:last-child{border-bottom:none}
+.act-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.act-body{flex:1;color:var(--text-2);line-height:1.5}
+.act-time{font-size:9.5px;color:var(--text-3);font-family:'DM Mono',monospace;flex:0 0 64px;text-align:right}
+
+.table-foot{padding:9px 14px;border-top:1px solid var(--border);background:#f8fafd;display:flex;align-items:center;gap:10px;font-size:11px;color:var(--text-3)}
+
+.btn-sm{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:all .15s}
+.btn-sm:hover{background:var(--surface)}.btn-sm svg{width:11px;height:11px}
+.btn-navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.btn-navy:hover{background:var(--navy-2)}
+
+.content{flex:1;overflow-y:auto;padding:18px 22px 24px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:10px}
+</style>
+</head>
+<body>
+<aside id="sidenav-root"></aside>
+<div class="main">
+  <div id="topnav-root"></div>
+  <div id="sorbar-root"></div>
+
+  <div class="content">
+
+    <!-- KPI -->
+    <div class="kpi-strip">
+      <div class="kpi" style="--ka:var(--navy)">
+        <div class="kpi-l">Total Documents</div><div class="kpi-v">342</div>
+        <div class="kpi-d up">↑ 28 this week</div><div class="kpi-s">Across all sources</div>
+      </div>
+      <div class="kpi" style="--ka:var(--green);--kc:var(--green)">
+        <div class="kpi-l">Extracted</div><div class="kpi-v">318</div>
+        <div class="kpi-d up">92.9% success rate</div><div class="kpi-s">AI-parsed fields</div>
+      </div>
+      <div class="kpi" style="--ka:var(--amber);--kc:var(--amber)">
+        <div class="kpi-l">Pending</div><div class="kpi-v">16</div>
+        <div class="kpi-d neu">In extraction queue</div><div class="kpi-s">Avg wait: 12s</div>
+      </div>
+      <div class="kpi" style="--ka:var(--red);--kc:var(--red)">
+        <div class="kpi-l">Failed</div><div class="kpi-v">8</div>
+        <div class="kpi-d dn">Low quality scans</div><div class="kpi-s">Requires re-upload</div>
+      </div>
+      <div class="kpi" style="--ka:var(--gold-dim)">
+        <div class="kpi-l">EDI Transactions</div><div class="kpi-v">41</div>
+        <div class="kpi-d up">↑ 6 today</div><div class="kpi-s">850 / 810 / 856</div>
+      </div>
+      <div class="kpi" style="--ka:var(--purple)">
+        <div class="kpi-l">Avg Confidence</div><div class="kpi-v">91.3%</div>
+        <div class="kpi-d up">↑ 0.8pt this week</div><div class="kpi-s">Field extraction score</div>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <span class="fb-lbl">Type</span>
+      <div class="fchip active" data-f="type" data-v="all" onclick="setFilter(this)">All</div>
+      <div class="fchip" data-f="type" data-v="PO" onclick="setFilter(this)">PO</div>
+      <div class="fchip" data-f="type" data-v="Invoice" onclick="setFilter(this)">Invoice</div>
+      <div class="fchip" data-f="type" data-v="GRN" onclick="setFilter(this)">GRN</div>
+      <div class="fchip" data-f="type" data-v="BOL" onclick="setFilter(this)">BOL</div>
+      <div class="fchip" data-f="type" data-v="POD" onclick="setFilter(this)">POD</div>
+      <div class="fchip" data-f="type" data-v="EDI" onclick="setFilter(this)">EDI</div>
+      <div class="fb-div"></div>
+      <span class="fb-lbl">Status</span>
+      <div class="fchip active" data-f="status" data-v="all" onclick="setFilter(this)">All</div>
+      <div class="fchip" data-f="status" data-v="extracted" onclick="setFilter(this)">Extracted</div>
+      <div class="fchip" data-f="status" data-v="pending" onclick="setFilter(this)">Pending</div>
+      <div class="fchip" data-f="status" data-v="failed" onclick="setFilter(this)">Failed</div>
+      <div class="fb-div"></div>
+      <div class="fb-search">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke-width="1.5"/></svg>
+        <input type="text" placeholder="Search doc ID, vendor, PO…" oninput="renderTable()">
+      </div>
+      <div style="margin-left:auto;display:flex;gap:6px">
+        <button class="btn-sm"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="1.5"/></svg>Export</button>
+        <button class="btn-sm btn-navy" onclick="document.getElementById('upload-modal').style.display='flex'">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-width="1.5"/></svg>
+          Upload Docs
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="vault-layout">
+
+      <!-- DOC TABLE -->
+      <div class="doc-panel">
+        <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+          <div style="font-size:13px;font-weight:600">Document Registry</div>
+          <div style="font-size:10px;color:var(--text-3)">All ingested documents · DoKrunch extraction engine</div>
+          <span style="margin-left:auto;font-size:10.5px;color:var(--text-3)">Showing <strong id="doc-count">0</strong> documents</span>
+        </div>
+        <div style="overflow-x:auto;max-height:calc(100vh - 320px);overflow-y:auto">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th style="width:24px"></th>
+                <th style="min-width:42px;text-align:center">Type</th>
+                <th style="min-width:150px">Document ID</th>
+                <th style="min-width:160px">Vendor</th>
+                <th style="min-width:100px">Linked PO</th>
+                <th class="r" style="min-width:90px">Amount</th>
+                <th class="c" style="min-width:90px">Confidence</th>
+                <th class="c" style="min-width:80px">Source</th>
+                <th class="c" style="min-width:80px">Status</th>
+                <th class="c" style="min-width:70px">Date</th>
+              </tr>
+            </thead>
+            <tbody id="doc-tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span>Click any row to preview extracted fields · 
+            <span style="color:var(--green);font-weight:600">318</span> extracted · 
+            <span style="color:var(--amber);font-weight:600">16</span> pending · 
+            <span style="color:var(--red);font-weight:600">8</span> failed
+          </span>
+        </div>
+      </div>
+
+      <!-- SIDE PANELS -->
+      <div class="side-stack">
+
+        <!-- Upload -->
+        <div class="panel">
+          <div class="panel-hdr"><div class="panel-title">Upload Documents</div></div>
+          <div style="padding:12px">
+            <div class="upload-zone" onclick="document.getElementById('upload-modal').style.display='flex'">
+              <div class="upload-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" stroke-width="1.5"/></svg></div>
+              <div style="font-size:12px;font-weight:500;color:var(--text-1);margin-bottom:3px">Drop files or click to upload</div>
+              <div style="font-size:10px;color:var(--text-3)">PDF, JPG, PNG, EDI · up to 20MB</div>
+              <div class="doc-type-chips">
+                <span class="dtc">PO</span><span class="dtc">Invoice</span><span class="dtc">GRN</span>
+                <span class="dtc">BOL</span><span class="dtc">POD</span><span class="dtc">EDI 810</span><span class="dtc">EDI 850</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Extraction Stats -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Extraction Stats</div>
+            <button class="collapse-btn" id="es-cb" onclick="togglePanel('es-body','es-cb')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="collapsible" id="es-body">
+            <div class="prog-wrap"><span class="prog-lbl">Purchase Orders</span><div class="prog-bar"><div class="prog-fill" style="width:100%;background:var(--blue)"></div></div><span class="prog-pct">100%</span></div>
+            <div class="prog-wrap"><span class="prog-lbl">Invoices</span><div class="prog-bar"><div class="prog-fill" style="width:94%;background:var(--green)"></div></div><span class="prog-pct">94%</span></div>
+            <div class="prog-wrap"><span class="prog-lbl">GRNs</span><div class="prog-bar"><div class="prog-fill" style="width:88%;background:var(--green)"></div></div><span class="prog-pct">88%</span></div>
+            <div class="prog-wrap"><span class="prog-lbl">BOL / ASN</span><div class="prog-bar"><div class="prog-fill" style="width:96%;background:var(--green)"></div></div><span class="prog-pct">96%</span></div>
+            <div class="prog-wrap"><span class="prog-lbl">POD</span><div class="prog-bar"><div class="prog-fill" style="width:91%;background:var(--amber)"></div></div><span class="prog-pct">91%</span></div>
+            <div class="prog-wrap"><span class="prog-lbl">EDI 810/850</span><div class="prog-bar"><div class="prog-fill" style="width:99%;background:var(--green)"></div></div><span class="prog-pct">99%</span></div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Recent Activity</div>
+            <button class="collapse-btn" id="ra-cb" onclick="togglePanel('ra-body','ra-cb')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="collapsible" id="ra-body">
+            <div class="act-row"><div class="act-dot" style="background:var(--green)"></div><div class="act-body">CMS-2024-8847 extracted · 94% confidence</div><div class="act-time">09:44</div></div>
+            <div class="act-row"><div class="act-dot" style="background:var(--gold)"></div><div class="act-body">EDI-850-2024-0445 ingested from WCT</div><div class="act-time">09:41</div></div>
+            <div class="act-row"><div class="act-dot" style="background:var(--green)"></div><div class="act-body">GRN-2024-4022 linked to PO-SLX-2024-1246</div><div class="act-time">09:38</div></div>
+            <div class="act-row"><div class="act-dot" style="background:var(--red)"></div><div class="act-body">BOL-HS-2024-0112 — scan quality too low</div><div class="act-time">09:31</div></div>
+            <div class="act-row"><div class="act-dot" style="background:var(--amber)"></div><div class="act-body">PLI-2024-0892 queued for extraction</div><div class="act-time">09:28</div></div>
+            <div class="act-row"><div class="act-dot" style="background:var(--green)"></div><div class="act-body">POD-2024-3001 matched to PLI-2024-0891</div><div class="act-time">09:22</div></div>
+          </div>
+        </div>
+
+        <!-- Doc by vendor -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Docs by Vendor</div>
+            <button class="collapse-btn" id="dbv-cb" onclick="togglePanel('dbv-body','dbv-cb')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="collapsible" id="dbv-body">
+            <div class="stat-row"><span class="stat-key">Coastal Marine</span><span class="stat-val">68</span></div>
+            <div class="stat-row"><span class="stat-key">Pacific Logistics</span><span class="stat-val">94</span></div>
+            <div class="stat-row"><span class="stat-key">Harbor Services</span><span class="stat-val">41</span></div>
+            <div class="stat-row"><span class="stat-key">Global Freight</span><span class="stat-val">52</span></div>
+            <div class="stat-row"><span class="stat-key">Apex Container</span><span class="stat-val">61</span></div>
+            <div class="stat-row"><span class="stat-key">West Coast Terminal</span><span class="stat-val">26</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div id="upload-modal" style="display:none;position:fixed;inset:0;background:rgba(6,28,57,.45);z-index:200;align-items:center;justify-content:center" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff;border-radius:16px;width:480px;overflow:hidden">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center">
+      <span style="font-size:14px;font-weight:600">Upload Documents</span>
+      <button style="margin-left:auto;width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:14px;color:var(--text-3)" onclick="document.getElementById('upload-modal').style.display='none'">✕</button>
+    </div>
+    <div style="padding:20px">
+      <div style="margin-bottom:12px">
+        <label style="font-size:10.5px;font-weight:500;color:var(--text-2);display:block;margin-bottom:4px">Associate with Vendor</label>
+        <select style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none">
+          <option>Coastal Marine Supply Co.</option><option>Pacific Logistics Inc.</option>
+          <option>Harbor Services Ltd.</option><option>Global Freight Solutions</option>
+          <option>Apex Container Services</option><option>West Coast Terminal Operations</option>
+        </select>
+      </div>
+      <div style="border:1.5px dashed var(--border-dark);border-radius:10px;padding:24px;text-align:center;background:var(--surface)">
+        <div style="width:36px;height:36px;background:var(--navy);border-radius:9px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;color:var(--gold)"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" stroke-width="1.5"/></svg></div>
+        <div style="font-size:13px;font-weight:500;margin-bottom:3px">Drop files here or click to upload</div>
+        <div style="font-size:10.5px;color:var(--text-3)">PDF, JPG, PNG, EDI 810/850 · up to 20MB each</div>
+      </div>
+    </div>
+    <div style="padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn-sm" onclick="document.getElementById('upload-modal').style.display='none'">Cancel</button>
+      <button class="btn-sm btn-navy">DoKrunch Document ↗</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var DOCS=[
+  {id:'PO-SLX-2024-1203',type:'PO',vendor:'Coastal Marine Supply Co.',vc:'#185FA5',vid:'CM',po:'—',amt:52400,conf:99,src:'Oracle',status:'extracted',date:'Dec 01',
+   fields:{general:{'PO Number':'PO-SLX-2024-1203','Issue Date':'Dec 01, 2024','Vendor':'Coastal Marine Supply Co.','Terms':'Net 30'},amounts:{'PO Value':'$52,400','Line Items':'2','Tax':'$0','Currency':'USD'},chain:['CMS-2024-8847','BOL-2024-4421']}},
+  {id:'CMS-2024-8847',type:'Invoice',vendor:'Coastal Marine Supply Co.',vc:'#185FA5',vid:'CM',po:'PO-SLX-2024-1203',amt:47325,conf:94,src:'Oracle',status:'extracted',date:'Dec 15',
+   fields:{general:{'Invoice #':'CMS-2024-8847','Type':'Demurrage','Date':'Dec 15, 2024','Due':'Jan 14, 2025'},amounts:{'Net Amt':'$47,325','Variance':'$5,075','PO Value':'$52,400'},chain:['PO-SLX-2024-1203','BOL-2024-4421']}},
+  {id:'CMS-2024-8823',type:'Invoice',vendor:'Coastal Marine Supply Co.',vc:'#185FA5',vid:'CM',po:'PO-SLX-2024-1198',amt:32450,conf:97,src:'SAP',status:'extracted',date:'Dec 08',
+   fields:{general:{'Invoice #':'CMS-2024-8823','Type':'Detention','Date':'Dec 08, 2024','Due':'Jan 07, 2025'},amounts:{'Net Amt':'$32,450','Tax':'$0'},chain:['PO-SLX-2024-1198','GRN-2024-3891','BOL-2024-4390']}},
+  {id:'GRN-2024-3891',type:'GRN',vendor:'Coastal Marine Supply Co.',vc:'#185FA5',vid:'CM',po:'PO-SLX-2024-1198',amt:null,conf:91,src:'Oracle',status:'extracted',date:'Nov 22',
+   fields:{general:{'GRN #':'GRN-2024-3891','Received':'Nov 22, 2024','Warehouse':'USLAX-W2','Inspector':'J. Martinez'},amounts:{'Qty Ordered':'1','Qty Received':'1','Condition':'Good'},chain:['PO-SLX-2024-1198','CMS-2024-8823']}},
+  {id:'BOL-2024-4421',type:'BOL',vendor:'Coastal Marine Supply Co.',vc:'#185FA5',vid:'CM',po:'PO-SLX-2024-1203',amt:null,conf:88,src:'Upload',status:'extracted',date:'Dec 08',
+   fields:{general:{'BOL #':'BOL-2024-4421','Carrier':'Pacific Horizon','Port':'USLAX','Container':'TCNU494392'},amounts:{'Weight':'18,400 kg','TEUs':'1','Seal':'PH-44291'},chain:['PO-SLX-2024-1203','CMS-2024-8847']}},
+  {id:'PLI-2024-0891',type:'Invoice',vendor:'Pacific Logistics Inc.',vc:'#0F6E56',vid:'PL',po:'PO-SLX-2024-1241',amt:55200,conf:98,src:'Coupa',status:'extracted',date:'Dec 12',
+   fields:{general:{'Invoice #':'PLI-2024-0891','Type':'Freight','Date':'Dec 12, 2024','Due':'Jan 19, 2025'},amounts:{'Net Amt':'$55,200','Tax':'$0'},chain:['PO-SLX-2024-1241','GRN-2024-4012','BOL-2024-4510']}},
+  {id:'POD-2024-3001',type:'POD',vendor:'Pacific Logistics Inc.',vc:'#0F6E56',vid:'PL',po:'PO-SLX-2024-1241',amt:null,conf:96,src:'Upload',status:'extracted',date:'Dec 14',
+   fields:{general:{'POD #':'POD-2024-3001','Signed By':'M. Rodriguez','Signed At':'Dec 14, 2024','Location':'Long Beach WH'},amounts:{'Items':'24','Condition':'Good','Signature':'Verified'},chain:['PO-SLX-2024-1241','PLI-2024-0891']}},
+  {id:'EDI-850-2024-0445',type:'EDI',vendor:'West Coast Terminal Ops.',vc:'#993C1D',vid:'WC',po:'PO-SLX-2024-1249',amt:24800,conf:99,src:'EDI',status:'extracted',date:'Dec 18',
+   fields:{general:{'Tx Type':'EDI 850','ISA #':'0000000445','Sender':'WCT-DUNS-889241','Date':'Dec 18, 2024'},amounts:{'PO Value':'$24,800','Segments':'18','Lines':'3'},chain:['PO-SLX-2024-1249']}},
+  {id:'EDI-810-2024-0891',type:'EDI',vendor:'West Coast Terminal Ops.',vc:'#993C1D',vid:'WC',po:'PO-SLX-2024-1236',amt:31200,conf:99,src:'EDI',status:'extracted',date:'Dec 19',
+   fields:{general:{'Tx Type':'EDI 810','ISA #':'0000000891','Sender':'WCT-DUNS-889241','Date':'Dec 19, 2024'},amounts:{'Invoice Value':'$31,200','PO Ref':'$28,100','Variance':'$3,100'},chain:['PO-SLX-2024-1236','WCT-2024-0891']}},
+  {id:'HS-2024-1104',type:'Invoice',vendor:'Harbor Services Ltd.',vc:'#BA7517',vid:'HS',po:'PO-SLX-2024-1219',amt:21100,conf:74,src:'NetSuite',status:'extracted',date:'Dec 08',
+   fields:{general:{'Invoice #':'HS-2024-1104','Type':'Storage','Date':'Dec 08, 2024','Due':'Jan 06, 2025'},amounts:{'Net Amt':'$21,100','Note':'No GRN linked'},chain:['PO-SLX-2024-1219']}},
+  {id:'BOL-HS-2024-0112',type:'BOL',vendor:'Harbor Services Ltd.',vc:'#BA7517',vid:'HS',po:'PO-SLX-2024-1219',amt:null,conf:0,src:'Upload',status:'failed',date:'Dec 10',
+   fields:{general:{'Error':'Scan quality too low','Resolution':'< 150 DPI','Action':'Re-upload required'},amounts:{},chain:[]}},
+  {id:'GFS-2024-1102',type:'Invoice',vendor:'Global Freight Solutions',vc:'#534AB7',vid:'GF',po:'PO-SLX-2024-1238',amt:68200,conf:99,src:'Oracle',status:'extracted',date:'Dec 14',
+   fields:{general:{'Invoice #':'GFS-2024-1102','Type':'Freight','Date':'Dec 14, 2024','Due':'Jan 07, 2025'},amounts:{'Net Amt':'$68,200','Tax':'$0','Match':'4W'},chain:['PO-SLX-2024-1238','GRN-2024-3991','BOL-2024-4498','POD-2024-2991']}},
+  {id:'ACS-2024-2201',type:'Invoice',vendor:'Apex Container Services',vc:'#065f46',vid:'AC',po:'PO-SLX-2024-1246',amt:42100,conf:92,src:'Coupa',status:'pending',date:'Dec 14',
+   fields:{general:{'Invoice #':'ACS-2024-2201','Type':'Freight','Status':'In queue'},amounts:{},chain:[]}},
+];
+
+var DOC_ICONS={PO:'di-po',Invoice:'di-inv',GRN:'di-grn',BOL:'di-bol',POD:'di-pod',EDI:'di-edi'};
+var SRC_COLORS={Oracle:'#fdf2f0 #b91c0c #fecaca',SAP:'#fef9c3 #92650a #fde68a',Coupa:'#ecfdf5 #065f46 #a7f3d0',NetSuite:'#eff6ff #1d4ed8 #bfdbfe',EDI:'#fff8e1 #92650a #fde68a',Upload:'#f5f3ff #5b21b6 #ddd6fe'};
+var filters={type:'all',status:'all'};
+var expanded={};
+
+function srcBadge(s){var c=(SRC_COLORS[s]||'#f1efeb #888780 #d3d1c7').split(' ');return '<span style="font-size:8.5px;font-weight:600;padding:1px 5px;border-radius:3px;background:'+c[0]+';color:'+c[1]+';border:1px solid '+c[2]+';font-family:DM Mono,monospace">'+s+'</span>';}
+function confColor(c){return c>=90?'var(--green)':c>=70?'var(--amber)':c>0?'var(--red)':'var(--text-4)';}
+
+function detailHTML(d){
+  var g=d.fields.general||{},a=d.fields.amounts||{},ch=d.fields.chain||[];
+  var gc='<div class="extract-col"><div class="extract-col-title">Document Fields</div>'+Object.keys(g).map(function(k){return '<div class="field-row"><span class="field-key">'+k+'</span><span class="field-val">'+g[k]+'</span></div>';}).join('')+'</div>';
+  var ac='<div class="extract-col"><div class="extract-col-title">Amounts &amp; Quantities</div>'+Object.keys(a).map(function(k){return '<div class="field-row"><span class="field-key">'+k+'</span><span class="field-val">'+a[k]+'</span></div>';}).join('')+(Object.keys(a).length===0?'<div style="font-size:10.5px;color:var(--text-4);padding:8px 0;text-align:center">No amount fields</div>':'')+'</div>';
+  var cc='<div class="extract-col"><div class="extract-col-title">Document Chain</div>'+
+    (ch.length?'<div class="chain-links">'+ch.map(function(c){var t=c.startsWith('PO-')?'#eff6ff #1e40af #bfdbfe':c.startsWith('GRN-')?'#f5f3ff #5b21b6 #ddd6fe':c.startsWith('BOL-')?'#fffbeb #92400e #fde68a':c.startsWith('POD-')?'#f0fdfa #0d9488 #99f6e4':'#ecfdf5 #065f46 #a7f3d0';var p=t.split(' ');return '<span class="chain-link" style="background:'+p[0]+';color:'+p[1]+';border-color:'+p[2]+'" onclick="location.href=\'dokrunch-po-dashboard.html\'">'+c+'</span>';}).join('')+'</div>':'<div style="font-size:10.5px;color:var(--text-4);padding:8px 0;text-align:center">No chain links</div>')+
+  '</div>';
+  return '<td colspan="10"><div class="extract-inner"><div class="extract-grid">'+gc+ac+cc+'</div></div></td>';
+}
+
+function setFilter(el){
+  var f=el.dataset.f,v=el.dataset.v;
+  filters[f]=v;
+  document.querySelectorAll('[data-f="'+f+'"]').forEach(function(c){c.classList.remove('active');});
+  el.classList.add('active');
+  renderTable();
+}
+
+function renderTable(){
+  var q=(document.querySelector('.fb-search input')||{value:''}).value.toLowerCase();
+  var data=DOCS.filter(function(d){
+    if(filters.type!=='all'&&d.type!==filters.type)return false;
+    if(filters.status!=='all'&&d.status!==filters.status)return false;
+    if(q&&!(d.id.toLowerCase().includes(q)||d.vendor.toLowerCase().includes(q)||(d.po||'').toLowerCase().includes(q)))return false;
+    return true;
+  });
+  document.getElementById('doc-count').textContent=data.length;
+  var tbody=document.getElementById('doc-tbody');
+  tbody.innerHTML='';
+  data.forEach(function(d){
+    var isExp=expanded[d.id];
+    var tr=document.createElement('tr');
+    if(isExp)tr.classList.add('expanded');
+    var statusCls={extracted:'ds-extracted',pending:'ds-pending',processing:'ds-processing',failed:'ds-failed',edi:'ds-edi'}[d.status]||'ds-pending';
+    var statusTxt={extracted:'Extracted',pending:'Pending',processing:'Processing…',failed:'Failed'}[d.status]||d.status;
+    var amtStr=d.amt!=null?'$'+d.amt.toLocaleString():'—';
+    tr.innerHTML=
+      '<td><div class="tc tc-c tc-mid"><button class="expand-btn'+(isExp?' open':'')+'" onclick="toggleRow(\''+d.id.replace(/'/g,"\\'")+'\')" '+(d.status==='failed'?'disabled style="opacity:.4"':'')+'>'+
+        '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>'+
+      '</button></div></td>'+
+      '<td><div class="tc tc-c tc-mid"><div class="doc-icon '+(DOC_ICONS[d.type]||'di-other')+'">'+d.type.slice(0,3)+'</div></div></td>'+
+      '<td><div class="tc tc-mid" style="flex-direction:column;align-items:flex-start;justify-content:center;padding-top:10px"><span style="font-family:DM Mono,monospace;font-size:10.5px;font-weight:500;color:var(--text-1)">'+d.id+'</span><span style="font-size:9px;color:var(--text-3);margin-top:1px">'+d.date+'</span></div></td>'+
+      '<td><div class="tc tc-mid"><div style="width:22px;height:22px;border-radius:6px;background:'+d.vc+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;flex-shrink:0;margin-right:6px">'+d.vid+'</div><span style="font-size:11px">'+d.vendor+'</span></div></td>'+
+      '<td><div class="tc tc-mid"><span style="font-family:DM Mono,monospace;font-size:10px;color:var(--text-2)">'+(d.po||'—')+'</span></div></td>'+
+      '<td><div class="tc tc-r tc-mid"><span style="font-family:DM Mono,monospace;font-size:11.5px;font-weight:500">'+amtStr+'</span></div></td>'+
+      '<td><div class="tc tc-c tc-mid"><div class="conf-bar-wrap" style="align-items:center"><span class="conf-pct" style="color:'+confColor(d.conf)+'">'+d.conf+'%</span><div class="conf-bar" style="width:60px"><div class="conf-fill" style="width:'+d.conf+'%;background:'+confColor(d.conf)+'"></div></div></div></div></td>'+
+      '<td><div class="tc tc-c tc-mid">'+srcBadge(d.src)+'</div></td>'+
+      '<td><div class="tc tc-c tc-mid"><span class="doc-status '+statusCls+'">'+statusTxt+'</span></div></td>'+
+      '<td><div class="tc tc-c tc-mid"><span style="font-size:10px;color:var(--text-3)">'+d.date+'</span></div></td>';
+    tbody.appendChild(tr);
+    if(isExp){
+      var detTr=document.createElement('tr');
+      detTr.className='extract-row';
+      detTr.innerHTML=detailHTML(d);
+      tbody.appendChild(detTr);
+    }
+  });
+}
+
+function toggleRow(id){if(DOCS.find(function(d){return d.id===id;}).status==='failed')return;expanded[id]=!expanded[id];renderTable();}
+function togglePanel(id,btnId){var b=document.getElementById(id),btn=document.getElementById(btnId);var c=b.classList.toggle('collapsed');if(btn)btn.classList.toggle('open',c);}
+
+renderTable();
+
+DoKrunchNav.init({active:'document-vault'});
+DoKrunchTopNav.init({
+  title:'Document Vault',
+  crumbs:[{label:'PO Dashboard',href:'dokrunch-po-dashboard.html'},{label:'Invoice Dashboard',href:'dokrunch-dashboard.html'},{label:'Document Vault'}],
+  search:'Search doc ID, vendor, PO…',
+  sorBar:{rightText:'342 documents · 99.2% uptime',rightHighlight:'All ingestion pipelines active',rightColor:'green'},
+});
+</script>
+</body>
+</html>

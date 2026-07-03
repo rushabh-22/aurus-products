@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — AP Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --navy:#061C39;
+  --navy-2:#0a2a52;
+  --navy-3:#0d3366;
+  --gold:#FFC000;
+  --gold-dim:#e6ac00;
+  --gold-pale:#fff8e1;
+  --surface:#f4f6fb;
+  --white:#ffffff;
+  --border:#e2e8f0;
+  --border-dark:#cbd5e1;
+  --text-1:#0f172a;
+  --text-2:#475569;
+  --text-3:#94a3b8;
+  --green:#10b981;
+  --green-bg:#ecfdf5;
+  --red:#ef4444;
+  --red-bg:#fef2f2;
+  --amber:#f59e0b;
+  --amber-bg:#fffbeb;
+  --blue:#3b82f6;
+  --blue-bg:#eff6ff;
+  --purple:#8b5cf6;
+  --purple-bg:#f5f3ff;
+  --sidebar-w:220px;
+  --header-h:60px;
+}
+
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-1);display:flex;height:100vh;overflow:hidden;font-size:13px}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar-w);background:var(--navy);display:flex;flex-direction:column;height:100vh;flex-shrink:0;position:relative;z-index:10}
+.logo-wrap{padding:0 18px;height:var(--header-h);display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.logo-mark{width:32px;height:32px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:var(--navy);flex-shrink:0;letter-spacing:-.5px}
+.logo-text{display:flex;flex-direction:column;line-height:1}
+.logo-name{font-size:15px;font-weight:600;color:#fff;letter-spacing:-.3px}
+.logo-sub{font-size:9px;color:rgba(255,255,255,.4);font-weight:400;letter-spacing:.08em;text-transform:uppercase;margin-top:1px}
+
+.nav-section{padding:18px 0 6px}
+.nav-label{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:0 18px 8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;color:rgba(255,255,255,.6);cursor:pointer;transition:all .15s;font-size:12.5px;font-weight:400;position:relative;border-left:2px solid transparent}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.9)}
+.nav-item.active{background:rgba(255,192,0,.1);color:var(--gold);border-left-color:var(--gold)}
+.nav-item.active svg{opacity:1}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:600;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center}
+.nav-badge.gold{background:var(--gold);color:var(--navy)}
+
+.edi-pill{margin:auto 12px 16px;background:rgba(255,192,0,.1);border:1px solid rgba(255,192,0,.25);border-radius:8px;padding:10px 12px}
+.edi-label{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.edi-text{font-size:10.5px;color:rgba(255,255,255,.55);line-height:1.5}
+.edi-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:5px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.user-strip{padding:12px 18px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:10px}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--navy);flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:12px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:10px;color:rgba(255,255,255,.4)}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── HEADER ── */
+.header{height:var(--header-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0}
+.page-title{font-size:16px;font-weight:600;color:var(--text-1);letter-spacing:-.3px}
+.page-sub{font-size:11px;color:var(--text-3);margin-top:1px}
+.hdr-search{flex:1;max-width:320px;margin-left:auto;position:relative}
+.hdr-search input{width:100%;padding:7px 12px 7px 32px;border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--text-2);background:var(--surface);outline:none;font-family:'DM Sans',sans-serif;transition:border .15s}
+.hdr-search input:focus{border-color:var(--navy);background:#fff}
+.hdr-search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:var(--text-3)}
+.hdr-actions{display:flex;align-items:center;gap:8px}
+.hdr-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;position:relative;color:var(--text-2)}
+.hdr-btn:hover{background:var(--surface);border-color:var(--border-dark)}
+.hdr-btn svg{width:15px;height:15px}
+.notif-dot{position:absolute;top:6px;right:6px;width:6px;height:6px;background:var(--red);border-radius:50%;border:1.5px solid #fff}
+.cortus-btn{padding:0 16px;height:34px;background:var(--navy);color:var(--gold);border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px;transition:background .15s}
+.cortus-btn:hover{background:var(--navy-2)}
+.cortus-btn svg{width:13px;height:13px}
+
+/* ── SOR STATUS BAR ── */
+.sor-bar{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:6px;height:38px;flex-shrink:0}
+.sor-label{font-size:10px;font-weight:600;color:var(--text-3);letter-spacing:.06em;text-transform:uppercase;margin-right:6px;white-space:nowrap}
+.sor-chip{display:flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);font-size:10.5px;font-weight:500;color:var(--text-2);background:#fff;cursor:pointer;transition:all .15s;white-space:nowrap}
+.sor-chip:hover{border-color:var(--navy);color:var(--navy)}
+.sor-chip .dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.dot-live{background:var(--green);animation:pulse 2s infinite}
+.dot-warn{background:var(--amber)}
+.dot-off{background:var(--text-3)}
+.sor-divider{width:1px;height:18px;background:var(--border);margin:0 4px}
+.sor-chip.edi{border-color:rgba(255,192,0,.4);background:var(--gold-pale);color:#92650a}
+.sor-chip.edi .dot{background:var(--gold);animation:pulse 2s infinite}
+.ml-auto{margin-left:auto}
+.last-sync{font-size:10px;color:var(--text-3);display:flex;align-items:center;gap:4px}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+
+/* ── KPI STRIP ── */
+.kpi-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;transition:box-shadow .15s}
+.kpi-card:hover{box-shadow:0 4px 16px rgba(6,28,57,.08)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent,var(--border))}
+.kpi-label{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px}
+.kpi-value{font-size:22px;font-weight:600;color:var(--text-1);letter-spacing:-.5px;line-height:1}
+.kpi-delta{font-size:10.5px;margin-top:5px;display:flex;align-items:center;gap:3px}
+.kpi-sub{font-size:10px;color:var(--text-3);margin-top:3px}
+.delta-up{color:var(--green)}
+.delta-dn{color:var(--red)}
+.delta-neu{color:var(--text-3)}
+.kpi-icon{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;opacity:.12}
+.kpi-icon svg{width:16px;height:16px}
+
+/* ── TWO-COL LAYOUT ── */
+.two-col{display:grid;grid-template-columns:1fr 340px;gap:16px;margin-bottom:16px}
+.panel{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.panel-hdr{padding:14px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.panel-title{font-size:13px;font-weight:600;color:var(--text-1);letter-spacing:-.2px}
+.panel-sub{font-size:10.5px;color:var(--text-3);margin-top:1px}
+.panel-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+.btn-sm{padding:5px 10px;border-radius:6px;font-size:11px;font-weight:500;border:1px solid var(--border);background:#fff;cursor:pointer;color:var(--text-2);font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:all .15s}
+.btn-sm:hover{background:var(--surface);border-color:var(--border-dark)}
+.btn-sm svg{width:11px;height:11px}
+.btn-navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.btn-navy:hover{background:var(--navy-2)}
+
+/* ── SOR INTEGRATION BADGES ── */
+.sor-badges{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.sor-badge{padding:3px 8px;border-radius:4px;font-size:10px;font-weight:600;font-family:'DM Mono',monospace;border:1px solid}
+.oracle{background:#fdf2f0;color:#b91c0c;border-color:#fecaca}
+.sap{background:#fef9c3;color:#92650a;border-color:#fde68a}
+.coupa{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.netsuite{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.edi{background:var(--gold-pale);color:#92650a;border-color:#fde68a}
+
+/* ── VENDOR TABLE ── */
+.vtable{width:100%;border-collapse:collapse}
+.vtable th{font-size:9.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);padding:8px 14px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;background:var(--surface)}
+.vtable th.r{text-align:right}
+.vtable th.c{text-align:center}
+.vtable td{padding:0;vertical-align:middle}
+.vtable tr:not(:last-child) td{border-bottom:1px solid var(--border)}
+.vtable tr:hover td{background:#fafcff}
+.vcell{padding:10px 14px;display:flex;align-items:center}
+.vcell-r{justify-content:flex-end}
+.vcell-c{justify-content:center}
+.vendor-avatar{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;margin-right:10px;color:#fff}
+.vendor-name{font-size:12.5px;font-weight:500;color:var(--text-1)}
+.vendor-meta{font-size:10px;color:var(--text-3);margin-top:1px}
+.mono{font-family:'DM Mono',monospace;font-size:12px}
+.badge{display:inline-flex;align-items:center;font-size:9.5px;font-weight:600;padding:2px 8px;border-radius:4px;letter-spacing:.02em}
+.badge-active{background:var(--green-bg);color:#065f46}
+.badge-pending{background:var(--amber-bg);color:#92650a}
+.badge-hitl{background:var(--purple-bg);color:#6d28d9}
+.badge-edi{background:var(--gold-pale);color:#92650a}
+
+/* DSO indicator */
+.dso-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.dso-val{font-size:13px;font-weight:600;font-family:'DM Mono',monospace}
+.dso-bar{width:60px;height:4px;border-radius:2px;background:var(--border);overflow:hidden;margin-top:3px}
+.dso-fill{height:100%;border-radius:2px}
+.dso-good{color:var(--green)}
+.dso-warn{color:var(--amber)}
+.dso-bad{color:var(--red)}
+
+/* Fulfillment donut */
+.fulfil-wrap{display:flex;align-items:center;gap:6px}
+.fulfil-pct{font-size:11px;font-weight:600;color:var(--text-1);font-family:'DM Mono',monospace}
+
+/* Actions */
+.act-row{display:flex;gap:4px;align-items:center}
+.act-btn{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;color:var(--text-2)}
+.act-btn:hover{border-color:var(--navy);color:var(--navy);background:var(--surface)}
+.act-btn svg{width:12px;height:12px}
+.act-btn.gold:hover{border-color:var(--gold-dim);color:var(--gold-dim);background:var(--gold-pale)}
+.act-btn.red:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+
+/* ── CHART PANELS ── */
+.chart-wrap{padding:16px 18px;position:relative;transition:max-height .3s ease,opacity .25s ease,padding .3s ease;overflow:hidden;max-height:400px;opacity:1}
+.chart-wrap.collapsed{max-height:0;opacity:0;padding-top:0;padding-bottom:0}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--text-2)}
+.legend-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+/* collapse toggle button */
+.collapse-btn{width:24px;height:24px;border-radius:6px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);flex-shrink:0;transition:all .15s;margin-left:6px}
+.collapse-btn:hover{background:var(--surface);color:var(--text-2);border-color:var(--border-dark)}
+.collapse-btn svg{width:12px;height:12px;transition:transform .25s}
+.collapse-btn.open svg{transform:rotate(-90deg)}
+/* breadcrumb */
+.page-crumb{font-size:10.5px;color:var(--text-3);margin-top:2px;display:flex;align-items:center;gap:4px}
+.page-crumb a{color:var(--blue);text-decoration:none;cursor:pointer;display:flex;align-items:center;gap:3px}
+.page-crumb a:hover{text-decoration:underline}
+/* upstream badge in panel */
+.upstream-btn{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap;text-decoration:none}
+.upstream-btn:hover{border-color:var(--navy);color:var(--navy);background:#f0f4ff}
+.upstream-btn svg{width:11px;height:11px}
+
+/* Right panel mini charts */
+.metric-rows{padding:4px 0}
+.metric-row{display:flex;align-items:center;padding:10px 18px;border-bottom:1px solid var(--border);gap:10px}
+.metric-row:last-child{border-bottom:none}
+.metric-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.metric-icon svg{width:14px;height:14px}
+.metric-body{flex:1}
+.metric-name{font-size:12px;font-weight:500;color:var(--text-1)}
+.metric-desc{font-size:10px;color:var(--text-3);margin-top:1px}
+.metric-val{font-size:16px;font-weight:600;font-family:'DM Mono',monospace;color:var(--text-1)}
+.metric-delta-sm{font-size:10px;margin-top:1px}
+
+/* ── EXCEPTION TICKER ── */
+.exc-ticker{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.exc-row{display:flex;align-items:center;padding:10px 18px;gap:12px;border-bottom:1px solid var(--border)}
+.exc-row:last-child{border-bottom:none}
+.exc-type{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px}
+.exc-vendor{font-size:12px;color:var(--text-1);font-weight:500;flex:1}
+.exc-amount{font-family:'DM Mono',monospace;font-size:12px;font-weight:500}
+.exc-age{font-size:10px;color:var(--text-3);white-space:nowrap}
+.exc-age.urgent{color:var(--red);font-weight:600}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(6,28,57,.45);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:16px;width:520px;max-height:80vh;display:flex;flex-direction:column;transform:translateY(12px);transition:transform .2s;overflow:hidden}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-hdr{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center}
+.modal-title{font-size:14px;font-weight:600;color:var(--text-1)}
+.modal-close{margin-left:auto;width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-3);font-size:14px}
+.modal-body{padding:20px;overflow-y:auto}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.upload-zone{border:1.5px dashed var(--border-dark);border-radius:10px;padding:28px;text-align:center;cursor:pointer;transition:all .15s;background:var(--surface)}
+.upload-zone:hover{border-color:var(--navy);background:#f0f4ff}
+.upload-icon{width:40px;height:40px;background:var(--navy);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--gold)}
+.upload-icon svg{width:20px;height:20px}
+.doc-types{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.doc-chip{font-size:10px;padding:3px 8px;border-radius:4px;border:1px solid var(--border);color:var(--text-2);font-family:'DM Mono',monospace}
+
+.scrollable-vendor{overflow-x:auto}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:10px}
+</style>
+  <script src="sidenav-bar.js"></script>
+  <script src="topnav-bar.js"></script>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidenav-root"></aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HEADER -->
+  <div id="topnav-root"></div>
+
+  <!-- SOR STATUS BAR -->
+  <div id="sorbar-root"></div>
+
+    <div class="content">
+
+    <!-- KPI STRIP -->
+    <div class="kpi-strip">
+      <div class="kpi-card" style="--accent:var(--navy)">
+        <div class="kpi-label">Total Invoice Value</div>
+        <div class="kpi-value">$2.4M</div>
+        <div class="kpi-delta delta-up">↑ 8.3% vs last month</div>
+        <div class="kpi-sub">127 invoices in flight</div>
+        <div class="kpi-icon" style="background:var(--navy)"><svg fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4zM2 9v7a2 2 0 002 2h12a2 2 0 002-2V9H2z"/></svg></div>
+      </div>
+      <div class="kpi-card" style="--accent:var(--green);cursor:pointer" onclick="window.location.href='dokrunch-po-dashboard.html'" title="View PO matching breakdown">
+        <div class="kpi-label">Match Rate</div>
+        <div class="kpi-value" style="color:var(--green)">83.4%</div>
+        <div class="kpi-delta delta-up">↑ 2.1pt this month</div>
+        <div class="kpi-sub">3W match: 61 invoices · <span style="color:var(--blue)">↑ View POs</span></div>
+      </div>
+      <div class="kpi-card" style="--accent:var(--amber)">
+        <div class="kpi-label">Avg DSO</div>
+        <div class="kpi-value" style="color:var(--amber)">31.4d</div>
+        <div class="kpi-delta delta-up">↑ Improved -2.8d</div>
+        <div class="kpi-sub">Target: ≤ 30 days</div>
+      </div>
+      <div class="kpi-card" style="--accent:var(--red)">
+        <div class="kpi-label">Open Exceptions</div>
+        <div class="kpi-value" style="color:var(--red)">14</div>
+        <div class="kpi-delta delta-dn">↑ +3 since last week</div>
+        <div class="kpi-sub">$124K at risk</div>
+      </div>
+      <div class="kpi-card" style="--accent:var(--purple)">
+        <div class="kpi-label">HITL Pending</div>
+        <div class="kpi-value" style="color:var(--purple)">7</div>
+        <div class="kpi-delta delta-neu">Vendor resolution</div>
+        <div class="kpi-sub">Avg confidence: 74%</div>
+      </div>
+      <div class="kpi-card" style="--accent:var(--gold-dim)">
+        <div class="kpi-label">Payment On-Time</div>
+        <div class="kpi-value">94%</div>
+        <div class="kpi-delta delta-up">↑ 1.2pt this month</div>
+        <div class="kpi-sub">12 active vendors</div>
+      </div>
+    </div>
+
+    <!-- VENDOR TABLE + SIDE PANEL -->
+    <div class="two-col">
+
+      <!-- VENDOR TABLE -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div>
+            <div class="panel-title">Vendor Summary</div>
+            <div class="panel-sub">Real-time metrics across all SORs · DoKrunch canonical records</div>
+          </div>
+          <div class="panel-actions">
+            <a class="upstream-btn" onclick="window.location.href='dokrunch-po-dashboard.html'">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-width="1.5"/></svg>
+              ↑ PO Dashboard
+            </a>
+            <div class="sor-badges" style="margin-left:6px">
+              <span class="sor-badge oracle">Oracle</span>
+              <span class="sor-badge sap">SAP</span>
+              <span class="sor-badge coupa">Coupa</span>
+              <span class="sor-badge netsuite">NetSuite</span>
+              <span class="sor-badge edi">EDI</span>
+            </div>
+            <button class="btn-sm" style="margin-left:8px">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="1.5"/></svg>
+              Export
+            </button>
+            <button class="btn-sm">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707l-6.414 6.414A1 1 0 0014 13.828V20l-4-2v-4.172a1 1 0 00-.293-.707L3.293 6.707A1 1 0 013 6V4z" stroke-width="1.5"/></svg>
+              Filter
+            </button>
+          </div>
+        </div>
+        <div class="scrollable-vendor">
+          <table class="vtable">
+            <thead>
+              <tr>
+                <th style="min-width:200px">Vendor</th>
+                <th class="c" style="min-width:44px">Inv.</th>
+                <th class="r" style="min-width:100px">Total Amount</th>
+                <th class="r" style="min-width:90px">Outstanding</th>
+                <th class="c" style="min-width:100px">PO Fulfillment</th>
+                <th class="r" style="min-width:80px">DSO</th>
+                <th class="c" style="min-width:80px">Source</th>
+                <th class="c" style="min-width:70px">Status</th>
+                <th class="c" style="min-width:100px">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="vendor-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE PANEL: Key Metrics -->
+      <div style="display:flex;flex-direction:column;gap:12px">
+
+        <!-- Invoice Status Donut -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Invoice Status Mix</div>
+            <span class="badge badge-active" style="margin-left:auto">127 total</span>
+            <button class="collapse-btn" id="cb-status" onclick="toggleChartPanel('status-body','cb-status')" title="Collapse chart">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="chart-wrap" id="status-body" style="padding:12px 18px">
+            <canvas id="statusChart" height="130"></canvas>
+            <div class="chart-legend" style="margin-top:8px">
+              <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div>Processed (72)</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Pending (31)</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>Exception (14)</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div>HITL (10)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Timeline -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Payment Performance</div>
+          </div>
+          <div class="metric-rows">
+            <div class="metric-row">
+              <div class="metric-icon" style="background:var(--green-bg);color:var(--green)">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div class="metric-body">
+                <div class="metric-name">On-Time Rate</div>
+                <div class="metric-desc">Paid within Net terms</div>
+              </div>
+              <div style="text-align:right">
+                <div class="metric-val" style="color:var(--green)">94%</div>
+                <div class="metric-delta-sm delta-up">↑ +1.2pt</div>
+              </div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-icon" style="background:var(--amber-bg);color:var(--amber)">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="1.5"/><path d="M12 6v6l4 2" stroke-width="1.5"/></svg>
+              </div>
+              <div class="metric-body">
+                <div class="metric-name">Avg Days to Pay</div>
+                <div class="metric-desc">From invoice receipt</div>
+              </div>
+              <div style="text-align:right">
+                <div class="metric-val" style="color:var(--amber)">18.3d</div>
+                <div class="metric-delta-sm delta-up">↓ -2.1d</div>
+              </div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-icon" style="background:var(--blue-bg);color:var(--blue)">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" stroke-width="1.5"/></svg>
+              </div>
+              <div class="metric-body">
+                <div class="metric-name">Early Pay Savings</div>
+                <div class="metric-desc">2/10 Net 30 captured</div>
+              </div>
+              <div style="text-align:right">
+                <div class="metric-val">$4.2K</div>
+                <div class="metric-delta-sm delta-up">This month</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW: Trend + Exceptions -->
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:16px;margin-bottom:16px">
+
+      <!-- Invoice Trend -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div>
+            <div class="panel-title">Invoice Volume &amp; Value — 6 Month Trend</div>
+            <div class="panel-sub">By document type across all SORs + EDI</div>
+          </div>
+          <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+            <a class="upstream-btn" onclick="window.location.href='dokrunch-po-dashboard.html'">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-width="1.5"/></svg>
+              ↑ PO Trend
+            </a>
+            <button class="collapse-btn" id="cb-trend" onclick="toggleChartPanel('trend-body','cb-trend')" title="Collapse chart">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="trend-body">
+          <canvas id="trendChart" height="110"></canvas>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--navy)"></div>Total Value</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--gold-dim)"></div>Matched &amp; Cleared</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Exceptions</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exception Ticker -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="panel-title">Open Exceptions</div>
+          <span class="badge badge-hitl" style="margin-left:auto">5 need review</span>
+        </div>
+        <div class="exc-ticker" style="border:none;border-radius:0">
+          <div class="exc-row">
+            <span class="exc-type" style="background:var(--red-bg);color:var(--red)">Price Var.</span>
+            <span class="exc-vendor">Coastal Marine Supply Co.</span>
+            <span class="exc-amount">$2,340</span>
+            <span class="exc-age urgent">4d old</span>
+          </div>
+          <div class="exc-row">
+            <span class="exc-type" style="background:var(--amber-bg);color:#92650a">Dup. Inv.</span>
+            <span class="exc-vendor">Coastal Marine Supply Co.</span>
+            <span class="exc-amount">$18,900</span>
+            <span class="exc-age urgent">3d old</span>
+          </div>
+          <div class="exc-row">
+            <span class="exc-type" style="background:var(--blue-bg);color:var(--blue)">Missing GRN</span>
+            <span class="exc-vendor">Harbor Services Ltd.</span>
+            <span class="exc-amount">$5,200</span>
+            <span class="exc-age">2d old</span>
+          </div>
+          <div class="exc-row">
+            <span class="exc-type" style="background:var(--green-bg);color:#065f46">Qty Match</span>
+            <span class="exc-vendor">Pacific Logistics Inc.</span>
+            <span class="exc-amount">$890</span>
+            <span class="exc-age">1d old</span>
+          </div>
+          <div class="exc-row">
+            <span class="exc-type" style="background:var(--purple-bg);color:var(--purple)">EDI 810</span>
+            <span class="exc-vendor">West Coast Terminal Ops.</span>
+            <span class="exc-amount">$3,100</span>
+            <span class="exc-age">6h old</span>
+          </div>
+        </div>
+        <div style="padding:10px 18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:10.5px;color:var(--text-3)">9 more auto-resolved this week</span>
+          <button class="btn-sm btn-navy" onclick="alert('Exception Queue — coming next')">View all ↗</button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title" id="modal-vendor-name">Upload Documents</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:var(--text-2);margin-bottom:14px" id="modal-vendor-desc"></div>
+      <div class="upload-zone" onclick="alert('File picker — connect to backend')">
+        <div class="upload-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" stroke-width="1.5"/></svg>
+        </div>
+        <div style="font-size:13px;font-weight:500;color:var(--text-1);margin-bottom:4px">Drop files here or click to upload</div>
+        <div style="font-size:11px;color:var(--text-3)">PDF, JPG, PNG, EDI 810/850 · up to 20MB each</div>
+        <div class="doc-types">
+          <span class="doc-chip">PO</span>
+          <span class="doc-chip">Invoice</span>
+          <span class="doc-chip">GRN</span>
+          <span class="doc-chip">BOL</span>
+          <span class="doc-chip">POD</span>
+          <span class="doc-chip">EDI 810</span>
+          <span class="doc-chip">EDI 850</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn-sm btn-navy">DoKrunch Document ↗</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── VENDOR DATA ──
+var VENDORS=[
+  {id:'CM',name:'Coastal Marine Supply Co.',meta:'Active since 2019 · VND-001234',color:'#185FA5',inv:18,total:'$847,250',outstanding:'$47,325',fulfil:78,dso:38,sources:['Oracle','SAP'],status:'active',hitl:false},
+  {id:'PL',name:'Pacific Logistics Inc.',meta:'Active since 2021 · VND-001891',color:'#0F6E56',inv:24,total:'$1,124,800',outstanding:'$28,950',fulfil:94,dso:22,sources:['Oracle','Coupa'],status:'active',hitl:false},
+  {id:'HS',name:'Harbor Services Ltd.',meta:'Pending verification · VND-002104',color:'#BA7517',inv:15,total:'$235,200',outstanding:'$15,680',fulfil:61,dso:45,sources:['NetSuite'],status:'pending',hitl:true},
+  {id:'GF',name:'Global Freight Solutions',meta:'Active since 2020 · VND-001567',color:'#534AB7',inv:12,total:'$456,750',outstanding:'$0',fulfil:100,dso:18,sources:['Oracle','SAP'],status:'active',hitl:false},
+  {id:'AC',name:'Apex Container Services',meta:'Active since 2022 · VND-002031',color:'#0F6E56',inv:21,total:'$892,400',outstanding:'$42,100',fulfil:88,dso:27,sources:['Coupa','EDI'],status:'active',hitl:false},
+  {id:'WC',name:'West Coast Terminal Operations',meta:'Active since 2018 · VND-000892',color:'#993C1D',inv:9,total:'$178,950',outstanding:'$12,450',fulfil:55,dso:52,sources:['EDI'],status:'active',hitl:false},
+  {id:'MB',name:'Maritime Bridge Co.',meta:'Active since 2023 · VND-002419',color:'#185FA5',inv:7,total:'$94,600',outstanding:'$8,200',fulfil:82,dso:31,sources:['SAP'],status:'pending',hitl:true},
+];
+
+function dsoClass(d){return d<=25?'dso-good':d<=40?'dso-warn':'dso-bad';}
+function dsoBarColor(d){return d<=25?'var(--green)':d<=40?'var(--amber)':'var(--red)';}
+function dsoBarWidth(d){return Math.min(100,Math.round(d/60*100));}
+
+function miniDonut(pct,color){
+  var r=10,cx=12,cy=12,circ=2*Math.PI*r;
+  var fill=circ*(pct/100);
+  var fillColor=pct>=90?'var(--green)':pct>=70?'var(--amber)':'var(--red)';
+  return '<svg width="24" height="24" viewBox="0 0 24 24" style="flex-shrink:0">'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--border)" stroke-width="3"/>'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+fillColor+'" stroke-width="3" '+
+    'stroke-dasharray="'+fill+' '+circ+'" stroke-dashoffset="'+circ/4+'" stroke-linecap="round"/>'+
+  '</svg>';
+}
+
+function sourceBadges(srcs){
+  return srcs.map(function(s){
+    var cls=s==='Oracle'?'oracle':s==='SAP'?'sap':s==='Coupa'?'coupa':s==='NetSuite'?'netsuite':'edi';
+    return '<span class="sor-badge '+cls+'" style="font-size:9px;padding:1px 5px">'+s+'</span>';
+  }).join('');
+}
+
+function buildTable(){
+  var tbody=document.getElementById('vendor-tbody');
+  tbody.innerHTML=VENDORS.map(function(v){
+    var dsoC=dsoClass(v.dso);
+    return '<tr>'+
+      '<td><div class="vcell">'+
+        '<div class="vendor-avatar" style="background:'+v.color+'">'+v.id+'</div>'+
+        '<div><div class="vendor-name">'+v.name+'</div><div class="vendor-meta">'+v.meta+'</div></div>'+
+        (v.hitl?'<span class="badge badge-hitl" style="margin-left:8px;font-size:8.5px">HITL</span>':'')+
+      '</div></td>'+
+      '<td><div class="vcell vcell-c"><span style="background:'+v.color+'20;color:'+v.color+';font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px">'+v.inv+'</span></div></td>'+
+      '<td><div class="vcell vcell-r"><span class="mono">'+v.total+'</span></div></td>'+
+      '<td><div class="vcell vcell-r"><span class="mono" style="color:'+(parseInt(v.outstanding.replace(/\D/g,''))>0?'var(--amber)':'var(--green)')+'">'+v.outstanding+'</span></div></td>'+
+      '<td><div class="vcell vcell-c">'+
+        '<div class="fulfil-wrap">'+miniDonut(v.fulfil)+'<span class="fulfil-pct">'+v.fulfil+'%</span></div>'+
+      '</div></td>'+
+      '<td><div class="vcell vcell-r">'+
+        '<div class="dso-wrap">'+
+          '<span class="dso-val '+dsoC+'">'+v.dso+'d</span>'+
+          '<div class="dso-bar"><div class="dso-fill" style="width:'+dsoBarWidth(v.dso)+'%;background:'+dsoBarColor(v.dso)+'"></div></div>'+
+        '</div>'+
+      '</div></td>'+
+      '<td><div class="vcell vcell-c"><div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:center">'+sourceBadges(v.sources)+'</div></div></td>'+
+      '<td><div class="vcell vcell-c"><span class="badge '+(v.status==='active'?'badge-active':'badge-pending')+'">'+v.status.charAt(0).toUpperCase()+v.status.slice(1)+'</span></div></td>'+
+      '<td><div class="vcell vcell-c">'+
+        '<div class="act-row">'+
+          '<button class="act-btn" title="View invoices" onclick="alert(\'Invoice queue: '+v.name+'\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-width="1.5"/></svg></button>'+
+          '<button class="act-btn" title="↑ View POs for this vendor" onclick="window.location.href=\'dokrunch-po-dashboard.html\'" style="color:var(--blue);border-color:var(--blue-bg);background:var(--blue-bg)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-width="1.5"/></svg></button>'+
+          '<button class="act-btn gold" title="Upload documents" onclick="openUpload(\''+v.name+'\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-width="1.5"/></svg></button>'+
+          '<button class="act-btn" title="Send email" onclick="alert(\'Email vendor: '+v.name+'\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-width="1.5"/></svg></button>'+
+          '<button class="act-btn red" title="Flag for HITL" onclick="alert(\'HITL: '+v.name+'\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 21l1.9-5.7a8.5 8.5 0 113.8 3.8L3 21" stroke-width="1.5"/></svg></button>'+
+        '</div>'+
+      '</div></td>'+
+    '</tr>';
+  }).join('');
+}
+
+// ── STATUS DONUT CHART ──
+function initStatusChart(){
+  var ctx=document.getElementById('statusChart').getContext('2d');
+  new Chart(ctx,{
+    type:'doughnut',
+    data:{
+      labels:['Processed','Pending','Exception','HITL'],
+      datasets:[{data:[72,31,14,10],backgroundColor:['#10b981','#f59e0b','#ef4444','#8b5cf6'],borderWidth:0,hoverOffset:4}]
+    },
+    options:{
+      cutout:'70%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' '+c.label+': '+c.raw;}}}},
+      animation:{duration:600}
+    }
+  });
+}
+
+// ── TREND CHART ──
+function initTrendChart(){
+  var ctx=document.getElementById('trendChart').getContext('2d');
+  new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:['Jul','Aug','Sep','Oct','Nov','Dec'],
+      datasets:[
+        {label:'Total Value',data:[1.8,2.1,1.95,2.3,2.15,2.4],backgroundColor:'rgba(6,28,57,.12)',borderColor:'var(--navy)',borderWidth:1.5,borderRadius:4,yAxisID:'y'},
+        {label:'Matched & Cleared',data:[1.6,1.85,1.7,2.0,1.9,2.0],type:'line',borderColor:'var(--gold-dim)',backgroundColor:'rgba(255,192,0,.08)',borderWidth:2,pointRadius:3,pointBackgroundColor:'var(--gold-dim)',tension:.35,fill:true,yAxisID:'y'},
+        {label:'Exceptions',data:[0.08,0.12,0.09,0.11,0.08,0.12],type:'line',borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,.06)',borderWidth:1.5,pointRadius:2,pointBackgroundColor:'#ef4444',tension:.35,fill:true,yAxisID:'y2'}
+      ]
+    },
+    options:{
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{position:'left',grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:function(v){return '$'+v.toFixed(1)+'M';},font:{size:10}}},
+        y2:{position:'right',grid:{display:false},ticks:{callback:function(v){return '$'+v.toFixed(2)+'M';},font:{size:10}}},
+        x:{grid:{display:false},ticks:{font:{size:10}}}
+      },
+      animation:{duration:600}
+    }
+  });
+}
+
+// ── MODAL ──
+function openUpload(vendorName){
+  document.getElementById('modal-vendor-name').textContent='Upload Documents — '+vendorName;
+  document.getElementById('modal-vendor-desc').textContent='Upload PO, Invoice, GRN, BOL, POD or EDI 810/850 documents for '+vendorName+'. DoKrunch will extract, classify, and queue for matching automatically.';
+  document.getElementById('uploadModal').classList.add('open');
+}
+function closeModal(){document.getElementById('uploadModal').classList.remove('open');}
+document.getElementById('uploadModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// ── CHART COLLAPSE ──
+function toggleChartPanel(bodyId, btnId){
+  var body=document.getElementById(bodyId);
+  var btn=document.getElementById(btnId);
+  var collapsed=body.classList.toggle('collapsed');
+  btn.classList.toggle('open', collapsed);
+  btn.title=collapsed?'Expand chart':'Collapse chart';
+}
+
+// ── NAV ──
+function nav(el){
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+  el.classList.add('active');
+}
+
+// ── INIT ──
+buildTable();
+initStatusChart();
+initTrendChart();
+
+// ── NAV INIT (sidenav-bar.js + topnav-bar.js) ──
+DoKrunchNav.init({
+  active: "dashboard",
+});
+DoKrunchTopNav.init({
+  title: "Invoice Dashboard",
+  crumbs: [{label:"PO Dashboard",href:"dokrunch-po-dashboard.html"},{label:"Invoice Dashboard"}],
+  search: "Search vendors, invoices, POs…",
+  sorBar: {
+    rightText: "127 invoices in flight",
+    rightHighlight: "All systems operational",
+    rightColor: "green",
+  },
+});
+</script>
+</body>
+</html>

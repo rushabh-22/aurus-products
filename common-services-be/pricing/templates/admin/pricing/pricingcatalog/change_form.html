@@ -1,0 +1,51 @@
+{% extends "admin/change_form.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+{{ matrix_editor_schema|json_script:"pricing-matrix-schema" }}
+{% endblock %}
+
+{% block after_field_sets %}
+{{ block.super }}
+<fieldset class="module aligned pricing-matrix-module">
+    <h2>Pricing Matrix</h2>
+    <div class="form-row">
+        <div>
+            <p class="help">Edit pricing plans as columns and features as rows from one place.</p>
+        </div>
+    </div>
+
+    {% if add and adminform.form.seed_source_name %}
+    <ul class="messagelist">
+        <li class="info">
+            This new catalog starts with the plans and features copied from <strong>{{ adminform.form.seed_source_name }}</strong>.
+        </li>
+    </ul>
+    {% endif %}
+
+    {{ adminform.form.matrix_config }}
+    {% if adminform.form.matrix_config.errors %}
+    <div class="form-row errors">
+        {{ adminform.form.matrix_config.errors }}
+    </div>
+    {% endif %}
+
+    <div class="pricing-matrix-toolbar">
+        <button type="button" class="button default" data-add-plan>Add pricing plan</button>
+        <button type="button" class="button" data-add-feature>Add feature</button>
+    </div>
+
+    <div class="pricing-matrix-table-wrap">
+        <table class="pricing-matrix-table">
+            <thead data-matrix-head></thead>
+            <tbody data-matrix-body></tbody>
+        </table>
+    </div>
+
+    <div class="form-row">
+        <div>
+            <p class="help">Use the row checkbox to show or hide a feature on the pricing page. Use the checkbox inside a cell to hide that value for one specific plan.</p>
+        </div>
+    </div>
+</fieldset>
+{% endblock %}

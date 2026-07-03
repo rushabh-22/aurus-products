@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — Reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="sidenav-bar.js"></script>
+<script src="topnav-bar.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold-pale:#fff8e1;--gold-dim:#e6ac00;--green-bg:#ecfdf5;--green-dk:#065f46;--red-bg:#fef2f2;--red-dk:#991b1b;--amber-bg:#fffbeb;--amber-dk:#92400e;--blue-bg:#eff6ff;--blue-dk:#1e40af;--purple-bg:#f5f3ff;--purple-dk:#5b21b6;}
+
+/* REPORT TABS */
+.report-tabs{display:flex;gap:2px;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:4px;width:fit-content;margin-bottom:16px}
+.rtab{padding:6px 18px;border-radius:7px;font-size:12px;font-weight:500;color:var(--text-2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.rtab:hover{color:var(--text-1)}
+.rtab.active{background:var(--navy);color:var(--gold)}
+
+/* PERIOD SELECTOR */
+.period-bar{display:flex;align-items:center;gap:8px;margin-bottom:16px;padding:9px 14px;background:var(--white);border:1px solid var(--border);border-radius:10px}
+.period-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3)}
+.period-chip{padding:4px 12px;border-radius:6px;border:1px solid var(--border);font-size:11.5px;font-weight:500;color:var(--text-2);cursor:pointer;transition:all .15s;background:#fff}
+.period-chip:hover{border-color:var(--navy);color:var(--navy)}
+.period-chip.active{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.period-custom{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-2);margin-left:8px}
+.period-custom input{padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:11px;font-family:'DM Sans',sans-serif;outline:none;color:var(--text-1);width:110px}
+
+/* KPI */
+.kpi-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden;cursor:pointer;transition:box-shadow .15s}
+.kpi:hover{box-shadow:0 3px 14px rgba(6,28,57,.07)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--ka,var(--border))}
+.kpi-l{font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px}
+.kpi-v{font-size:24px;font-weight:600;letter-spacing:-.5px;color:var(--kc,var(--text-1))}
+.kpi-d{font-size:10.5px;margin-top:5px}.kpi-s{font-size:9.5px;color:var(--text-3);margin-top:3px}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--text-3)}
+.kpi-sparkline{height:28px;margin-top:8px}
+
+/* CHART GRID */
+.chart-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.chart-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.chart-13{display:grid;grid-template-columns:1fr 340px;gap:14px;margin-bottom:14px}
+.panel{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.panel-hdr{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.panel-title{font-size:13px;font-weight:600;color:var(--text-1)}
+.panel-sub{font-size:10px;color:var(--text-3);margin-top:1px}
+.collapse-btn{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);margin-left:auto}
+.collapse-btn svg{width:11px;height:11px;transition:transform .25s}
+.collapse-btn.open svg{transform:rotate(-90deg)}
+.collapsible{transition:max-height .3s ease,opacity .25s ease;max-height:500px;overflow:hidden;opacity:1}
+.collapsible.collapsed{max-height:0;opacity:0}
+.chart-body{padding:12px 16px 10px}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-2)}
+.leg-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+
+/* VENDOR SCORECARD TABLE */
+.vs-table{width:100%;border-collapse:collapse}
+.vs-table th{padding:7px 14px;font-size:9px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);border-bottom:1px solid var(--border);background:#f8fafd;text-align:left;white-space:nowrap}
+.vs-table th.r{text-align:right}.vs-table th.c{text-align:center}
+.vs-table td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle}
+.vs-table tr:last-child td{border-bottom:none}
+.vs-table tr:hover td{background:#fafcff}
+.mono{font-family:'DM Mono',monospace}
+.score-pill{font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:20px;font-family:'DM Mono',monospace}
+
+/* TREND SPARKLINES (small inline charts in KPI) */
+.spark{display:block;width:100%;height:28px}
+
+/* INSIGHT CARDS */
+.insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.insight-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden}
+.insight-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;background:var(--ia,var(--border))}
+.ic-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.ic-icon svg{width:15px;height:15px}
+.ic-title{font-size:12px;font-weight:600;color:var(--text-1);margin-bottom:3px}
+.ic-body{font-size:10.5px;color:var(--text-2);line-height:1.5}
+.ic-action{font-size:10px;color:var(--blue);cursor:pointer;margin-top:5px;display:inline-block}
+.ic-action:hover{text-decoration:underline}
+
+/* STAT LIST */
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;border-bottom:1px solid var(--border);font-size:12px}
+.stat-row:last-child{border-bottom:none}
+.stat-key{color:var(--text-2)}.stat-val{font-weight:600;font-family:'DM Mono',monospace}
+.prog-wrap{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border)}
+.prog-wrap:last-child{border-bottom:none}
+.prog-bar{flex:1;height:5px;border-radius:3px;background:var(--border);overflow:hidden}
+.prog-fill{height:100%;border-radius:3px}
+.prog-lbl{font-size:11px;color:var(--text-2);min-width:130px}
+.prog-pct{font-size:10px;font-family:'DM Mono',monospace;font-weight:600;min-width:34px;text-align:right}
+
+.btn-sm{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:all .15s;white-space:nowrap}
+.btn-sm svg{width:11px;height:11px}.btn-navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}.btn-navy:hover{background:var(--navy-2)}
+.btn-gold{background:var(--gold-pale);color:#92650a;border-color:rgba(255,192,0,.4)}
+
+.content{flex:1;overflow-y:auto;padding:18px 22px 24px}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:10px}
+</style>
+</head>
+<body>
+<aside id="sidenav-root"></aside>
+<div class="main">
+  <div id="topnav-root"></div>
+  <div id="sorbar-root"></div>
+
+  <div class="content">
+
+    <!-- TABS + CONTROLS -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+      <div class="report-tabs">
+        <div class="rtab active" onclick="switchTab('overview',this)">Overview</div>
+        <div class="rtab" onclick="switchTab('spend',this)">Spend Analytics</div>
+        <div class="rtab" onclick="switchTab('matching',this)">Matching</div>
+        <div class="rtab" onclick="switchTab('vendor',this)">Vendor Scorecard</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:6px">
+        <button class="btn-sm btn-gold" onclick="alert('Scheduled: PDF report emailed to CFO@sealogix.com every Monday 8am')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.5"/></svg>
+          Schedule
+        </button>
+        <button class="btn-sm btn-navy" onclick="alert('Exporting full report as PDF…')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="1.5"/></svg>
+          Export PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- PERIOD SELECTOR -->
+    <div class="period-bar">
+      <span class="period-lbl">Period</span>
+      <div class="period-chip active" onclick="setPeriod(this)">Last 30 days</div>
+      <div class="period-chip" onclick="setPeriod(this)">Last quarter</div>
+      <div class="period-chip" onclick="setPeriod(this)">Last 6 months</div>
+      <div class="period-chip" onclick="setPeriod(this)">YTD</div>
+      <div class="period-custom">
+        <span>Custom:</span>
+        <input type="date" value="2024-10-01">
+        <span>→</span>
+        <input type="date" value="2024-12-20">
+        <button class="btn-sm" style="padding:3px 9px;font-size:10.5px" onclick="alert('Custom range applied')">Apply</button>
+      </div>
+    </div>
+
+    <!-- CONTENT PANELS per tab -->
+    <div id="tab-content"></div>
+
+  </div>
+</div>
+
+<script>
+var activeTab='overview';
+var charts={};
+
+function switchTab(tab,el){
+  activeTab=tab;
+  document.querySelectorAll('.rtab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  Object.values(charts).forEach(function(c){if(c&&c.destroy)c.destroy();});
+  charts={};
+  renderTab();
+}
+
+function setPeriod(el){
+  document.querySelectorAll('.period-chip').forEach(function(c){c.classList.remove('active');});
+  el.classList.add('active');
+}
+
+function togglePanel(id,btnId){
+  var b=document.getElementById(id),btn=document.getElementById(btnId);
+  var c=b.classList.toggle('collapsed');
+  if(btn)btn.classList.toggle('open',c);
+}
+
+function renderTab(){
+  var el=document.getElementById('tab-content');
+  if(activeTab==='overview') el.innerHTML=buildOverview();
+  else if(activeTab==='spend') el.innerHTML=buildSpend();
+  else if(activeTab==='matching') el.innerHTML=buildMatching();
+  else if(activeTab==='vendor') el.innerHTML=buildVendorScorecard();
+  initCharts();
+}
+
+/* ── OVERVIEW ── */
+function buildOverview(){
+  return [
+    '<div class="kpi-strip">',
+      '<div class="kpi" style="--ka:var(--navy)"><div class="kpi-l">Total Invoice Value</div><div class="kpi-v">$2.4M</div><div class="kpi-d up">↑ 8.3% vs prior period</div><div class="kpi-s">127 invoices processed</div></div>',
+      '<div class="kpi" style="--ka:var(--green);--kc:var(--green)"><div class="kpi-l">Match Rate</div><div class="kpi-v">83.4%</div><div class="kpi-d up">↑ 2.1pt</div><div class="kpi-s">3W: 61 · 4W: 8 invoices</div></div>',
+      '<div class="kpi" style="--ka:var(--amber);--kc:var(--amber)"><div class="kpi-l">Avg DSO</div><div class="kpi-v">31.4d</div><div class="kpi-d up">↓ improved -2.8d</div><div class="kpi-s">Target: ≤ 30 days</div></div>',
+      '<div class="kpi" style="--ka:var(--red);--kc:var(--red)"><div class="kpi-l">Exception Rate</div><div class="kpi-v">11.0%</div><div class="kpi-d dn">↑ +1.2pt vs last period</div><div class="kpi-s">14 open · $124K at risk</div></div>',
+      '<div class="kpi" style="--ka:var(--gold-dim)"><div class="kpi-l">On-Time Payment</div><div class="kpi-v">94%</div><div class="kpi-d up">↑ 1.2pt</div><div class="kpi-s">Early pay savings: $4.2K</div></div>',
+    '</div>',
+
+    '<div class="insight-grid">',
+      '<div class="insight-card" style="--ia:var(--green)"><div class="ic-icon" style="background:var(--green-bg);color:var(--green)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="ic-title">Match rate improving</div><div class="ic-body">3W+ matching up 4.1pt this month. Pacific Logistics and Global Freight now running full 4W chains — the strongest performers in your portfolio.</div><span class="ic-action" onclick="switchTab(\'matching\',document.querySelectorAll(\'.rtab\')[2])">View Matching Report ↗</span></div>',
+      '<div class="insight-card" style="--ia:var(--amber)"><div class="ic-icon" style="background:var(--amber-bg);color:var(--amber)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="1.5"/><path d="M12 6v6l4 2" stroke-width="1.5"/></svg></div><div class="ic-title">DSO near target</div><div class="ic-body">Average DSO at 31.4 days, just above the 30-day target. Harbor Services (45d) and West Coast Terminal (52d) are the primary outliers pulling the average up.</div><span class="ic-action" onclick="switchTab(\'vendor\',document.querySelectorAll(\'.rtab\')[3])">View Vendor DSO ↗</span></div>',
+      '<div class="insight-card" style="--ia:var(--red)"><div class="ic-icon" style="background:var(--red-bg);color:var(--red)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01M5.07 19H19a2 2 0 001.75-2.96L13.75 4a2 2 0 00-3.5 0L3.25 16A2 2 0 005.07 19z" stroke-width="1.5"/></svg></div><div class="ic-title">Coastal Marine exceptions</div><div class="ic-body">2 of 5 open exceptions are from Coastal Marine. $21.2K at risk. Price variance on demurrage ($204/day vs $189/day contract rate) is the root cause.</div><span class="ic-action" onclick="location.href=\'dokrunch-exception-queue.html\'">View Exceptions ↗</span></div>',
+    '</div>',
+
+    '<div class="chart-2">',
+      '<div class="panel"><div class="panel-hdr"><div><div class="panel-title">Invoice Volume &amp; Value — 6 Months</div><div class="panel-sub">Total processed vs matched vs exceptions</div></div><button class="collapse-btn" id="cb-ov1" onclick="togglePanel(\'ov1-body\',\'cb-ov1\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button></div><div class="collapsible" id="ov1-body"><div class="chart-body"><canvas id="ovTrendChart" height="120"></canvas><div class="leg"><div class="leg-item"><div class="leg-dot" style="background:var(--navy)"></div>Total Value</div><div class="leg-item"><div class="leg-dot" style="background:var(--gold-dim)"></div>Matched &amp; Cleared</div><div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>Exceptions ($)</div></div></div></div></div>',
+      '<div class="panel"><div class="panel-hdr"><div><div class="panel-title">Payment On-Time Rate</div><div class="panel-sub">Monthly trend vs target (90%)</div></div><button class="collapse-btn" id="cb-ov2" onclick="togglePanel(\'ov2-body\',\'cb-ov2\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button></div><div class="collapsible" id="ov2-body"><div class="chart-body"><canvas id="ovPayChart" height="120"></canvas></div></div></div>',
+    '</div>',
+
+    '<div class="chart-2">',
+      '<div class="panel"><div class="panel-hdr"><div><div class="panel-title">Invoice Status Distribution</div></div><button class="collapse-btn" id="cb-ov3" onclick="togglePanel(\'ov3-body\',\'cb-ov3\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button></div><div class="collapsible" id="ov3-body"><div class="chart-body"><canvas id="ovStatusChart" height="120"></canvas><div class="leg"><div class="leg-item"><div class="leg-dot" style="background:#10b981"></div>Processed (72)</div><div class="leg-item"><div class="leg-dot" style="background:#f59e0b"></div>Pending (31)</div><div class="leg-item"><div class="leg-dot" style="background:#ef4444"></div>Exception (14)</div><div class="leg-item"><div class="leg-dot" style="background:#8b5cf6"></div>HITL (10)</div></div></div></div></div>',
+      '<div class="panel"><div class="panel-hdr"><div><div class="panel-title">SOR Contribution</div><div class="panel-sub">Invoice value by source</div></div><button class="collapse-btn" id="cb-ov4" onclick="togglePanel(\'ov4-body\',\'cb-ov4\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button></div><div class="collapsible" id="ov4-body"><div class="chart-body"><canvas id="ovSORChart" height="120"></canvas><div class="leg"><div class="leg-item"><div class="leg-dot" style="background:#b91c0c"></div>Oracle</div><div class="leg-item"><div class="leg-dot" style="background:#92650a"></div>SAP</div><div class="leg-item"><div class="leg-dot" style="background:#065f46"></div>Coupa</div><div class="leg-item"><div class="leg-dot" style="background:#1d4ed8"></div>NetSuite</div><div class="leg-item"><div class="leg-dot" style="background:#e6ac00"></div>EDI</div></div></div></div></div>',
+    '</div>',
+  ].join('');
+}
+
+/* ── SPEND ── */
+function buildSpend(){
+  return [
+    '<div class="kpi-strip">',
+      '<div class="kpi" style="--ka:var(--navy)"><div class="kpi-l">Total Spend</div><div class="kpi-v">$3.74M</div><div class="kpi-d up">↑ 11.2%</div><div class="kpi-s">PO value in period</div></div>',
+      '<div class="kpi" style="--ka:var(--blue)"><div class="kpi-l">Invoiced</div><div class="kpi-v">$2.4M</div><div class="kpi-d up">64.2% of PO value</div><div class="kpi-s">127 invoices</div></div>',
+      '<div class="kpi" style="--ka:var(--amber);--kc:var(--amber)"><div class="kpi-l">Open Liability</div><div class="kpi-v">$1.34M</div><div class="kpi-d neu">Not yet invoiced</div><div class="kpi-s">14 open POs</div></div>',
+      '<div class="kpi" style="--ka:var(--green);--kc:var(--green)"><div class="kpi-l">Early Pay Savings</div><div class="kpi-v">$4.2K</div><div class="kpi-d up">↑ 2/10 Net 30</div><div class="kpi-s">This period</div></div>',
+      '<div class="kpi" style="--ka:var(--red)"><div class="kpi-l">Disputed Value</div><div class="kpi-v">$124K</div><div class="kpi-d dn">5 open exceptions</div><div class="kpi-s">At risk</div></div>',
+    '</div>',
+    '<div class="chart-2">',
+      '<div class="panel"><div class="panel-hdr"><div><div class="panel-title">Spend by Vendor — 6 Months</div></div><button class="collapse-btn" id="cb-sp1" onclick="togglePanel(\'sp1-body\',\'cb-sp1\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button></div><div class="collapsible" id="sp1-body"><div class="chart-body"><canvas id="spVendorChart" height="130"></canvas></div></div></div>',
+      '<div class="panel"><div class="panel-hdr"><div><div class="panel-title">Spend by Invoice Type</div></div><button class="collapse-btn" id="cb-sp2" onclick="togglePanel(\'sp2-body\',\'cb-sp2\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button></div><div class="collapsible" id="sp2-body"><div class="chart-body"><canvas id="spTypeChart" height="130"></canvas><div class="leg"><div class="leg-item"><div class="leg-dot" style="background:#ef4444"></div>Demurrage</div><div class="leg-item"><div class="leg-dot" style="background:#f59e0b"></div>Detention</div><div class="leg-item"><div class="leg-dot" style="background:#3b82f6"></div>Freight</div><div class="leg-item"><div class="leg-dot" style="background:#8b5cf6"></div>THC/Storage</div><div class="leg-item"><div class="leg-dot" style="background:#e6ac00"></div>EDI</div></div></div></div></div>',
+    '</div>',
+    '<div class="panel" style="margin-bottom:14px"><div class="panel-hdr"><div><div class="panel-title">PO Value vs Invoiced — by Vendor</div><div class="panel-sub">Fulfillment gap analysis</div></div></div><div class="chart-body"><canvas id="spFulChart" height="100"></canvas><div class="leg"><div class="leg-item"><div class="leg-dot" style="background:rgba(6,28,57,.2)"></div>PO Value</div><div class="leg-item"><div class="leg-dot" style="background:var(--gold-dim)"></div>Invoiced</div><div class="leg-item"><div class="leg-dot" style="background:rgba(239,68,68,.4)"></div>Gap</div></div></div></div>',
+  ].join('');
+}
+
+/* ── MATCHING ── */
+function buildMatching(){
+  return [
+    '<div class="kpi-strip">',
+      '<div class="kpi" style="--ka:var(--green);--kc:var(--green)"><div class="kpi-l">Overall Match Rate</div><div class="kpi-v">83.4%</div><div class="kpi-d up">↑ 2.1pt this period</div><div class="kpi-s">All match types</div></div>',
+      '<div class="kpi" style="--ka:var(--blue)"><div class="kpi-l">2-Way Matched</div><div class="kpi-v">18</div><div class="kpi-d neu">PO + Invoice</div><div class="kpi-s">$612K value</div></div>',
+      '<div class="kpi" style="--ka:var(--green)"><div class="kpi-l">3-Way Matched</div><div class="kpi-v">21</div><div class="kpi-d up">↑ 4 this week</div><div class="kpi-s">+ GRN confirmed</div></div>',
+      '<div class="kpi" style="--ka:var(--purple)"><div class="kpi-l">4-Way Matched</div><div class="kpi-v">8</div><div class="kpi-d up">↑ 2 this week</div><div class="kpi-s">Full chain</div></div>',
+      '<div class="kpi" style="--ka:var(--red);--kc:var(--red)"><div class="kpi-l">Exceptions</div><div class="kpi-v">14</div><div class="kpi-d dn">↑ +3 this week</div><div class="kpi-s">$124K at risk</div></div>',
+    '</div>',
+    '<div class="chart-2">',
+      '<div class="panel"><div class="panel-hdr"><div><div class="panel-title">Match Rate Trend — 6 Months</div></div><button class="collapse-btn" id="cb-mt1" onclick="togglePanel(\'mt1-body\',\'cb-mt1\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button></div><div class="collapsible" id="mt1-body"><div class="chart-body"><canvas id="mtTrendChart" height="120"></canvas><div class="leg"><div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>3W+</div><div class="leg-item"><div class="leg-dot" style="background:var(--blue)"></div>2W</div><div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>Exceptions</div></div></div></div></div>',
+      '<div class="panel"><div class="panel-hdr"><div><div class="panel-title">Exception Type Breakdown</div></div><button class="collapse-btn" id="cb-mt2" onclick="togglePanel(\'mt2-body\',\'cb-mt2\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button></div><div class="collapsible" id="mt2-body"><div class="chart-body"><canvas id="mtExcChart" height="120"></canvas><div class="leg"><div class="leg-item"><div class="leg-dot" style="background:#ef4444"></div>Price Var.</div><div class="leg-item"><div class="leg-dot" style="background:#f59e0b"></div>Dup. Invoice</div><div class="leg-item"><div class="leg-dot" style="background:#3b82f6"></div>Missing GRN</div><div class="leg-item"><div class="leg-dot" style="background:#e6ac00"></div>EDI</div></div></div></div></div>',
+    '</div>',
+    '<div class="panel" style="margin-bottom:14px"><div class="panel-hdr"><div><div class="panel-title">Match Rate by Vendor</div><div class="panel-sub">3W+ rate, exception rate, and avg DSO</div></div></div>',
+    '<div><div class="prog-wrap"><span class="prog-lbl">Pacific Logistics Inc.</span><div class="prog-bar"><div class="prog-fill" style="width:94%;background:var(--green)"></div></div><span class="prog-pct" style="color:var(--green)">94%</span></div>',
+    '<div class="prog-wrap"><span class="prog-lbl">Global Freight Solutions</span><div class="prog-bar"><div class="prog-fill" style="width:98%;background:var(--green)"></div></div><span class="prog-pct" style="color:var(--green)">98%</span></div>',
+    '<div class="prog-wrap"><span class="prog-lbl">Apex Container Services</span><div class="prog-bar"><div class="prog-fill" style="width:88%;background:var(--green)"></div></div><span class="prog-pct" style="color:var(--green)">88%</span></div>',
+    '<div class="prog-wrap"><span class="prog-lbl">Coastal Marine Supply Co.</span><div class="prog-bar"><div class="prog-fill" style="width:82%;background:var(--amber)"></div></div><span class="prog-pct" style="color:var(--amber)">82%</span></div>',
+    '<div class="prog-wrap"><span class="prog-lbl">West Coast Terminal Ops.</span><div class="prog-bar"><div class="prog-fill" style="width:64%;background:var(--amber)"></div></div><span class="prog-pct" style="color:var(--amber)">64%</span></div>',
+    '<div class="prog-wrap"><span class="prog-lbl">Harbor Services Ltd.</span><div class="prog-bar"><div class="prog-fill" style="width:61%;background:var(--red)"></div></div><span class="prog-pct" style="color:var(--red)">61%</span></div>',
+    '</div></div>',
+  ].join('');
+}
+
+/* ── VENDOR SCORECARD ── */
+function buildVendorScorecard(){
+  var vendors=[
+    {id:'PL',name:'Pacific Logistics Inc.',vc:'#0F6E56',spend:'$1.12M',dso:22,match:94,acc:97,disputes:1,risk:18,score:94},
+    {id:'GF',name:'Global Freight Solutions',vc:'#534AB7',spend:'$457K',dso:18,match:98,acc:99,disputes:0,risk:8,score:98},
+    {id:'AC',name:'Apex Container Services',vc:'#065f46',spend:'$892K',dso:27,match:88,acc:92,disputes:0,risk:12,score:91},
+    {id:'CM',name:'Coastal Marine Supply Co.',vc:'#185FA5',spend:'$847K',dso:38,match:82,acc:91,disputes:3,risk:62,score:72},
+    {id:'WC',name:'West Coast Terminal Ops.',vc:'#993C1D',spend:'$179K',dso:52,match:64,acc:80,disputes:1,risk:58,score:68},
+    {id:'HS',name:'Harbor Services Ltd.',vc:'#BA7517',spend:'$235K',dso:45,match:61,acc:74,disputes:2,risk:78,score:58},
+  ];
+  var rows=vendors.map(function(v){
+    var sColor=v.score>=90?'background:var(--green-bg);color:var(--green-dk)':v.score>=70?'background:var(--amber-bg);color:var(--amber-dk)':'background:var(--red-bg);color:var(--red-dk)';
+    var rColor=v.risk<=25?'var(--green)':v.risk<=60?'var(--amber)':'var(--red)';
+    var dColor=v.dso<=25?'var(--green)':v.dso<=40?'var(--amber)':'var(--red)';
+    return '<tr>'+
+      '<td><div style="display:flex;align-items:center;gap:9px"><div style="width:26px;height:26px;border-radius:7px;background:'+v.vc+';color:#fff;font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center">'+v.id+'</div>'+v.name+'</div></td>'+
+      '<td style="text-align:right"><span class="mono">'+v.spend+'</span></td>'+
+      '<td style="text-align:center"><span style="font-family:DM Mono,monospace;font-weight:600;color:'+dColor+'">'+v.dso+'d</span></td>'+
+      '<td style="text-align:center"><span style="font-family:DM Mono,monospace;font-weight:600;color:'+(v.match>=90?'var(--green)':v.match>=75?'var(--amber)':'var(--red)')+'">'+v.match+'%</span></td>'+
+      '<td style="text-align:center"><span style="font-family:DM Mono,monospace;font-weight:600;color:'+(v.acc>=95?'var(--green)':v.acc>=80?'var(--amber)':'var(--red)')+'">'+v.acc+'%</span></td>'+
+      '<td style="text-align:center"><span style="font-family:DM Mono,monospace;color:'+(v.disputes===0?'var(--green)':v.disputes<=1?'var(--amber)':'var(--red)')+'">'+v.disputes+'</span></td>'+
+      '<td style="text-align:center"><span style="font-family:DM Mono,monospace;color:'+rColor+'">'+v.risk+'</span></td>'+
+      '<td style="text-align:center"><span class="score-pill" style="'+sColor+'">'+v.score+'</span></td>'+
+      '<td style="text-align:center"><a class="btn-sm" style="font-size:10px;padding:3px 8px;display:inline-flex" onclick="location.href=\'dokrunch-vendor-detail.html\'">Detail ↗</a></td>'+
+    '</tr>';
+  }).join('');
+  return [
+    '<div class="kpi-strip">',
+      '<div class="kpi" style="--ka:var(--green);--kc:var(--green)"><div class="kpi-l">Top Performer</div><div class="kpi-v" style="font-size:14px">Global Freight</div><div class="kpi-d up">Score: 98</div><div class="kpi-s">DSO 18d · 0 disputes</div></div>',
+      '<div class="kpi" style="--ka:var(--red);--kc:var(--red)"><div class="kpi-l">Needs Attention</div><div class="kpi-v" style="font-size:14px">Harbor Services</div><div class="kpi-d dn">Score: 58</div><div class="kpi-s">DSO 45d · 2 disputes</div></div>',
+      '<div class="kpi" style="--ka:var(--amber);--kc:var(--amber)"><div class="kpi-l">Avg Vendor DSO</div><div class="kpi-v">31.4d</div><div class="kpi-d up">↓ -2.8d</div><div class="kpi-s">Target: ≤ 30 days</div></div>',
+      '<div class="kpi" style="--ka:var(--navy)"><div class="kpi-l">Avg Match Rate</div><div class="kpi-v">81.2%</div><div class="kpi-d up">↑ 3.1pt</div><div class="kpi-s">Across 6 vendors</div></div>',
+      '<div class="kpi" style="--ka:var(--green)"><div class="kpi-l">Zero-Dispute Vendors</div><div class="kpi-v">3</div><div class="kpi-d up">GF · AC · MB</div><div class="kpi-s">Clean records</div></div>',
+    '</div>',
+    '<div class="chart-13">',
+      '<div class="panel"><div class="panel-hdr"><div><div class="panel-title">Vendor Scorecard</div><div class="panel-sub">Composite score = fulfillment · accuracy · match rate · DSO · disputes · risk</div></div></div>',
+      '<div style="overflow-x:auto"><table class="vs-table"><thead><tr><th>Vendor</th><th class="r">Spend</th><th class="c">DSO</th><th class="c">Match</th><th class="c">Accuracy</th><th class="c">Disputes</th><th class="c">Risk</th><th class="c">Score</th><th class="c">Action</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>',
+      '<div style="display:flex;flex-direction:column;gap:10px">',
+        '<div class="panel"><div class="panel-hdr"><div class="panel-title">Score Distribution</div></div><div class="chart-body"><canvas id="vsDistChart" height="150"></canvas></div></div>',
+        '<div class="panel"><div class="panel-hdr"><div class="panel-title">DSO Comparison</div></div><div class="chart-body"><canvas id="vsDSOChart" height="130"></canvas></div></div>',
+      '</div>',
+    '</div>',
+  ].join('');
+}
+
+/* ── CHARTS ── */
+var MONTHS=['Jul','Aug','Sep','Oct','Nov','Dec'];
+var VENDORS_SHORT=['CM','PL','HS','GF','AC','WC'];
+var D={responsive:true,plugins:{legend:{display:false}},animation:{duration:500}};
+
+function initCharts(){
+  // Slight delay so DOM is ready
+  setTimeout(function(){
+    if(activeTab==='overview'){
+      charts.ovTrend=new Chart(document.getElementById('ovTrendChart').getContext('2d'),{type:'bar',data:{labels:MONTHS,datasets:[{data:[1.8,2.1,1.95,2.3,2.15,2.4],backgroundColor:'rgba(6,28,57,.14)',borderColor:'var(--navy)',borderWidth:1.5,borderRadius:4,yAxisID:'y'},{data:[1.6,1.85,1.7,2.0,1.9,2.0],type:'line',borderColor:'var(--gold-dim)',backgroundColor:'rgba(255,192,0,.07)',borderWidth:2,pointRadius:3,pointBackgroundColor:'var(--gold-dim)',tension:.35,fill:true,yAxisID:'y'},{data:[.08,.12,.09,.11,.08,.12],type:'line',borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,.05)',borderWidth:1.5,pointRadius:2,pointBackgroundColor:'#ef4444',tension:.35,fill:true,yAxisID:'y2'}]},options:{...D,scales:{y:{position:'left',grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:function(v){return '$'+v.toFixed(1)+'M';},font:{size:10}}},y2:{position:'right',grid:{display:false},ticks:{callback:function(v){return '$'+v.toFixed(2)+'M';},font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});
+      charts.ovPay=new Chart(document.getElementById('ovPayChart').getContext('2d'),{type:'line',data:{labels:MONTHS,datasets:[{data:[91,92,90,93,93,94],borderColor:'var(--green)',backgroundColor:'rgba(16,185,129,.08)',borderWidth:2,pointRadius:3,pointBackgroundColor:'var(--green)',tension:.35,fill:true},{data:[90,90,90,90,90,90],borderColor:'rgba(16,185,129,.4)',borderDash:[4,4],borderWidth:1.5,pointRadius:0,fill:false}]},options:{...D,scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:function(v){return v+'%';},font:{size:10}},min:85,max:100}}}});
+      charts.ovStatus=new Chart(document.getElementById('ovStatusChart').getContext('2d'),{type:'doughnut',data:{labels:['Processed','Pending','Exception','HITL'],datasets:[{data:[72,31,14,10],backgroundColor:['#10b981','#f59e0b','#ef4444','#8b5cf6'],borderWidth:0,hoverOffset:4}]},options:{cutout:'68%',...D}});
+      charts.ovSOR=new Chart(document.getElementById('ovSORChart').getContext('2d'),{type:'doughnut',data:{labels:['Oracle','SAP','Coupa','NetSuite','EDI'],datasets:[{data:[142,98,76,31,26],backgroundColor:['#b91c0c','#92650a','#065f46','#1d4ed8','#e6ac00'],borderWidth:0,hoverOffset:4}]},options:{cutout:'65%',...D}});
+    }
+    if(activeTab==='spend'){
+      charts.spVendor=new Chart(document.getElementById('spVendorChart').getContext('2d'),{type:'bar',data:{labels:MONTHS,datasets:[{label:'CM',data:[.12,.14,.10,.15,.13,.16],backgroundColor:'rgba(24,95,165,.7)',borderRadius:3,stack:'a'},{label:'PL',data:[.16,.18,.17,.20,.19,.22],backgroundColor:'rgba(15,110,86,.7)',borderRadius:3,stack:'a'},{label:'GF',data:[.06,.07,.06,.08,.07,.09],backgroundColor:'rgba(83,74,183,.7)',borderRadius:3,stack:'a'},{label:'Other',data:[.08,.09,.07,.10,.09,.11],backgroundColor:'rgba(148,163,184,.5)',borderRadius:3,stack:'a'}]},options:{...D,scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:10}}},y:{stacked:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:function(v){return '$'+v.toFixed(2)+'M';},font:{size:10}}}}}});
+      charts.spType=new Chart(document.getElementById('spTypeChart').getContext('2d'),{type:'doughnut',data:{labels:['Demurrage','Detention','Freight','THC/Storage','EDI'],datasets:[{data:[312,198,874,284,112],backgroundColor:['#ef4444','#f59e0b','#3b82f6','#8b5cf6','#e6ac00'],borderWidth:0,hoverOffset:4}]},options:{cutout:'65%',...D}});
+      charts.spFul=new Chart(document.getElementById('spFulChart').getContext('2d'),{type:'bar',data:{labels:VENDORS_SHORT,datasets:[{label:'PO Value',data:[.847,1.125,.235,.457,.892,.179],backgroundColor:'rgba(6,28,57,.18)',borderRadius:3,borderWidth:0},{label:'Invoiced',data:[.681,.962,.142,.457,.750,.133],backgroundColor:'rgba(255,192,0,.75)',borderRadius:3,borderWidth:0},{label:'Gap',data:[.166,.163,.093,0,.142,.046],backgroundColor:'rgba(239,68,68,.4)',borderRadius:3,borderWidth:0}]},options:{...D,scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:function(v){return '$'+v.toFixed(2)+'M';},font:{size:10}}}}}});
+    }
+    if(activeTab==='matching'){
+      charts.mtTrend=new Chart(document.getElementById('mtTrendChart').getContext('2d'),{type:'line',data:{labels:MONTHS,datasets:[{data:[74,76,77,79,81,83],borderColor:'var(--green)',backgroundColor:'rgba(16,185,129,.08)',borderWidth:2,pointRadius:3,tension:.35,fill:true,label:'3W+'},{data:[18,16,17,15,14,16],borderColor:'var(--blue)',backgroundColor:'rgba(59,130,246,.06)',borderWidth:2,pointRadius:2,tension:.35,fill:true,label:'2W'},{data:[8,12,9,11,8,14],borderColor:'var(--red)',backgroundColor:'rgba(239,68,68,.05)',borderWidth:1.5,pointRadius:2,tension:.35,fill:true,label:'Exc'}]},options:{...D,scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:function(v){return v+'%';},font:{size:10}}}}}});
+      charts.mtExc=new Chart(document.getElementById('mtExcChart').getContext('2d'),{type:'doughnut',data:{labels:['Price Var.','Dup. Invoice','Missing GRN','EDI'],datasets:[{data:[4,3,4,3],backgroundColor:['#ef4444','#f59e0b','#3b82f6','#e6ac00'],borderWidth:0,hoverOffset:4}]},options:{cutout:'65%',...D}});
+    }
+    if(activeTab==='vendor'){
+      charts.vsDist=new Chart(document.getElementById('vsDistChart').getContext('2d'),{type:'bar',data:{labels:VENDORS_SHORT,datasets:[{data:[72,94,58,98,91,68],backgroundColor:['#185FA5','#0F6E56','#BA7517','#534AB7','#065f46','#993C1D'],borderRadius:4}]},options:{...D,scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:10}},max:100}}}});
+      charts.vsDSO=new Chart(document.getElementById('vsDSOChart').getContext('2d'),{type:'bar',data:{labels:VENDORS_SHORT,datasets:[{data:[38,22,45,18,27,52],backgroundColor:function(ctx){return ctx.raw>40?'rgba(239,68,68,.65)':ctx.raw>30?'rgba(245,158,11,.65)':'rgba(16,185,129,.65)';},borderRadius:4}]},options:{...D,scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:function(v){return v+'d';},font:{size:10}}}}}});
+    }
+  },80);
+}
+
+renderTab();
+
+DoKrunchNav.init({active:'dashboard'});
+DoKrunchTopNav.init({
+  title:'Reports & Analytics',
+  crumbs:[{label:'Dashboard',href:'dokrunch-dashboard.html'},{label:'Reports'}],
+  search:'Search reports…',
+  sorBar:{rightText:'Last updated: 4 min ago',rightHighlight:'Dec 2024 · Q4 reporting period',rightColor:'green'},
+});
+</script>
+</body>
+</html>

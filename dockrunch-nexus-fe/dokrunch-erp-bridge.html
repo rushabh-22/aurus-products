@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aurus">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — ERP Bridge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#061C39;--navy-2:#0a2a52;--gold:#FFC000;
+  --green:#10b981;--red:#ef4444;--amber:#f59e0b;--blue:#3b82f6;--purple:#8b5cf6;
+  --surface:#f2f5fa;--border:#e2e8f0;--text-1:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --sidebar-w:220px;--hdr-h:60px;
+  --oracle:#C74634;--sap:#0070C0;--dk-gold:#FFC000;
+}
+body{font-family:'DM Sans',sans-serif;background:#03111f;color:#e2e8f0;display:flex;height:100vh;overflow:hidden;font-size:13px}
+
+/* ── LIGHT THEME OVERRIDES for ERP Bridge ── */
+html[data-theme="light"] body{background:#f1f5f9 !important;color:#1e293b !important}
+html[data-theme="light"] .main{background:#f1f5f9 !important}
+html[data-theme="light"] .hero-strip{background:#fff !important;border-color:#e2e8f0 !important}
+html[data-theme="light"] .hero-eyebrow{color:var(--purple,#8b5cf6) !important}
+html[data-theme="light"] .hero-h1{color:#1e293b !important}
+html[data-theme="light"] .hero-h1 em{color:#7c3aed !important}
+html[data-theme="light"] .hero-sub{color:#475569 !important}
+html[data-theme="light"] .stage-area{background:#f1f5f9 !important}
+html[data-theme="light"] .erp-col{background:#fff !important;border-color:#e2e8f0 !important}
+html[data-theme="light"] .erp-col-hdr{border-color:#e2e8f0 !important;background:#f8fafc !important}
+html[data-theme="light"] .erp-name{color:#1e293b !important}
+html[data-theme="light"] .erp-sub{color:#64748b !important}
+html[data-theme="light"] .erp-stream{background:#fff !important}
+html[data-theme="light"] .tx-item.oracle{background:rgba(199,70,52,.07) !important;border-color:rgba(199,70,52,.3) !important;color:#7f1d1d !important}
+html[data-theme="light"] .tx-item.sap{background:rgba(0,112,192,.07) !important;border-color:rgba(0,112,192,.3) !important;color:#1e3a5f !important}
+html[data-theme="light"] .tx-id{color:#1e293b !important}
+html[data-theme="light"] .tx-vendor{color:#475569 !important}
+html[data-theme="light"] .tx-label{color:#94a3b8 !important}
+html[data-theme="light"] .tx-amt{color:#1e293b !important}
+html[data-theme="light"] .engine-col{background:#f5f3ff !important;border-color:#ddd6fe !important}
+html[data-theme="light"] .engine-hdr{border-color:#ddd6fe !important;background:#ede9fe !important}
+html[data-theme="light"] .engine-title{color:#7c3aed !important}
+html[data-theme="light"] .engine-sub{color:#7c6b9e !important}
+html[data-theme="light"] .ev-match{background:#ecfdf5 !important;border-color:#a7f3d0 !important;color:#065f46 !important}
+html[data-theme="light"] .ev-conflict{background:#fffbeb !important;border-color:#fde68a !important;color:#92400e !important}
+html[data-theme="light"] .ev-resolve{background:#eff6ff !important;border-color:#bfdbfe !important;color:#1e40af !important}
+html[data-theme="light"] .ev-hdr{color:inherit !important}
+html[data-theme="light"] .ev-lbl{opacity:.6}
+html[data-theme="light"] .ev-val{color:inherit !important}
+html[data-theme="light"] .sot-crystallise{background:linear-gradient(135deg,rgba(255,192,0,.08),rgba(139,92,246,.08)) !important;border-color:rgba(255,192,0,.4) !important}
+html[data-theme="light"] .sot-title{color:#92400e !important}
+html[data-theme="light"] .sot-sub{color:#64748b !important}
+html[data-theme="light"] .sot-lbl{color:#94a3b8 !important}
+html[data-theme="light"] .sot-val{color:#1e293b !important}
+html[data-theme="light"] .kpi-footer{background:#fff !important;border-color:#e2e8f0 !important}
+html[data-theme="light"] .kf-item{border-color:#e2e8f0 !important}
+html[data-theme="light"] .kf-val{color:#1e293b !important}
+html[data-theme="light"] .kf-lbl{color:#94a3b8 !important}
+html[data-theme="light"] .erp-status{background:#ecfdf5 !important;color:#065f46 !important;border-color:#a7f3d0 !important}
+html[data-theme="light"] .ctrl-ghost{background:#fff !important;color:#475569 !important;border-color:#e2e8f0 !important}
+html[data-theme="light"] .ctrl-ghost:hover{background:#f1f5f9 !important}
+html[data-theme="light"] .hb-oracle{background:rgba(199,70,52,.1) !important;color:#c74634 !important;border-color:rgba(199,70,52,.3) !important}
+html[data-theme="light"] .hb-sap{background:rgba(0,112,192,.1) !important;color:#0070c0 !important;border-color:rgba(0,112,192,.3) !important}
+html[data-theme="light"] .hb-dk{background:rgba(124,58,237,.1) !important;color:#7c3aed !important;border-color:rgba(124,58,237,.3) !important}
+
+/* ── LAYOUT ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column;position:relative}
+
+/* ── HERO STRIP ── */
+.hero-strip{padding:18px 24px 14px;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:16px;background:rgba(6,28,57,.6)}
+.hero-eyebrow{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--purple);margin-bottom:3px}
+.hero-h1{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;letter-spacing:-.5px}
+.hero-h1 em{color:var(--gold);font-style:normal}
+.hero-sub{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px;max-width:420px;line-height:1.5}
+.hero-badges{display:flex;gap:6px;flex-wrap:wrap}
+.hero-badge{font-size:9px;font-weight:700;padding:3px 10px;border-radius:12px;letter-spacing:.04em;display:flex;align-items:center;gap:5px}
+.hb-oracle{background:rgba(199,70,52,.18);color:#ef8875;border:1px solid rgba(199,70,52,.3)}
+.hb-sap{background:rgba(0,112,192,.18);color:#60a5fa;border:1px solid rgba(0,112,192,.3)}
+.hb-dk{background:rgba(255,192,0,.14);color:#FFC000;border:1px solid rgba(255,192,0,.25)}
+.hero-badge .dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+.hero-controls{margin-left:auto;display:flex;gap:8px;align-items:center}
+.ctrl-btn{padding:7px 16px;border-radius:8px;border:1px solid;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px;transition:all .2s}
+.ctrl-btn svg{width:12px;height:12px}
+.ctrl-play{background:var(--purple);color:#fff;border-color:var(--purple)}
+.ctrl-play:hover{filter:brightness(1.1)}
+.ctrl-ghost{background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.12)}
+.ctrl-ghost:hover{background:rgba(255,255,255,.1);color:#fff}
+
+/* ── THREE-COLUMN ANIMATION STAGE ── */
+.stage-area{flex:1;display:grid;grid-template-columns:1fr 280px 1fr;gap:0;overflow:hidden;min-height:0}
+
+/* ERP stream columns */
+.erp-col{display:flex;flex-direction:column;overflow:hidden;border-right:1px solid rgba(255,255,255,.06)}
+.erp-col:last-child{border-right:none;border-left:1px solid rgba(255,255,255,.06)}
+.erp-col-hdr{padding:10px 14px;display:flex;align-items:center;gap:9px;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.06)}
+.erp-logo{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;letter-spacing:.04em;flex-shrink:0}
+.erp-oracle-logo{background:rgba(199,70,52,.2);border:1px solid rgba(199,70,52,.4);color:#ef8875}
+.erp-sap-logo{background:rgba(0,112,192,.2);border:1px solid rgba(0,112,192,.35);color:#60a5fa}
+.erp-name{font-size:12px;font-weight:700;color:#fff}
+.erp-sub{font-size:9.5px;color:rgba(255,255,255,.4)}
+.erp-status{margin-left:auto;font-size:8.5px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.2)}
+.erp-stream{flex:1;overflow:hidden;padding:8px 10px;display:flex;flex-direction:column;gap:5px;position:relative}
+
+/* transaction items */
+.tx-item{border-radius:7px;padding:7px 9px;border:1px solid;font-size:10px;transition:all .5s;flex-shrink:0;position:relative;overflow:hidden}
+.tx-item.oracle{background:rgba(199,70,52,.06);border-color:rgba(199,70,52,.18);color:rgba(255,255,255,.75)}
+.tx-item.sap{background:rgba(0,112,192,.06);border-color:rgba(0,112,192,.18);color:rgba(255,255,255,.75)}
+.tx-item.matched{opacity:.4;transform:translateY(-3px)}
+.tx-item.conflicted{border-color:rgba(245,158,11,.45)!important;background:rgba(245,158,11,.06)!important}
+.tx-row{display:flex;gap:6px;align-items:center}
+.tx-label{font-size:7.5px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.tx-id{font-family:'DM Mono',monospace;font-size:10px;font-weight:600;color:#fff}
+.tx-vendor{color:rgba(255,255,255,.6);font-size:9.5px;flex:1}
+.tx-amt{font-family:'DM Mono',monospace;font-size:10px;font-weight:700;color:#fff;margin-left:auto}
+.tx-type{font-size:7.5px;font-weight:700;padding:1px 5px;border-radius:3px;flex-shrink:0}
+.tx-flag{position:absolute;top:5px;right:6px;font-size:8px;font-weight:700;padding:1px 6px;border-radius:3px}
+
+/* ── CENTER ENGINE ── */
+.engine-col{display:flex;flex-direction:column;overflow:hidden;background:rgba(139,92,246,.04);border-left:1px solid rgba(139,92,246,.15);border-right:1px solid rgba(139,92,246,.15)}
+.engine-hdr{padding:10px 12px;border-bottom:1px solid rgba(139,92,246,.15);text-align:center;flex-shrink:0}
+.engine-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.04em}
+.engine-sub{font-size:8.5px;color:rgba(255,255,255,.35);margin-top:1px}
+.engine-body{flex:1;display:flex;flex-direction:column;padding:8px 10px;gap:6px;overflow:hidden}
+
+/* matched / conflict / sot events */
+.eng-event{border-radius:8px;padding:8px 10px;border:1px solid;font-size:9.5px;flex-shrink:0;transition:all .4s;transform:translateY(4px);opacity:0}
+.eng-event.show{opacity:1;transform:translateY(0)}
+.ev-match{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.3);color:#34d399}
+.ev-conflict{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:#fbbf24}
+.ev-resolve{background:rgba(99,102,241,.12);border-color:rgba(99,102,241,.3);color:#a5b4fc}
+.ev-hdr{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-weight:600;font-size:10px}
+.ev-hdr svg{width:12px;height:12px;flex-shrink:0}
+.ev-fields{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.ev-field{font-size:8.5px;display:flex;flex-direction:column;gap:1px}
+.ev-lbl{font-size:7.5px;opacity:.55;text-transform:uppercase;letter-spacing:.05em}
+.ev-val{font-family:'DM Mono',monospace;font-size:9px;font-weight:500}
+
+/* SOT golden record at bottom */
+.sot-crystallise{margin-top:auto;border-radius:10px;padding:10px 12px;background:linear-gradient(135deg,rgba(255,192,0,.1),rgba(139,92,246,.1));border:1px solid rgba(255,192,0,.25);flex-shrink:0;transition:all .6s;transform:translateY(8px);opacity:0}
+.sot-crystallise.show{opacity:1;transform:translateY(0)}
+.sot-hdr{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.sot-icon{width:22px;height:22px;border-radius:6px;background:rgba(255,192,0,.2);border:1px solid rgba(255,192,0,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sot-icon svg{width:12px;height:12px;color:#FFC000}
+.sot-title{font-size:10.5px;font-weight:700;color:#FFC000}
+.sot-sub{font-size:8.5px;color:rgba(255,255,255,.4);margin-left:auto}
+.sot-fields{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px}
+.sot-field{display:flex;flex-direction:column;gap:1px}
+.sot-lbl{font-size:7.5px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.06em}
+.sot-val{font-family:'DM Mono',monospace;font-size:10px;font-weight:600;color:#fff}
+.sot-push{display:flex;gap:6px}
+.push-btn{flex:1;text-align:center;font-size:8.5px;font-weight:700;padding:4px 8px;border-radius:5px;border:1px solid;transition:all .3s}
+.push-oracle{background:rgba(199,70,52,.15);border-color:rgba(199,70,52,.35);color:#ef8875}
+.push-oracle.sent{background:rgba(199,70,52,.35);color:#fff}
+.push-sap{background:rgba(0,112,192,.15);border-color:rgba(0,112,192,.35);color:#60a5fa}
+.push-sap.sent{background:rgba(0,112,192,.35);color:#fff}
+
+/* ── KPI FOOTER ── */
+.kpi-footer{height:56px;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.kf-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-right:1px solid rgba(255,255,255,.06)}
+.kf-item:last-child{border-right:none}
+.kf-val{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#fff;line-height:1}
+.kf-lbl{font-size:8px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.06em}
+.kf-delta{font-size:9px;font-weight:600;color:#34d399;margin-top:1px}
+
+/* flowing particles on the pipes */
+@keyframes flow-l{from{left:50%}to{left:-5%}}
+@keyframes flow-r{from{right:50%}to{right:-5%}}
+@keyframes pulse-border{0%,100%{opacity:.5}50%{opacity:1}}
+.pipe-particle{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;top:50%;transform:translateY(-50%)}
+
+/* new-item animation */
+@keyframes slide-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.tx-item.new{animation:slide-in .3s ease forwards}
+
+/* engine glow pulse */
+@keyframes engine-glow{0%,100%{box-shadow:0 0 0 rgba(139,92,246,0)}50%{box-shadow:0 0 24px rgba(139,92,246,.25)}}
+.engine-col.active{animation:engine-glow 2s infinite}
+
+/* push arrows */
+.push-arrows{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;margin-top:6px}
+.push-arrow{font-size:9px;font-weight:700;display:flex;align-items:center;gap:3px;transition:all .4s;opacity:0}
+.push-arrow.show{opacity:1}
+.pa-oracle{color:#ef8875}
+.pa-sap{color:#60a5fa}
+@keyframes arrow-bounce{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+.push-arrow.show{animation:arrow-bounce 1s ease infinite}
+.pa-oracle.show{animation-direction:reverse}
+</style>
+</head>
+<body>
+<aside id="sidenav-root"></aside>
+<div class="main">
+  <div id="topnav-root"></div>
+  <div id="sorbar-root"></div>
+  <div class="content">
+
+    <!-- HERO STRIP -->
+    <div class="hero-strip">
+      <div>
+        <div class="hero-eyebrow">DoKrunch ERP Bridge — Block 2</div>
+        <div class="hero-h1">Live ERP <em>Reconciliation</em></div>
+        <div class="hero-sub">Two ERPs. One truth. DoKrunch sits between Oracle and SAP, ingests both transaction streams, resolves conflicts, and publishes a single golden record back to both systems — live.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="hero-badges">
+          <div class="hero-badge hb-oracle"><span class="dot"></span>Oracle ERP · Live</div>
+          <div class="hero-badge hb-sap"><span class="dot"></span>SAP Ariba · Live</div>
+          <div class="hero-badge hb-dk"><span class="dot"></span>DoKrunch Bridge · Active</div>
+        </div>
+      </div>
+      <div class="hero-controls">
+        <button class="ctrl-btn ctrl-ghost" onclick="resetAnimation()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-width="1.5"/></svg>
+          Replay
+        </button>
+        <button class="ctrl-btn ctrl-ghost" onclick="location.href='dokrunch-erp-dashboard.html'">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-width="1.5"/></svg>
+          Sync Dashboard
+        </button>
+        <button class="ctrl-btn ctrl-play" onclick="location.href='dokrunch-erp-conflicts.html'">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-width="1.5"/></svg>
+          12 Conflicts →
+        </button>
+      </div>
+    </div>
+
+    <!-- THREE-COLUMN ANIMATION STAGE -->
+    <div class="stage-area">
+
+      <!-- LEFT: ORACLE STREAM -->
+      <div class="erp-col">
+        <div class="erp-col-hdr">
+          <div class="erp-logo erp-oracle-logo">ORA</div>
+          <div>
+            <div class="erp-name">Oracle ERP Cloud</div>
+            <div class="erp-sub">AP.INVOICES · AR.TRANSACTIONS · GL.JE</div>
+          </div>
+          <div class="erp-status">● LIVE</div>
+        </div>
+        <div class="erp-stream" id="oracle-stream"></div>
+      </div>
+
+      <!-- CENTER: DOKRUNCH ENGINE -->
+      <div class="engine-col" id="engine-col">
+        <div class="engine-hdr">
+          <div class="engine-title">◈ DoKrunch Bridge</div>
+          <div class="engine-sub">Reconcile · Resolve · Publish</div>
+        </div>
+        <div class="engine-body" id="engine-body">
+          <div style="text-align:center;padding:20px 10px;opacity:.3;font-size:10px;color:rgba(255,255,255,.5)">
+            <svg width="28" height="28" fill="none" stroke="rgba(139,92,246,.6)" viewBox="0 0 24 24" style="margin:0 auto 8px;display:block"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-width="1.5"/></svg>
+            Waiting for transaction streams…
+          </div>
+        </div>
+        <!-- SOT golden record -->
+        <div class="sot-crystallise" id="sot-block">
+          <div class="sot-hdr">
+            <div class="sot-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" stroke-width="1.5"/></svg></div>
+            <div class="sot-title">SOT Golden Record</div>
+            <div class="sot-sub" id="sot-count">0 records</div>
+          </div>
+          <div class="sot-fields" id="sot-fields"></div>
+          <div class="sot-push">
+            <div class="push-btn push-oracle" id="push-oracle">↑ Push to Oracle</div>
+            <div class="push-btn push-sap" id="push-sap">↑ Push to SAP</div>
+          </div>
+          <div class="push-arrows">
+            <div class="push-arrow pa-oracle" id="pa-oracle">
+              <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-width="2"/></svg> Oracle updated
+            </div>
+            <div class="push-arrow pa-sap" id="pa-sap">
+              SAP updated <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-width="2"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: SAP STREAM -->
+      <div class="erp-col">
+        <div class="erp-col-hdr">
+          <div class="erp-logo erp-sap-logo">SAP</div>
+          <div>
+            <div class="erp-name">SAP Ariba</div>
+            <div class="erp-sub">MIRO · FB60 · FI-AP · BKPF</div>
+          </div>
+          <div class="erp-status">● LIVE</div>
+        </div>
+        <div class="erp-stream" id="sap-stream"></div>
+      </div>
+
+    </div>
+
+    <!-- KPI FOOTER -->
+    <div class="kpi-footer">
+      <div class="kf-item">
+        <div class="kf-val" id="kf-synced">0</div>
+        <div class="kf-lbl">Transactions Synced</div>
+        <div class="kf-delta" id="kf-synced-d">▲ 0 today</div>
+      </div>
+      <div class="kf-item">
+        <div class="kf-val" style="color:#34d399" id="kf-matched">0</div>
+        <div class="kf-lbl">Auto-Matched</div>
+      </div>
+      <div class="kf-item">
+        <div class="kf-val" style="color:#fbbf24" id="kf-conflicts">12</div>
+        <div class="kf-lbl">Conflicts Open</div>
+        <div class="kf-delta" style="color:#fbbf24">▲ 3 new</div>
+      </div>
+      <div class="kf-item">
+        <div class="kf-val" style="color:#a78bfa" id="kf-sot">0</div>
+        <div class="kf-lbl">SOT Records Published</div>
+      </div>
+      <div class="kf-item">
+        <div class="kf-val" style="color:#60a5fa">98.4%</div>
+        <div class="kf-lbl">Match Confidence</div>
+      </div>
+      <div class="kf-item">
+        <div class="kf-val" style="color:#34d399">$1.2M</div>
+        <div class="kf-lbl">Value Reconciled</div>
+        <div class="kf-delta">▲ This week</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="sidenav-bar.js"></script>
+<script src="topnav-bar.js"></script>
+<script>
+
+/* ── TRANSACTION DATA ── */
+var ORACLE_TXS = [
+  {id:'AP.INV.2024.18847',type:'INV',vendor:'Coastal Marine Supply Co.',amt:47325,gl:'6010-AP',doc:'AP_INVOICES',status:'VALIDATED'},
+  {id:'AP.INV.2024.18823',type:'INV',vendor:'Pacific Logistics Inc.',amt:98400,gl:'6010-AP',doc:'AP_INVOICES',status:'PENDING'},
+  {id:'AP.PO.2024.11203', type:'PO', vendor:'Harbor Services Ltd.',  amt:52800,gl:'2000-PO',doc:'PO_HEADERS',  status:'OPEN'},
+  {id:'AP.PMT.2024.09912',type:'PMT',vendor:'Global Freight Solutions',amt:68200,gl:'1010-CASH',doc:'AP_PAYMENT',status:'CLEARED'},
+  {id:'AP.INV.2024.18801',type:'INV',vendor:'Apex Container Services',amt:42100,gl:'6010-AP',doc:'AP_INVOICES',status:'PENDING'},
+  {id:'AP.GRN.2024.04022',type:'GRN',vendor:'West Coast Terminal Ops',amt:24800,gl:'1310-RECV',doc:'RCV_HEADERS',status:'POSTED'},
+  {id:'AP.INV.2024.18789',type:'INV',vendor:'Coastal Marine Supply Co.',amt:56750,gl:'6010-AP',doc:'AP_INVOICES',status:'VALIDATED'},
+  {id:'AP.PO.2024.11241', type:'PO', vendor:'Pacific Logistics Inc.',amt:89400,gl:'2000-PO',doc:'PO_HEADERS',  status:'OPEN'},
+];
+
+var SAP_TXS = [
+  {id:'MIRO-2024-88471',type:'INV',vendor:'Coastal Marine GmbH',   amt:47325,gl:'161000',doc:'MIRO',  status:'GEBUCHT'},
+  {id:'FB60-2024-77821',type:'INV',vendor:'Pacific Logistics AG',  amt:98400,gl:'161000',doc:'FB60',  status:'OFFEN'},
+  {id:'ME21-2024-10044',type:'PO', vendor:'Harbor Svc Ltd.',       amt:52800,gl:'200000',doc:'ME21N', status:'FREIGEGEBEN'},
+  {id:'F110-2024-09912',type:'PMT',vendor:'Global Freight GmbH',   amt:68200,gl:'113100',doc:'F-110', status:'GEBUCHT'},
+  {id:'MIRO-2024-88412',type:'INV',vendor:'Apex Container AG',     amt:43100,gl:'161000',doc:'MIRO',  status:'OFFEN'},   // ← amt conflict!
+  {id:'MBLNR-2024-4022',type:'GRN',vendor:'West Coast Terminal',   amt:24800,gl:'191100',doc:'MIGO',  status:'GEBUCHT'},
+  {id:'FB60-2024-77809',type:'INV',vendor:'Coastal Marine GmbH',   amt:56750,gl:'161000',doc:'FB60',  status:'GEBUCHT'},
+  {id:'ME21-2024-10061',type:'PO', vendor:'Pacific Logistics AG',  amt:89400,gl:'200000',doc:'ME21N', status:'FREIGEGEBEN'},
+];
+
+/* ── MATCH TABLE: oracle idx → sap idx, and outcome ── */
+var MATCHES = [
+  {oi:0, si:0, result:'match'},
+  {oi:1, si:1, result:'match'},
+  {oi:2, si:2, result:'match'},
+  {oi:3, si:3, result:'match'},
+  {oi:4, si:4, result:'conflict', field:'amount', oVal:42100, sVal:43100},
+  {oi:5, si:5, result:'match'},
+  {oi:6, si:6, result:'match'},
+  {oi:7, si:7, result:'match'},
+];
+
+var TYPE_COLORS = {INV:'#60a5fa',PO:'#34d399',PMT:'#fbbf24',GRN:'#a78bfa'};
+
+function txCard(tx, erp) {
+  var tc = TYPE_COLORS[tx.type] || '#94a3b8';
+  return `<div class="tx-item ${erp} new" id="tx-${erp}-${tx.id.replace(/[^a-z0-9]/gi,'-')}">
+    <div class="tx-label">${erp === 'oracle' ? tx.doc : tx.doc} &nbsp;·&nbsp; ${tx.status}</div>
+    <div class="tx-row">
+      <span class="tx-type" style="background:${tc}22;color:${tc};border:1px solid ${tc}44">${tx.type}</span>
+      <span class="tx-id">${tx.id}</span>
+      <span class="tx-amt">$${tx.amt.toLocaleString()}</span>
+    </div>
+    <div class="tx-vendor">${tx.vendor}</div>
+  </div>`;
+}
+
+function engineEvent(match) {
+  if (match.result === 'match') {
+    return `<div class="eng-event ev-match show">
+      <div class="ev-hdr">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.5"/></svg>
+        Auto-Matched
+      </div>
+      <div class="ev-fields">
+        <div class="ev-field"><div class="ev-lbl">Oracle</div><div class="ev-val">${ORACLE_TXS[match.oi].id.slice(0,18)}</div></div>
+        <div class="ev-field"><div class="ev-lbl">SAP</div><div class="ev-val">${SAP_TXS[match.si].id.slice(0,18)}</div></div>
+        <div class="ev-field"><div class="ev-lbl">Vendor</div><div class="ev-val" style="font-size:8.5px;font-family:DM Sans,sans-serif">${ORACLE_TXS[match.oi].vendor.split(' ').slice(0,2).join(' ')}</div></div>
+        <div class="ev-field"><div class="ev-lbl">Amount</div><div class="ev-val">$${ORACLE_TXS[match.oi].amt.toLocaleString()} ✓</div></div>
+      </div>
+    </div>`;
+  } else {
+    return `<div class="eng-event ev-conflict show">
+      <div class="ev-hdr">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-width="1.5"/></svg>
+        Amount Conflict → HITL
+      </div>
+      <div class="ev-fields">
+        <div class="ev-field"><div class="ev-lbl">Oracle amt</div><div class="ev-val">$${match.oVal.toLocaleString()}</div></div>
+        <div class="ev-field"><div class="ev-lbl">SAP amt</div><div class="ev-val" style="color:#f87171">$${match.sVal.toLocaleString()}</div></div>
+        <div class="ev-field"><div class="ev-lbl">Variance</div><div class="ev-val" style="color:#fbbf24">$${(match.sVal-match.oVal).toLocaleString()} (${((match.sVal-match.oVal)/match.oVal*100).toFixed(1)}%)</div></div>
+        <div class="ev-field"><div class="ev-lbl">Action</div><div class="ev-val" style="color:#fbbf24;font-family:DM Sans,sans-serif">→ Conflict Queue</div></div>
+      </div>
+    </div>`;
+  }
+}
+
+/* ── ANIMATION ── */
+var _animTimers = [];
+var _synced = 0, _matched = 0, _sotCount = 0;
+
+function resetAnimation() {
+  _animTimers.forEach(clearTimeout); _animTimers = [];
+  _synced = 0; _matched = 0; _sotCount = 0;
+  document.getElementById('oracle-stream').innerHTML = '';
+  document.getElementById('sap-stream').innerHTML   = '';
+  document.getElementById('engine-body').innerHTML  = '<div style="text-align:center;padding:20px 10px;opacity:.3;font-size:10px;color:rgba(255,255,255,.5)"><svg width="28" height="28" fill="none" stroke="rgba(139,92,246,.6)" viewBox="0 0 24 24" style="margin:0 auto 8px;display:block"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-width="1.5"/></svg>Waiting for transaction streams…</div>';
+  document.getElementById('sot-block').classList.remove('show');
+  document.getElementById('pa-oracle').classList.remove('show');
+  document.getElementById('pa-sap').classList.remove('show');
+  document.getElementById('push-oracle').classList.remove('sent');
+  document.getElementById('push-sap').classList.remove('sent');
+  document.getElementById('engine-col').classList.remove('active');
+  updateKPIs();
+  startAnimation();
+}
+
+function t(delay, fn) { var id = setTimeout(fn, delay); _animTimers.push(id); }
+
+function updateKPIs() {
+  document.getElementById('kf-synced').textContent = _synced;
+  document.getElementById('kf-synced-d').textContent = '▲ ' + _synced + ' today';
+  document.getElementById('kf-matched').textContent = _matched;
+  document.getElementById('kf-sot').textContent = _sotCount;
+}
+
+function startAnimation() {
+  var oStream = document.getElementById('oracle-stream');
+  var sStream = document.getElementById('sap-stream');
+  var eBody   = document.getElementById('engine-body');
+
+  // stagger tx cards into both streams, then process pairs
+  MATCHES.forEach(function(m, idx) {
+    var delay = idx * 900;
+
+    // oracle card arrives
+    t(delay, function(){
+      var card = document.createElement('div');
+      card.innerHTML = txCard(ORACLE_TXS[m.oi], 'oracle');
+      oStream.insertBefore(card.firstChild, oStream.firstChild);
+      _synced++;
+      updateKPIs();
+    });
+    // sap card arrives 300ms after oracle
+    t(delay + 300, function(){
+      var card = document.createElement('div');
+      card.innerHTML = txCard(SAP_TXS[m.si], 'sap');
+      sStream.insertBefore(card.firstChild, sStream.firstChild);
+      _synced++;
+      updateKPIs();
+    });
+
+    // engine processes 600ms after sap arrives
+    t(delay + 700, function(){
+      // light up engine
+      document.getElementById('engine-col').classList.add('active');
+      // clear placeholder on first event
+      if (eBody.querySelector('[style*="Waiting"]')) eBody.innerHTML = '';
+      // add engine event
+      var ev = document.createElement('div');
+      ev.innerHTML = engineEvent(m);
+      eBody.insertBefore(ev.firstChild, eBody.firstChild);
+      // keep max 5 events visible
+      while (eBody.children.length > 5) eBody.removeChild(eBody.lastChild);
+
+      if (m.result === 'match') {
+        _matched++;
+        // dim matched cards
+        var oEl = document.getElementById('tx-oracle-' + ORACLE_TXS[m.oi].id.replace(/[^a-z0-9]/gi,'-'));
+        var sEl = document.getElementById('tx-sap-'    + SAP_TXS[m.si].id.replace(/[^a-z0-9]/gi,'-'));
+        t(200, function(){ if(oEl) oEl.classList.add('matched'); if(sEl) sEl.classList.add('matched'); });
+      } else {
+        var oEl = document.getElementById('tx-oracle-' + ORACLE_TXS[m.oi].id.replace(/[^a-z0-9]/gi,'-'));
+        var sEl = document.getElementById('tx-sap-'    + SAP_TXS[m.si].id.replace(/[^a-z0-9]/gi,'-'));
+        t(200, function(){ if(oEl) oEl.classList.add('conflicted'); if(sEl) sEl.classList.add('conflicted'); });
+      }
+      updateKPIs();
+    });
+  });
+
+  // SOT crystallises at the end
+  var totalTime = MATCHES.length * 900 + 1200;
+  t(totalTime, function(){
+    _sotCount = _matched;
+    var latestMatch = ORACLE_TXS[0];
+    document.getElementById('sot-fields').innerHTML = `
+      <div class="sot-field"><div class="sot-lbl">Vendor canonical</div><div class="sot-val">Coastal Marine Supply</div></div>
+      <div class="sot-field"><div class="sot-lbl">Vendor ID</div><div class="sot-val">VND-CM-001</div></div>
+      <div class="sot-field"><div class="sot-lbl">Matched txns</div><div class="sot-val">${_matched} / ${MATCHES.length}</div></div>
+      <div class="sot-field"><div class="sot-lbl">Confidence</div><div class="sot-val" style="color:#34d399">98.4%</div></div>
+    `;
+    document.getElementById('sot-count').textContent = _sotCount + ' records';
+    document.getElementById('sot-block').classList.add('show');
+    updateKPIs();
+
+    t(800,  function(){ document.getElementById('push-oracle').classList.add('sent'); document.getElementById('push-oracle').textContent = '✓ Oracle Updated'; });
+    t(1200, function(){ document.getElementById('push-sap').classList.add('sent');    document.getElementById('push-sap').textContent = '✓ SAP Updated'; });
+    t(1600, function(){ document.getElementById('pa-oracle').classList.add('show'); document.getElementById('pa-sap').classList.add('show'); });
+  });
+}
+
+/* ── INIT ── */
+DoKrunchNav.init({ active: 'erp-bridge' });
+DoKrunchTopNav.init({
+  org: 'Sealogix LLC',
+  title: 'ERP Bridge',
+  crumbs: [{label:'Dashboard', href:'dokrunch-dashboard.html'}, {label:'ERP Bridge'}],
+  search: 'Search transactions, vendors…',
+  credits: null,
+});
+
+// auto-start after short delay
+setTimeout(startAnimation, 600);
+</script>
+</body>
+</html>

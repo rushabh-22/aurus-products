@@ -1,0 +1,216 @@
+.header
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.5rem 1rem;
+    position: sticky;
+    top: var(--navbarHeight);
+    /* z-index: 10; */
+    backdrop-filter: blur(8px);
+    -webket-backdrop-filter: blur(8px);
+    -moz-backdrop-filter: blur(8px);
+    -ms-backdrop-filter: blur(8px);
+    -o-backdrop-filter: blur(8px);
+}
+
+.select1
+{
+    width: 170px;
+}
+
+.searchInput
+{
+    position: relative;
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    align-self: flex-end;
+    width: 300px;
+}
+
+.searchInput>svg
+{
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    color: var(--text-primary);
+}
+
+.searchInput>input
+{
+    padding: 0.5rem 1rem 0.5rem 2rem;
+    font-size: 0.8rem;
+    width: 100%;
+    border-radius: 0.4rem;
+    -webkit-border-radius: 0.4rem;
+    -moz-border-radius: 0.4rem;
+    -ms-border-radius: 0.4rem;
+    -o-border-radius: 0.4rem;
+    border: 2px solid var(--border-color);
+}
+
+.tableContainer
+{
+    width: 100%;
+    overflow: auto;
+    max-height: calc(100vh - (var(--navbarHeight) + 7rem));
+}
+
+.tableContainer>table
+{
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    border-radius: 0.5rem;
+    -webkit-border-radius: 0.5rem;
+    -moz-border-radius: 0.5rem;
+    -ms-border-radius: 0.5rem;
+    -o-border-radius: 0.5rem;
+}
+
+.tableContainer>table th
+{
+    background-color: var(--bg-tertiary);
+    padding: 0.75rem 1rem 0.75rem 1.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    text-align: left;
+}
+
+.tableContainer>table th>span
+{
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+}
+
+.tableContainer>table tr
+{
+    background-color: var(--bg-secondary);
+    transition: background-color 0.2s;
+    -webkit-transition: background-color 0.2s;
+    -moz-transition: background-color 0.2s;
+    -ms-transition: background-color 0.2s;
+    -o-transition: background-color 0.2s;
+}
+
+.tableContainer>table tr:hover
+{
+    background-color: var(--light);
+}
+
+.tableContainer>table td
+{
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.875rem;
+    color: var(--text-primary);
+}
+
+.highPriority
+{
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.mediumPriority
+{
+    color: var(--warning);
+    font-weight: 600;
+}
+
+.lowPriority
+{
+    color: var(--info);
+    font-weight: 600;
+}
+
+.normalDocCount>span
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3.5rem;
+    height: 1.5rem;
+    border-radius: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background-color: var(--success-light);
+    color: var(--success);
+    -webkit-border-radius: 0.75rem;
+    -moz-border-radius: 0.75rem;
+    -ms-border-radius: 0.75rem;
+    -o-border-radius: 0.75rem;
+}
+
+.warningDocCount>span
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3.5rem;
+    height: 1.5rem;
+    border-radius: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background-color: var(--warning-light);
+    color: var(--warning);
+    -webkit-border-radius: 0.75rem;
+    -moz-border-radius: 0.75rem;
+    -ms-border-radius: 0.75rem;
+    -o-border-radius: 0.75rem;
+}
+
+.sortableHeader
+{
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s ease;
+    -webkit-transition: all 0.2s ease;
+    -moz-transition: all 0.2s ease;
+    -ms-transition: all 0.2s ease;
+    -o-transition: all 0.2s ease;
+    position: relative;
+}
+
+.sortableHeader:hover
+{
+    background-color: var(--bg-primary);
+}
+
+.activeSortHeader
+{
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.sortIcon
+{
+    position: absolute;
+    left: 4px;
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+.sortIconActive
+{
+    position: absolute;
+    left: 0px;
+    font-size: 1rem;
+    color: var(--primary);
+    opacity: 1;
+}

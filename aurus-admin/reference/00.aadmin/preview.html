@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nav preview — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'preview', crumbs: [{ label: 'Nav preview' }] });
+  const I = Shell.icon, esc = Shell.esc, S = Store;
+  let roleId = null;
+
+  function render() {
+    const p = Shell.productObj();
+    const roles = S.roles(p.id);
+    if (!roleId || !roles.some(function (r) { return r.id === roleId; })) roleId = roles[0] && roles[0].id;
+    const tree = roleId ? S.navForRole(roleId) : [];
+    const role = S.role(roleId);
+
+    function nodes(list, depth) {
+      return list.map(function (n) {
+        return '<div class="pv-item" style="padding-left:' + (14 + depth * 16) + 'px">' + I(n.menu.icon || 'circle', 15) + '<span>' + esc(n.menu.name) + '</span></div>' +
+          (n.children && n.children.length ? nodes(n.children, depth + 1) : '');
+      }).join('');
+    }
+
+    wrap.innerHTML =
+      Shell.pageHead({ eyebrow: p.name + ' · constructed navigation', title: 'Nav preview',
+        sub: 'Exactly what a user with this role sees once provisioned — built from the Role × menu grants. Parent items appear automatically to host granted children.' }) +
+      '<div class="adm-pickbar"><div class="adm-field"><label class="adm-label">Role</label><select class="adm-input" id="pvRole">' +
+        roles.map(function (r) { return '<option value="' + r.id + '"' + (roleId === r.id ? ' selected' : '') + '>' + esc(r.label) + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="adm-grid2"><div class="pv-frame"><div class="pv-rail" style="--pc:' + p.color + '">' +
+        '<div class="pv-rail-hd"><span class="pv-logo">' + esc(p.name) + '</span></div>' +
+        (tree.length ? nodes(tree, 0) : '<div style="padding:18px;color:rgba(255,255,255,.5);font-size:12px">No menus granted to this role yet.</div>') +
+      '</div><div class="pv-stage"><div class="pv-stage-top"></div><div class="pv-stage-body">' + I(role ? 'eye' : 'circle', 30) + '<p>' + (role ? esc(role.label) + ' workspace' : '') + '</p></div></div></div>' +
+      Shell.card('What this role can reach', '<div style="padding:6px 0">' + (function () {
+        const menus = S.menusForRole(roleId);
+        return menus.length ? menus.map(function (m) { return '<div class="adm-act"><span class="ai">' + I(m.icon || 'circle', 13) + '</span><span class="ax">' + esc(m.name) + '</span><span class="at"><code style="font-family:var(--mono);font-size:10px">' + esc(m.url) + '</code></span></div>'; }).join('') : '<div style="padding:14px 16px" class="adm-muted">No grants. Add some on the Role × menu matrix.</div>';
+      })() + '</div>') + '</div>';
+    document.getElementById('pvRole').addEventListener('change', function (e) { roleId = e.target.value; render(); });
+  }
+  render();
+})();
+</script></body></html>

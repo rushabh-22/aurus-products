@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aurus">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — Master Data Resolver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#061C39;--navy-2:#0a2a52;--gold:#FFC000;--green:#10b981;--red:#ef4444;--amber:#f59e0b;--blue:#3b82f6;--purple:#8b5cf6;--surface:#f2f5fa;--white:#fff;--border:#e2e8f0;--border-dark:#cbd5e1;--text-1:#0f172a;--text-2:#475569;--text-3:#94a3b8;--text-4:#cbd5e1;--green-bg:#ecfdf5;--green-dk:#065f46;--red-bg:#fef2f2;--red-dk:#991b1b;--amber-bg:#fffbeb;--amber-dk:#92400e;--blue-bg:#eff6ff;--blue-dk:#1e40af;--purple-bg:#f5f3ff;--purple-dk:#5b21b6;--sidebar-w:220px;--hdr-h:60px}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-1);display:flex;height:100vh;overflow:hidden;font-size:13px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.content{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.content::-webkit-scrollbar{width:5px}.content::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:4px}
+.btn{padding:6px 14px;border-radius:7px;border:1px solid;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap}
+.btn svg{width:11px;height:11px}
+.btn-navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}.btn-navy:hover{background:var(--navy-2)}
+.btn-ghost{background:var(--white);color:var(--text-2);border-color:var(--border)}.btn-ghost:hover{background:var(--surface)}
+.btn-green{background:var(--green-bg);color:var(--green-dk);border-color:#a7f3d0}.btn-green:hover{background:var(--green);color:#fff}
+.btn-purple{background:var(--purple-bg);color:var(--purple-dk);border-color:#ddd6fe}.btn-purple:hover{background:var(--purple);color:#fff}
+
+/* header */
+.pg-hdr{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.pg-eyebrow{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--purple);margin-bottom:2px}
+.pg-title{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;letter-spacing:-.4px}
+.pg-sub{font-size:11px;color:var(--text-3);margin-top:1px}
+
+/* stats strip */
+.stats-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;flex-shrink:0}
+.stat-card{background:var(--white);border-radius:11px;border:1px solid var(--border);padding:12px 14px;border-left:4px solid}
+.stat-v{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text-1);line-height:1}
+.stat-l{font-size:8.5px;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+.stat-d{font-size:9.5px;font-weight:600;margin-top:4px}
+
+/* cluster cards grid */
+.clusters-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cluster-card{background:var(--white);border-radius:12px;border:1px solid var(--border);overflow:hidden;transition:box-shadow .15s}
+.cluster-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.cluster-card.resolved{opacity:.6}
+.cc-hdr{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.cc-conf{font-size:11px;font-weight:700;font-family:'DM Mono',monospace}
+.cc-status{font-size:8.5px;font-weight:700;padding:2px 8px;border-radius:10px;border:1px solid;margin-left:auto}
+.st-pending{background:var(--amber-bg);color:var(--amber-dk);border-color:#fde68a}
+.st-resolved{background:var(--green-bg);color:var(--green-dk);border-color:#a7f3d0}
+.st-review{background:var(--blue-bg);color:var(--blue-dk);border-color:#bfdbfe}
+.cc-body{padding:12px 14px}
+.entity-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.entity-row:last-child{border-bottom:none}
+.entity-source{font-size:8px;font-weight:700;padding:1px 6px;border-radius:3px;flex-shrink:0;border:1px solid}
+.src-oracle{background:rgba(199,70,52,.08);color:#c74634;border-color:rgba(199,70,52,.25)}
+.src-sap{background:rgba(0,112,192,.08);color:#0070c0;border-color:rgba(0,112,192,.25)}
+.entity-name{font-size:11px;font-weight:500;color:var(--text-1);flex:1}
+.entity-id{font-family:'DM Mono',monospace;font-size:9px;color:var(--text-3)}
+.entity-fields{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.ef-tag{font-size:8px;padding:1px 5px;border-radius:3px;background:var(--surface);color:var(--text-3);border:1px solid var(--border)}
+
+/* canonical record */
+.canonical{background:linear-gradient(135deg,var(--purple-bg),var(--blue-bg));border:1px solid #ddd6fe;border-radius:8px;padding:10px 12px;margin-top:10px}
+.can-hdr{font-size:9px;font-weight:700;color:var(--purple-dk);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.can-hdr svg{width:11px;height:11px}
+.can-fields{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.can-field{display:flex;flex-direction:column;gap:1px}
+.can-lbl{font-size:7.5px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em}
+.can-val{font-family:'DM Mono',monospace;font-size:10px;font-weight:600;color:var(--text-1)}
+.cc-footer{padding:8px 14px;border-top:1px solid var(--border);display:flex;gap:6px}
+
+/* diff legend */
+.diff-legend{display:flex;gap:12px;align-items:center;font-size:10px;color:var(--text-3)}
+.dl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+</style>
+</head>
+<body>
+<aside id="sidenav-root"></aside>
+<div class="main">
+  <div id="topnav-root"></div>
+  <div id="sorbar-root"></div>
+  <div class="content">
+
+    <div class="pg-hdr">
+      <div>
+        <div class="pg-eyebrow">ERP Bridge · Master Data</div>
+        <div class="pg-title">Master Data Resolver</div>
+        <div class="pg-sub">Vendor entities that appear differently across Oracle and SAP — resolve into one canonical record</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:7px;align-items:center">
+        <div class="diff-legend">
+          <div class="dl-dot" style="background:var(--amber)"></div>Pending
+          <div class="dl-dot" style="background:var(--green)"></div>Resolved
+          <div class="dl-dot" style="background:var(--blue)"></div>In Review
+        </div>
+        <button class="btn btn-ghost" onclick="location.href='dokrunch-erp-conflicts.html'">← Conflict Queue</button>
+        <button class="btn btn-navy">Auto-resolve All ✓</button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-strip">
+      <div class="stat-card" style="border-left-color:var(--amber)"><div class="stat-v">24</div><div class="stat-l">Pending clusters</div><div class="stat-d" style="color:var(--amber)">Need review</div></div>
+      <div class="stat-card" style="border-left-color:var(--green)"><div class="stat-v">1,182</div><div class="stat-l">Resolved entities</div><div class="stat-d" style="color:var(--green)">+14 today</div></div>
+      <div class="stat-card" style="border-left-color:var(--blue)"><div class="stat-v">7</div><div class="stat-l">In review</div><div class="stat-d" style="color:var(--blue)">Assigned</div></div>
+      <div class="stat-card" style="border-left-color:var(--purple)"><div class="stat-v">96.2%</div><div class="stat-l">AI confidence avg</div><div class="stat-d" style="color:var(--purple)">Model v3.1</div></div>
+      <div class="stat-card" style="border-left-color:var(--green)"><div class="stat-v">$48K</div><div class="stat-l">Duplicate spend saved</div><div class="stat-d" style="color:var(--green)">This quarter</div></div>
+    </div>
+
+    <!-- CLUSTER CARDS -->
+    <div class="clusters-grid" id="clusters-grid"></div>
+
+  </div>
+</div>
+
+<script src="sidenav-bar.js"></script>
+<script src="topnav-bar.js"></script>
+<script>
+var CLUSTERS = [
+  {
+    conf:98.4, status:'pending', id:'MDR-0041',
+    entities:[
+      {src:'oracle',name:'Coastal Marine Supply Co.',id:'VND-001234',addr:'412 Harbor Dr, Los Angeles CA',taxId:'82-4401122',terms:'Net 30'},
+      {src:'sap',   name:'Coastal Marine GmbH',      id:'K-88192',  addr:'412 Harbor Dr, Los Angeles',  taxId:'82-4401122',terms:'NET30'},
+    ],
+    canonical:{name:'Coastal Marine Supply Co.',id:'VND-CM-001',taxId:'82-4401122',terms:'Net 30',currency:'USD',country:'USA'},
+    matchField:'Tax ID match + address fuzzy 94%',
+  },
+  {
+    conf:94.1, status:'review', id:'MDR-0040',
+    entities:[
+      {src:'oracle',name:'Pacific Logistics Inc.',  id:'VND-001891',addr:'200 Port Way, Long Beach CA',taxId:'45-9921004',terms:'Net 45'},
+      {src:'sap',   name:'Pacific Logistics AG',    id:'K-77441',   addr:'200 Port Way, Long Beach',   taxId:'45-9921004',terms:'NET45'},
+    ],
+    canonical:{name:'Pacific Logistics Inc.',id:'VND-PL-001',taxId:'45-9921004',terms:'Net 45',currency:'USD',country:'USA'},
+    matchField:'Tax ID match + name fuzzy 88%',
+  },
+  {
+    conf:91.8, status:'pending', id:'MDR-0039',
+    entities:[
+      {src:'oracle',name:'Apex Container Services',id:'VND-002201',addr:'88 Container Blvd, NJ',taxId:'67-3310928',terms:'Net 30'},
+      {src:'sap',   name:'Apex Container AG',      id:'K-91002',  addr:'88 Container Blvd NJ',    taxId:'67-3310928',terms:'NET30'},
+    ],
+    canonical:{name:'Apex Container Services',id:'VND-AC-001',taxId:'67-3310928',terms:'Net 30',currency:'USD',country:'USA'},
+    matchField:'Tax ID match + address fuzzy 91%',
+  },
+  {
+    conf:87.3, status:'pending', id:'MDR-0038',
+    entities:[
+      {src:'oracle',name:'Harbor Services Ltd.',    id:'VND-000892',addr:'1 Harbor Blvd, Oakland CA',taxId:'33-4810029',terms:'Net 60'},
+      {src:'sap',   name:'Harbor Svc Ltd.',         id:'K-33481',  addr:'1 Harbor Blvd Oakland',    taxId:'33-4810029',terms:'NET60'},
+    ],
+    canonical:{name:'Harbor Services Ltd.',id:'VND-HS-001',taxId:'33-4810029',terms:'Net 60',currency:'USD',country:'USA'},
+    matchField:'Tax ID match + name abbreviated 82%',
+  },
+  {
+    conf:99.1, status:'resolved', id:'MDR-0037',
+    entities:[
+      {src:'oracle',name:'Global Freight Solutions',id:'VND-003344',addr:'500 Cargo St, LA CA',taxId:'22-9810443',terms:'Net 30'},
+      {src:'sap',   name:'Global Freight GmbH',    id:'K-22981',  addr:'500 Cargo St LA',       taxId:'22-9810443',terms:'NET30'},
+    ],
+    canonical:{name:'Global Freight Solutions',id:'VND-GF-001',taxId:'22-9810443',terms:'Net 30',currency:'USD',country:'USA'},
+    matchField:'Tax ID exact match + address 97%',
+  },
+  {
+    conf:83.2, status:'review', id:'MDR-0036',
+    entities:[
+      {src:'oracle',name:'West Coast Terminal Operations',id:'VND-004412',addr:'Berth 100, LAMT, CA',taxId:'88-9241334',terms:'Net 15'},
+      {src:'sap',   name:'West Coast Terminal',          id:'K-88924',  addr:'Berth 100 LAMT',      taxId:'88-9241334',terms:'NET15'},
+    ],
+    canonical:{name:'West Coast Terminal Operations',id:'VND-WC-001',taxId:'88-9241334',terms:'Net 15',currency:'USD',country:'USA'},
+    matchField:'Tax ID match + name partial 79%',
+  },
+];
+
+var STATUS_MAP = {
+  pending:  {cls:'st-pending',  label:'Pending',  color:'var(--amber)'},
+  resolved: {cls:'st-resolved', label:'Resolved', color:'var(--green)'},
+  review:   {cls:'st-review',   label:'In Review',color:'var(--blue)'},
+};
+
+function resolveCluster(i){
+  CLUSTERS[i].status = 'resolved';
+  render();
+}
+
+function render(){
+  document.getElementById('clusters-grid').innerHTML = CLUSTERS.map(function(c,i){
+    var sm = STATUS_MAP[c.status];
+    var confColor = c.conf>=95?'var(--green)':c.conf>=88?'var(--amber)':'var(--red)';
+    var entities = c.entities.map(function(e){
+      return '<div class="entity-row">' +
+        '<span class="entity-source src-' + e.src + '">' + (e.src==='oracle'?'ORA':'SAP') + '</span>' +
+        '<div style="flex:1;min-width:0">' +
+          '<div class="entity-name">' + e.name + '</div>' +
+          '<div class="entity-id">' + e.id + ' · ' + e.terms + '</div>' +
+          '<div class="entity-fields">' +
+            '<span class="ef-tag">' + e.taxId + '</span>' +
+            '<span class="ef-tag">' + e.addr.slice(0,22) + (e.addr.length>22?'…':'') + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    var canonical = '<div class="canonical">' +
+      '<div class="can-hdr"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" stroke-width="1.5"/></svg>Canonical Record</div>' +
+      '<div class="can-fields">' +
+        '<div class="can-field"><div class="can-lbl">Canonical Name</div><div class="can-val">' + c.canonical.name + '</div></div>' +
+        '<div class="can-field"><div class="can-lbl">Vendor ID</div><div class="can-val">' + c.canonical.id + '</div></div>' +
+        '<div class="can-field"><div class="can-lbl">Tax ID</div><div class="can-val">' + c.canonical.taxId + '</div></div>' +
+        '<div class="can-field"><div class="can-lbl">Payment Terms</div><div class="can-val">' + c.canonical.terms + '</div></div>' +
+      '</div>' +
+    '</div>';
+
+    var footer = c.status !== 'resolved' ?
+      '<div class="cc-footer">' +
+        '<button class="btn btn-green" style="flex:1;justify-content:center" onclick="resolveCluster(' + i + ')">Accept Canonical ✓</button>' +
+        '<button class="btn btn-ghost" onclick="alert(\'Edit canonical record for ' + c.id + '\')" title="Edit">Edit</button>' +
+      '</div>' :
+      '<div class="cc-footer" style="justify-content:center"><span style="font-size:10px;color:var(--green);font-weight:600">✓ Published to SOT</span></div>';
+
+    return '<div class="cluster-card' + (c.status==='resolved'?' resolved':'') + '">' +
+      '<div class="cc-hdr">' +
+        '<span class="cc-conf" style="color:' + confColor + '">' + c.conf + '% confidence</span>' +
+        '<span style="font-size:9.5px;color:var(--text-3)">' + c.id + '</span>' +
+        '<span class="cc-status ' + sm.cls + '">' + sm.label + '</span>' +
+      '</div>' +
+      '<div class="cc-body">' +
+        '<div style="font-size:8.5px;color:var(--text-3);margin-bottom:6px">' + c.matchField + '</div>' +
+        entities + canonical +
+      '</div>' +
+      footer +
+    '</div>';
+  }).join('');
+}
+
+render();
+
+DoKrunchNav.init({ active: 'erp-master-data' });
+DoKrunchTopNav.init({
+  org:'Sealogix LLC', title:'Master Data Resolver',
+  crumbs:[{label:'ERP Bridge',href:'dokrunch-erp-bridge.html'},{label:'Master Data'}],
+  search:'Search vendor entities…',
+});
+</script>
+</body>
+</html>

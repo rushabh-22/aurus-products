@@ -1,0 +1,2184 @@
+.container
+{
+    height: calc(100vh - var(--navbarHeight));
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-primary);
+}
+
+/* New Fixed Metrics Bar */
+.fixedMetricsBar
+{
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border-bottom: 1px solid var(--border-color);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    position: sticky;
+    top: 72px;
+    z-index: 4;
+    overflow-x: auto;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.1);
+    min-height: 3.5rem;
+}
+
+/* OLD Metrics/LoanInfo container (for toggled view) */
+.loanInfo
+{
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 2.5rem;
+    margin: 0.5rem;
+    background-color: var(--bg-primary);
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+.topSection
+{
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.topSection>*
+{
+    background-color: var(--bg-primary);
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+/* Both cards - equal width */
+.topSection > div:first-child,
+.topSection > div:last-child
+{
+    flex: 1;
+    min-width: 300px;
+    height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Left card (loan info) - specific styling */
+.topSection > div:first-child
+{
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 1.5rem;
+}
+
+/* Right card (Case Readiness meter) - specific styling */
+.topSection > div:last-child
+{
+    padding: 1rem;
+}
+
+/* L2 Menu for VaultLayout */
+.l2Menu
+{
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    height: 2.5rem;
+}
+
+.l2MenuItem
+{
+    padding: 0 1rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.875rem;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+}
+
+.l2MenuItem:hover
+{
+    color: var(--primary);
+}
+
+.l2MenuItemActive
+{
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 500;
+}
+
+/* Content Area */
+.content
+{
+    padding: 1.5rem;
+    padding-top: 1rem;
+}
+
+/* Fixed Bar Metrics */
+.metricItem
+{
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: fit-content;
+}
+
+.metricLabel
+{
+    font-size: 0.6875rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.metricValue
+{
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-primary);
+}
+
+.loanMetric .metricLabel,
+.loanMetric .metricValue
+{
+    color: var(--primary);
+    font-weight: 500;
+}
+
+.metricSpacer
+{
+    flex: 1;
+    min-width: 2rem;
+}
+
+.metricSeparator
+{
+    width: 1px;
+    height: 1rem;
+    background-color: var(--border-color);
+    flex-shrink: 0;
+}
+
+/* Old Donut Chart Metrics */
+.loanInfoHeader
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.loanInfoHeader>h1
+{
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.loanDetails
+{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.loanDetailItem
+{
+    display: flex;
+    flex-direction: column;
+    min-width: 120px;
+    flex: 1;
+}
+
+.loanDetailLabel
+{
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+.loanDetailValue
+{
+    font-weight: 500;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+
+.metricsRow
+{
+    display: flex;
+    flex-direction: row;
+    gap: 2.5rem;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem;
+    margin: 0.5rem;
+}
+
+.metricCircleCard
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 110px;
+    position: relative;
+}
+
+.metricCircleChart
+{
+    position: relative;
+    width: 90px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.metricCircleValue
+{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -55%);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    pointer-events: none;
+    user-select: none;
+}
+
+.metricCircleLabel
+{
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+
+.documentsHeader
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.categoryFiltersInline
+{
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.categoryFilter
+{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: max-content;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.375rem;
+    background-color: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.categoryFilter:not(.categoryFilterActive):hover
+{
+    background-color: var(--light);
+}
+
+.categoryFilterActive
+{
+    background-color: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.documentsActions
+{
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.viewControls
+{
+    display: flex;
+    gap: 0.5rem;
+}
+
+.viewBtn
+{
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.375rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.viewBtn:hover
+{
+    background-color: var(--bg-primary);
+}
+
+
+
+.viewBtn.active
+{
+    background-color: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.filterBtn
+{
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.375rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-decoration: none;
+}
+
+.btnPrimary
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.35rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-decoration: none;
+    background-color: var(--primary);
+    color: white;
+    border: 1px solid var(--primary);
+    border-radius: 0.375rem;
+}
+
+.btnPrimary>svg
+{
+    font-size: 1rem;
+}
+
+.btnPrimary:hover
+{
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+.btnPrimary:disabled
+{
+    background-color: var(--gray-400);
+    border-color: var(--gray-400);
+    cursor: not-allowed;
+}
+
+.btnIcon
+{
+    margin-right: 0.5rem;
+}
+
+
+.documentsContainerWrapper
+{
+    background-color: var(--bg-secondary);
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+/* List View */
+.documentRowCompact
+{
+    display: flex;
+    align-items: center;
+    background-color: var(--light);
+    padding: 0.75rem 1rem;
+    transition: all 0.2s;
+    cursor: pointer;
+    gap: 1rem;
+    border-radius: 0.5rem;
+    -webkit-transition: all 0.2s;
+    -moz-transition: all 0.2s;
+    -ms-transition: all 0.2s;
+    -o-transition: all 0.2s;
+    -webkit-border-radius: 0.5rem;
+    -moz-border-radius: 0.5rem;
+    -ms-border-radius: 0.5rem;
+    -o-border-radius: 0.5rem;
+}
+
+.documentRowCompact:hover
+{
+    background-color: var(--bg-tertiary);
+}
+
+.documentRowCompactActive
+{
+    box-shadow: 0px 0px 4px 2px var(--primary);
+}
+
+.documentNameCompact
+{
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    min-width: 250px;
+    flex-shrink: 0;
+}
+
+.documentRowCompactCheckbox>input
+{
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    accent-color: var(--primary);
+}
+
+.documentMetaCompact
+{
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    min-width: 120px;
+    flex-shrink: 0;
+}
+
+.documentStatusCompact
+{
+    font-size: 0.75rem;
+    color: var(--warning);
+    display: flex;
+    align-items: center;
+    /* gap: 0.25rem; */
+    flex: 1;
+    min-height: 1rem;
+}
+
+.documentStatusCompact.success
+{
+    color: var(--success);
+}
+
+.documentStatusCompact.warning
+{
+    color: var(--warning);
+}
+
+.documentActionsCompact
+{
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.actionBtnCompact
+{
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--gray-100);
+    color: var(--text-secondary);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.75rem;
+}
+
+.actionBtnCompact:hover
+{
+    background-color: var(--primary);
+    color: white;
+}
+
+/* Grid/Thumbnail View */
+.documentsGrid
+{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.documentCardThumbnail
+{
+    background-color: var(--light);
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    transition: all 0.2s;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+}
+
+.documentCardThumbnail:hover
+{
+    transform: translateY(-2px);
+    background-color: var(--bg-tertiary);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    -webkit-transform: translateY(-2px);
+    -moz-transform: translateY(-2px);
+    -ms-transform: translateY(-2px);
+    -o-transform: translateY(-2px);
+}
+
+.documentCardThumbnailActive
+{
+    box-shadow: 0px 0px 4px 2px var(--primary);
+}
+
+.documentThumbnailSmall
+{
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.documentThumbnailSmall img
+{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.documentInfoThumbnail
+{
+    padding: 0.75rem;
+    flex: 1;
+}
+
+.documentNameThumbnail
+{
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-primary);
+
+}
+
+.documentMetaThumbnail
+{
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.documentWarningThumbnail
+{
+    font-size: 0.75rem;
+    color: var(--warning);
+    padding: 0.25rem 0.5rem;
+    /* background-color: var(--warning-light); */
+    border-radius: 0.25rem;
+    display: flex;
+    align-items: flex-start;
+    margin-top: 0.25rem;
+}
+
+.documentActionsThumbnail
+{
+    display: none;
+}
+
+.statusBar
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-top: 1px solid var(--border-color);
+}
+
+.statusBar.completed
+{
+    background-color: var(--success-light);
+    color: var(--success);
+}
+
+.statusBar.pending_validation
+{
+    background-color: var(--warning-light);
+    color: var(--warning);
+}
+
+.statusBar.error
+{
+    background-color: #ede9fe;
+    color: #6d28d9;
+}
+
+.statusBar.rejected
+{
+    background-color: var(--danger-light);
+    color: var(--danger);
+}
+
+.menuContainer
+{
+    position: relative;
+}
+
+.menuButton
+{
+    background: transparent;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.menuButton:hover
+{
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.deleteButton:hover
+{
+    color: var(--danger) !important;
+    background-color: var(--danger-light) !important;
+}
+
+.actionBtnThumbnail
+{
+    flex: 1;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.875rem;
+}
+
+.actionBtnThumbnail:hover
+{
+    background-color: var(--primary);
+    color: white;
+}
+
+.actionBtnThumbnail:not(:last-child)
+{
+    border-right: 1px solid var(--border-color);
+}
+
+/* Common Document Item Styles */
+.selectCheckbox
+{
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    z-index: 1;
+    accent-color: var(--primary);
+    border-radius: 0.25rem;
+}
+
+.documentStatus
+{
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+
+}
+
+/* Grid view positions status absolutely inside thumbnail */
+.documentThumbnailSmall .documentStatus
+{
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    z-index: 2;
+
+}
+
+.statusIconOverlay
+{
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+}
+
+.statusVerified
+{
+
+    background-color: var(--success);
+}
+
+.statusPending
+{
+    background-color: var(--warning);
+}
+
+.statusRejected
+{
+    background-color: var(--danger);
+}
+
+/* PDF Thumbnail Styles */
+.pdfThumbnailContainer
+{
+    width: max-content;
+    height: 93%;
+    /* display: flex; */
+    justify-content: center;
+    align-items: flex-start;
+    /* This is the key to cropping the oversized canvas */
+    overflow: hidden;
+}
+
+.pdfThumbnailContainer .react-pdf__Page__canvas
+{
+    /* Make the canvas fill the width of the container, height will adjust automatically */
+    width: 100% !important;
+    height: auto !important;
+}
+
+.thumbSkeleton
+{
+    width: 100%;
+    height: 100%;
+    background: #f2f3f5;
+    border-radius: 8px;
+}
+
+.thumbError
+{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed #d0d4da;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.documentMain
+{
+    background-color: var(--bg-primary);
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    padding: 1.5rem;
+}
+
+.compactCategory
+{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.25rem;
+    background-color: var(--bg-tertiary);
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.compactCategory:hover
+{
+    background-color: var(--primary-light);
+}
+
+.compactCategory.active
+{
+    background-color: var(--primary);
+    color: white;
+}
+
+.compactCategory>svg
+{
+    font-size: 1rem;
+}
+
+.documentCard
+{
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    transition: all 0.2s;
+    background-color: var(--light);
+    display: flex;
+    flex-direction: column;
+}
+
+.documentCard.active,
+.documentListItem.active
+{
+    box-shadow: 0px 0px 4px 3px var(--primary);
+    transform: translateY(-1px);
+}
+
+.documentCard:not(.active):hover
+{
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.filePdf
+{
+    color: #e53e3e;
+    font-size: 100px;
+}
+
+.documentThumbnail
+{
+    cursor: pointer;
+    height: 150px;
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem 0.5rem 0 0;
+    position: relative;
+}
+
+.documentThumbnail img
+{
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.documentInfo
+{
+    padding: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+}
+
+.documentName
+{
+    font-size: 0.875rem;
+    font-weight: bold;
+    margin-bottom: 0.25rem;
+    white-space: nowrap;
+    color: var(--text-primary);
+}
+
+.documentMeta
+{
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.documentActions
+{
+    display: flex;
+    border-top: 1px solid var(--border-color);
+    height: 40px;
+    align-items: center;
+}
+
+.statusInfo
+{
+    cursor: pointer;
+    flex-grow: 1;
+    padding: 0 0.2rem;
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    border-radius: 0 0 0 0.4rem;
+}
+
+.validationErrorCount
+{
+    padding-left: 4px;
+}
+
+.documentAction
+{
+    flex: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.75rem;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.documentAction:hover
+{
+    background-color: var(--bg-primary);
+    color: var(--primary);
+}
+
+.documentAction:not(:last-child)
+{
+    border-right: 1px solid var(--border-color);
+}
+
+.documentsList
+{
+    display: flex;
+    flex-direction: column;
+    /* gap: 1rem; */
+}
+
+.documentListItem
+{
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    background-color: var(--light);
+    transition: box-shadow 0.2s;
+    position: relative;
+    min-height: 80px;
+    flex: 1 1 calc(50% - 0.5rem);
+    cursor: pointer;
+    -webkit-border-radius: 0.5rem;
+    -moz-border-radius: 0.5rem;
+    -ms-border-radius: 0.5rem;
+    -o-border-radius: 0.5rem;
+}
+
+.documentListItem:not(.active):hover
+{
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.documentListThumbnail
+{
+    width: 100px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+    border-radius: 0.5rem;
+    background: var(--bg-primary);
+    overflow: hidden;
+}
+
+.documentListThumbnail img
+{
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.documentListInfo
+{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.fileActions
+{
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+}
+
+.fileActions>div
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.documentListActions
+{
+    display: grid;
+    flex-flow: column nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.documentListActions>button
+{
+    width: 100%;
+    justify-content: space-between;
+    height: 2.2rem;
+}
+
+.dropdownContainer
+{
+    position: relative;
+    cursor: pointer;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.dropdownMenu
+{
+    position: absolute;
+    right: 0px;
+    bottom: -10px;
+    margin-bottom: 0.5rem;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 0.375rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    min-width: 150px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+}
+
+.dropdownMenu>*
+{
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
+    padding: 0.5rem 1rem;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.dropdownMenu>*:hover
+{
+    background-color: var(--bg-secondary);
+}
+
+.dropdownMenu>*:nth-last-child(1):hover
+{
+    color: var(--danger);
+}
+
+.modalBody
+{
+    flex: 1;
+    display: flex;
+    overflow: auto;
+    padding: 0 1.5rem 1.5rem 1.5rem;
+    height: 100%;
+}
+
+.documentPreview
+{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--light);
+    border-radius: 0.375rem;
+    position: relative;
+    padding-bottom: 30px;
+}
+
+.documentPreview img
+{
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.documentForm
+{
+    width: auto;
+    margin-left: 1.5rem;
+    background-color: var(--light);
+    border-radius: 0.375rem;
+}
+
+.modelNextPrevDoc
+{
+    width: 100%;
+    display: flex;
+    align-items: right;
+    justify-content: right;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    margin-top: 2.5rem;
+    z-index: 10;
+}
+
+.modelNextPrevDoc button
+{
+    width: 80px;
+    position: relative;
+    top: -40px;
+    color: white;
+    font-size: 1rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.2rem;
+    -webkit-border-radius: 0.2rem;
+    -moz-border-radius: 0.2rem;
+    -ms-border-radius: 0.2rem;
+    -o-border-radius: 0.2rem;
+     background-color: var(--light);
+    color: var(--primary);
+}
+
+.modelNextPrevDoc button:hover
+{
+    background-color: var(--light);
+    color: var(--secondary);
+    transition: all 0.2s;
+}
+
+.validationErrors
+{
+    width: 100%;
+    padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+    background-color: var(--warning-light);
+    border-radius: 0 0 0.375rem 0.375rem;
+    box-shadow: 0 -1px 4px 0 rgba(0, 0, 0, 0.03);
+    position: absolute;
+    overflow: auto;
+    transition: all 0.2s;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    -webkit-transition: all 0.3s ease-in-out;
+    -moz-transition: all 0.3s ease-in-out;
+    -ms-transition: all 0.3s ease-in-out;
+    -o-transition: all 0.3s ease-in-out;
+}
+
+.validationErrors h3
+{
+    color: var(--warning);
+    font-size: 1rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.5rem;
+}
+
+.validationErrors ul
+{
+    list-style-type: disc;
+    padding-left: 1.5rem;
+    margin: 0;
+}
+
+.validationErrors li
+{
+    color: var(--text-primary);
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+}
+
+.validationErrors li:last-child
+{
+    margin-bottom: 0;
+}
+
+.maximized
+{
+    top: 1rem !important;
+    left: 1rem !important;
+    right: 1rem !important;
+    bottom: 1rem !important;
+    width: auto !important;
+    height: auto !important;
+    transform: none !important;
+    border-radius: 12px;
+    /* background-color: var(--bg-secondary); */
+}
+
+@media (min-width: 1600px)
+{
+    .maximized
+    {
+        top: 2rem !important;
+        left: 5vw !important;
+        right: 5vw !important;
+        bottom: 2rem !important;
+    }
+}
+
+.minimized .modalBody
+{
+    display: none;
+}
+
+.minimized
+{
+    height: 40px !important;
+    overflow: scroll;
+}
+
+/* .modalControls
+{
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-between;
+    gap: 18px;
+} */
+
+/* Base styles for the responsive document view modal */
+.viewModal
+{
+    /* Mobile-first defaults */
+    top: 2rem;
+    left: 2rem;
+    right: 2rem;
+    bottom: 2rem;
+    width: auto;
+    height: auto;
+    max-height: calc(100vh - 2rem);
+    border-radius: 12px;
+}
+
+/* Tablet and Small Desktops */
+@media (min-width: 768px)
+{
+    .viewModal
+    {
+        top: 5vh;
+        left: 5vw;
+        right: 55vw;
+        bottom: 5vh;
+        max-height: 95vh;
+    }
+}
+
+/* Large Desktops */
+@media (min-width: 1200px)
+{
+    .viewModal
+    {
+        top: 10vh;
+        left: 10vw;
+        right: 10vw;
+        bottom: 10vh;
+        max-height: 85vh;
+    }
+}
+
+/* Extra Large Desktops */
+@media (min-width: 1600px)
+{
+    .viewModal
+    {
+        top: 10vh;
+        left: calc(50% - 600px);
+        width: 1200px;
+        height: 80vh;
+    }
+
+    .extractedData
+    {
+        min-width: 420px;
+    }
+}
+
+/* Document Verification Page Styles */
+.verificationPage {
+  height: calc(100vh - var(--navbarHeight));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* prevent extra scroll gap */
+  padding-bottom: 0;
+}
+
+.loanInfoCard
+{
+    background-color: var(--bg-primary);
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid var(--border-color);
+}
+
+.loanDetails
+{
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.loanDetailItem
+{
+    display: flex;
+    flex-direction: column;
+}
+
+.loanDetailLabel
+{
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.loanDetailValue
+{
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+}
+
+.loanProgress
+{
+    padding: 0.5rem 1rem;
+    background-color: var(--primary-light);
+    color: var(--primary);
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.verificationContainer {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+}
+
+/* Sidebar width + tighter card padding (overrides) */
+.verificationContainer
+{
+    gap: 1rem;
+}
+
+.documentList
+{
+    flex: 0 0 clamp(220px, 18vw, 280px);
+    width: clamp(220px, 18vw, 280px);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-primary);
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px
+}
+
+.documentItem
+{
+    padding: 0.5rem 0.625rem;
+}
+
+.documentItemTitle
+{
+    font-size: clamp(0.82rem, 0.95vw, 0.9rem);
+}
+
+/* Large screens still get a compact sidebar */
+@media (min-width: 1400px)
+{
+    .documentList
+    {
+        flex-basis: clamp(220px, 16vw, 260px);
+        width: clamp(220px, 16vw, 260px);
+    }
+}
+
+/* Existing small-screen behavior preserved; if present, this just tightens spacing slightly */
+@media (max-width: 1400px)
+{
+    .documentList
+    {
+        width: 220px;
+    }
+}
+
+.documentListHeader
+{
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.documentListHeader h2
+{
+    margin: 0;
+    font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.documentItems
+{
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.75rem;
+}
+
+.documentItem
+{
+    background-color: var(--light);
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.375rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    border: 1px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.documentItem:hover
+{
+    background-color: var(--bg-secondary);
+}
+
+.documentItem.active
+{
+    background-color: var(--primary-light);
+    border-color: var(--primary);
+    border-left: 3px solid var(--primary);
+}
+
+.documentItemTitle
+{
+    font-weight: 500;
+    margin-bottom: 0.15rem;
+    color: var(--text-primary);
+    font-size: clamp(0.85rem, 1vw, 0.9rem);
+}
+
+.documentItemMeta
+{
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.documentStatus1
+{
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-align: center;
+    padding: 0.25rem 0.75rem;
+}
+
+.statusVerified
+{
+
+    background-color: var(--success-light);
+    color: var(--success);
+}
+
+.statusPending
+{
+    background-color: var(--warning-light);
+    color: var(--warning);
+}
+
+.statusError
+{
+    background-color: var(--not_processed_light);
+    color: var(--not_processed);
+}
+
+.documentPreview1 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+
+.documentPreviewHeader
+{
+    padding: 0.5rem 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--bg-secondary);
+}
+
+.documentPreviewHeader h2
+{
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.documentPreviewContent {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+    background-color: var(--light);
+    min-height: 0; /* Important for flex scrolling */
+    overflow-y: auto; /* Add vertical scroll */
+}
+
+/* Sticky actions bar at bottom */
+.stickyActions {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-secondary);
+    flex-shrink: 0; /* Don't shrink */
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.documentImage
+{
+    padding: 1.25rem;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    position: relative;
+    min-width: 200px;
+}
+
+.resizer
+{
+    width: 8px;
+    background-color: var(--border-color);
+    cursor: col-resize;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    transition: background-color 0.2s, color 0.2s;
+    user-select: none;
+    flex-shrink: 0;
+    -webkit-transition: background-color 0.2s, color 0.2s;
+    -moz-transition: background-color 0.2s, color 0.2s;
+    -ms-transition: background-color 0.2s, color 0.2s;
+    -o-transition: background-color 0.2s, color 0.2s;
+}
+
+.resizer:hover
+{
+    background-color: var(--primary);
+    color: white;
+}
+
+.resizer:active
+{
+    background-color: var(--primary-dark);
+}
+
+.extractedData
+{
+    padding: 1.25rem;
+    overflow-y: auto;
+    border-left: 1px solid var(--border-color);
+    min-width: clamp(260px, 28vw, 520px);
+}
+
+.extractedData h3
+{
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.extractedData p
+{
+    margin-bottom: 1.25rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.actions
+{
+    padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    background-color: var(--bg-secondary);
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.btnGroup
+{
+    display: flex;
+    gap: 0.625rem;
+}
+
+.btn
+{
+    padding: var(--btn-py, 0.625rem) var(--btn-px, 1.25rem);
+    border-radius: var(--radius-md, 0.375rem);
+    font-size: var(--btn-font, 0.875rem);
+    line-height: 1;
+    min-height: var(--btn-h, 2.25rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-decoration: none;
+}
+
+.btn:disabled
+{
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btnPrimary
+{
+    background-color: var(--primary);
+    color: white;
+}
+
+.btnPrimary:hover:not(:disabled)
+{
+    background-color: var(--primary-dark);
+}
+
+.btnSecondary
+{
+    background-color: transparent;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+}
+
+.btnSecondary:hover:not(:disabled)
+{
+    background-color: var(--primary-light);
+}
+
+.btnSuccess
+{
+    background-color: var(--success);
+    color: white;
+}
+
+.btnSuccess:hover:not(:disabled)
+{
+    background-color: #0d9488;
+}
+
+.btnReject
+{
+    background-color: var(--danger);
+    color: white;
+}
+
+.btnReject:hover:not(:disabled)
+{
+    background-color: #b91c1c;
+}
+
+.borderApproved
+{
+    border: 3px solid var(--success);
+}
+
+.borderRejected
+{
+    border: 3px solid var(--danger);
+}
+
+.borderPending
+{
+    border: 3px solid var(--warning);
+}
+
+.loadingState,
+.noPreview,
+.noData
+{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 1400px)
+{
+    .documentList
+    {
+        width: 250px;
+    }
+}
+
+@media (max-width: 1024px)
+{
+    .verificationContainer
+    {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .documentList
+    {
+        width: 100%;
+        margin-bottom: 1.5rem;
+        max-height: 300px;
+    }
+
+    .documentPreviewContent
+    {
+        flex-direction: column;
+        min-height: 600px;
+    }
+
+    .documentImage
+    {
+        width: 100% !important;
+        height: 60%;
+        min-height: 300px;
+    }
+
+    .resizer
+    {
+        width: 100%;
+        height: 8px;
+        cursor: row-resize;
+        flex-direction: row;
+    }
+
+    .resizer:hover
+    {
+        background-color: var(--primary);
+    }
+
+    .extractedData
+    {
+        width: 100% !important;
+        height: 40%;
+        border-left: none;
+        border-top: 1px solid var(--border-color);
+        min-height: 250px;
+    }
+}
+
+@media (max-width: 1024px)
+{
+    .topSection
+    {
+        gap: 1rem;
+    }
+    
+    .topSection > div:first-child,
+    .topSection > div:last-child
+    {
+        height: 160px;
+    }
+}
+
+@media (max-width: 768px)
+{
+    .topSection
+    {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .topSection > div:first-child,
+    .topSection > div:last-child
+    {
+        width: 100%;
+        min-width: unset;
+        height: 160px;
+    }
+    
+    .loanDetails
+    {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+    
+    .loanDetailItem
+    {
+        min-width: unset;
+    }
+    
+    .loanInfoHeader h1
+    {
+        font-size: 1.125rem;
+    }
+
+    .loanInfoCard
+    {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .loanProgress
+    {
+        margin-top: 1rem;
+        align-self: stretch;
+        text-align: center;
+    }
+
+    .actions
+    {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .btnGroup
+    {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .documentPreviewHeader
+    {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .btnGroup
+    {
+        width: 100%;
+    }
+
+    .documentPreviewContent
+    {
+        min-height: 500px;
+    }
+
+    .documentImage
+    {
+        min-height: 250px;
+    }
+
+    .extractedData
+    {
+        min-height: 200px;
+    }
+}
+
+@media (max-width: 640px)
+{
+    .topSection
+    {
+        gap: 0.75rem;
+    }
+    
+    .topSection > div:first-child,
+    .topSection > div:last-child
+    {
+        height: 140px;
+        padding: 0.75rem;
+    }
+    
+    .loanInfo
+    {
+        padding: 1rem;
+        margin: 0.25rem;
+    }
+    
+    .loanInfoHeader h1
+    {
+        font-size: 1rem;
+    }
+    
+    .verificationPage
+    {
+        padding: 1rem;
+    }
+
+    .documentList
+    {
+        max-height: 250px;
+        flex: 1 1 auto;
+        width: 100%;
+    }
+
+    .btn
+    {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
+        min-height: 2rem;
+    }
+
+    .btnGroup
+    {
+        width: 100%;
+        gap: 0.5rem;
+    }
+
+    .actions
+    {
+        gap: 0.5rem;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .documentPreviewContent
+    {
+        min-height: 400px;
+    }
+}
+
+.cornerFlag
+{
+    width: 0;
+    height: 0;
+    border-style: solid;
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+.flagApproved
+{
+    border-width: 0 30px 30px 0;
+    border-color: transparent var(--success) transparent transparent;
+}
+
+.flagRejected
+{
+    border-width: 0 30px 30px 0;
+    border-color: transparent var(--danger) transparent transparent;
+}
+
+.flagPending
+{
+    border-width: 0 30px 30px 0;
+    border-color: transparent var(--warning) transparent transparent;
+}
+
+/* Loan info: compact height + single-line values */
+.loanInfoCard
+{
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.loanDetails
+{
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.loanDetailItem
+{
+    flex: 0 1 auto;
+    min-width: 0;
+    /* allow ellipsis */
+}
+
+.loanDetailLabel
+{
+    margin-bottom: 0.1rem;
+}
+
+.loanDetailValue
+{
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: clamp(140px, 22vw, 420px);
+}
+
+.validationErrorsBar {
+    padding: 0.3rem 1rem;
+    background-color: var(--warning-light);
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+}
+
+.validationErrorsBar h3 {
+    color: var(--warning);
+    font-size: 0.95rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.validationErrorsBar ul {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+    margin: 0.75rem 0 0 0;
+}
+
+.validationErrorsBar li {
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+}
+
+.stickyBottomSection {
+    flex-shrink: 0;
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+}
+
+/* Allow wrapping on smaller screens while staying compact */
+@media (max-width: 1024px)
+{
+    .loanDetails
+    {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .loanInfoCard
+    {
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .loanDetailValue
+    {
+        max-width: 100%;
+    }
+
+}
+
+/* .modal {
+  position: fixed;
+  max-width: 100vw;
+  max-height: 90vh;
+}
+
+.modalContent {
+  height: calc(100% - 48px);
+  overflow: auto;
+} */
+
+
+/* .modal {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  max-width: 100vw;
+  max-height: 100vh;
+  overflow: scroll;
+}
+
+/* Header height must be fixed */
+/* .uploadHeader {
+  flex-shrink: 0;
+  height: 48px;
+  position: fixed;
+    top: 0;
+    left: 0;
+
+} */
+
+/* THIS ENABLES SCROLLING */
+.modalContent {
+  flex: 1;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+} 
+
+/* .modalStyle{
+    overflow: scroll;
+} */
+ 
+

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aurus">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — SOT Publisher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#061C39;--navy-2:#0a2a52;--gold:#FFC000;--green:#10b981;--red:#ef4444;--amber:#f59e0b;--blue:#3b82f6;--purple:#8b5cf6;--surface:#f2f5fa;--white:#fff;--border:#e2e8f0;--border-dark:#cbd5e1;--text-1:#0f172a;--text-2:#475569;--text-3:#94a3b8;--text-4:#cbd5e1;--green-bg:#ecfdf5;--green-dk:#065f46;--red-bg:#fef2f2;--red-dk:#991b1b;--amber-bg:#fffbeb;--amber-dk:#92400e;--blue-bg:#eff6ff;--blue-dk:#1e40af;--purple-bg:#f5f3ff;--purple-dk:#5b21b6;--sidebar-w:220px;--hdr-h:60px}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-1);display:flex;height:100vh;overflow:hidden;font-size:13px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.content{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.content::-webkit-scrollbar{width:5px}.content::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:4px}
+.btn{padding:6px 14px;border-radius:7px;border:1px solid;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap}
+.btn svg{width:11px;height:11px}
+.btn-navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}.btn-navy:hover{background:var(--navy-2)}
+.btn-ghost{background:var(--white);color:var(--text-2);border-color:var(--border)}.btn-ghost:hover{background:var(--surface)}
+.btn-gold{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:700}.btn-gold:hover{filter:brightness(1.08)}
+
+/* header */
+.pg-hdr{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.pg-eyebrow{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.pg-title{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;letter-spacing:-.4px}
+.pg-sub{font-size:11px;color:var(--text-3);margin-top:1px}
+
+/* stat cards */
+.stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;flex-shrink:0}
+.stat-c{background:var(--white);border-radius:11px;border:1px solid var(--border);padding:12px 14px;border-top:3px solid}
+.stat-v{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text-1);line-height:1}
+.stat-l{font-size:8.5px;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+.stat-d{font-size:9.5px;font-weight:600;margin-top:4px}
+
+/* two-col layout */
+.two-col{display:grid;grid-template-columns:1fr 340px;gap:10px;flex:1;min-height:0}
+
+/* SOT table */
+.panel{background:var(--white);border-radius:12px;border:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.panel-hdr{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0}
+.panel-title{font-size:12px;font-weight:700;color:var(--text-1)}
+.panel-body{flex:1;overflow-y:auto}
+.panel-body::-webkit-scrollbar{width:4px}.panel-body::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:4px}
+.sot-table{width:100%;border-collapse:collapse;font-size:11px}
+.sot-table th{padding:7px 10px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);border-bottom:1px solid var(--border);text-align:left;background:var(--surface);position:sticky;top:0}
+.sot-table td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text-2);vertical-align:middle}
+.sot-table tr:last-child td{border-bottom:none}
+.sot-table tr:hover td{background:var(--surface)}
+.mono{font-family:'DM Mono',monospace;font-size:10.5px}
+.synced-badge{display:inline-flex;align-items:center;gap:3px;font-size:8.5px;font-weight:700;padding:2px 7px;border-radius:10px;border:1px solid}
+.synced-yes{background:var(--green-bg);color:var(--green-dk);border-color:#a7f3d0}
+.synced-no{background:var(--amber-bg);color:var(--amber-dk);border-color:#fde68a}
+.synced-fail{background:var(--red-bg);color:var(--red-dk);border-color:#fecaca}
+.erp-pill{font-size:8px;font-weight:700;padding:1px 6px;border-radius:10px;border:1px solid;display:inline-block}
+.ep-oracle{background:rgba(199,70,52,.08);color:#c74634;border-color:rgba(199,70,52,.25)}
+.ep-sap{background:rgba(0,112,192,.08);color:#0070c0;border-color:rgba(0,112,192,.25)}
+.ep-both{background:var(--purple-bg);color:var(--purple-dk);border-color:#ddd6fe}
+.rec-type{font-size:8.5px;font-weight:700;padding:1px 6px;border-radius:3px}
+
+/* right: live feed + publish panel */
+.right-col{display:flex;flex-direction:column;gap:10px;overflow:hidden}
+
+/* publish control */
+.publish-ctrl{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:14px}
+.pc-title{font-size:12px;font-weight:700;color:var(--text-1);margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.pc-title svg{width:14px;height:14px}
+.pc-erp{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;border:1px solid var(--border);margin-bottom:7px;background:var(--surface)}
+.pc-erp-name{font-size:11.5px;font-weight:600;flex:1}
+.pc-status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pc-last-sync{font-size:9.5px;color:var(--text-3)}
+.pc-push-btn{font-size:10px;font-weight:700;padding:4px 12px;border-radius:6px;border:1px solid;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;display:flex;align-items:center;gap:4px}
+.pc-push-btn svg{width:9px;height:9px}
+.push-oracle-btn{background:rgba(199,70,52,.1);color:#c74634;border-color:rgba(199,70,52,.3)}.push-oracle-btn:hover{background:#c74634;color:#fff}
+.push-sap-btn{background:rgba(0,112,192,.1);color:#0070c0;border-color:rgba(0,112,192,.3)}.push-sap-btn:hover{background:#0070c0;color:#fff}
+.pc-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.pc-stat{text-align:center;padding:7px;background:var(--surface);border-radius:7px;border:1px solid var(--border)}
+.pc-stat-v{font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--text-1)}
+.pc-stat-l{font-size:8px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em}
+
+/* activity feed */
+.activity-feed{background:var(--white);border-radius:12px;border:1px solid var(--border);flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.af-body{flex:1;overflow-y:auto;padding:8px 12px}
+.af-body::-webkit-scrollbar{width:3px}.af-body::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:3px}
+.af-item{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:10.5px}
+.af-item:last-child{border-bottom:none}
+.af-dot{width:6px;height:6px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.af-ts{color:var(--text-3);font-family:'DM Mono',monospace;font-size:9px;white-space:nowrap;flex-shrink:0}
+.af-msg{color:var(--text-2);flex:1;line-height:1.4}
+.af-erp{font-size:8.5px;font-weight:700;color:var(--text-3);margin-top:2px}
+
+@keyframes push-glow{0%,100%{box-shadow:0 0 0}50%{box-shadow:0 0 12px rgba(16,185,129,.35)}}
+.pushing{animation:push-glow .8s ease 3}
+</style>
+</head>
+<body>
+<aside id="sidenav-root"></aside>
+<div class="main">
+  <div id="topnav-root"></div>
+  <div id="sorbar-root"></div>
+  <div class="content">
+
+    <div class="pg-hdr">
+      <div>
+        <div class="pg-eyebrow">ERP Bridge · Golden Record</div>
+        <div class="pg-title">SOT Publisher</div>
+        <div class="pg-sub">Single Source of Truth — published back to Oracle and SAP. Every record here is canonical.</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:7px">
+        <button class="btn btn-ghost" onclick="location.href='dokrunch-erp-master-data.html'">← Master Data</button>
+        <button class="btn btn-ghost" onclick="location.href='dokrunch-erp-bridge.html'">Live View ↗</button>
+        <button class="btn btn-gold" onclick="publishAll()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Publish All Pending
+        </button>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-c" style="border-top-color:var(--gold)"><div class="stat-v">1,204</div><div class="stat-l">SOT Records</div><div class="stat-d" style="color:var(--green)">+92 today</div></div>
+      <div class="stat-c" style="border-top-color:var(--green)"><div class="stat-v">1,187</div><div class="stat-l">Pushed to Oracle</div><div class="stat-d" style="color:var(--green)">98.6% sync</div></div>
+      <div class="stat-c" style="border-top-color:var(--blue)"><div class="stat-v">1,191</div><div class="stat-l">Pushed to SAP</div><div class="stat-d" style="color:var(--green)">98.9% sync</div></div>
+      <div class="stat-c" style="border-top-color:var(--amber)"><div class="stat-v">17</div><div class="stat-l">Pending push</div><div class="stat-d" style="color:var(--amber)">Awaiting</div></div>
+      <div class="stat-c" style="border-top-color:var(--red)"><div class="stat-v">0</div><div class="stat-l">Push failures</div><div class="stat-d" style="color:var(--green)">All clear</div></div>
+    </div>
+
+    <div class="two-col">
+
+      <!-- LEFT: SOT TABLE -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="panel-title">Golden Record Registry</div>
+          <span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(255,192,0,.12);color:var(--gold);border:1px solid rgba(255,192,0,.25)">1,204 records</span>
+          <input type="text" placeholder="Filter records…" style="margin-left:auto;font-size:10.5px;border:1px solid var(--border);border-radius:6px;padding:4px 10px;background:var(--surface);color:var(--text-2);outline:none;width:160px;font-family:'DM Sans',sans-serif">
+        </div>
+        <div class="panel-body">
+          <table class="sot-table">
+            <thead><tr>
+              <th>SOT ID</th><th>Vendor / Entity</th><th>Type</th><th>Value</th><th>Oracle</th><th>SAP</th><th>Confidence</th><th>Last Push</th>
+            </tr></thead>
+            <tbody id="sot-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RIGHT COL -->
+      <div class="right-col">
+
+        <!-- PUBLISH CONTROL -->
+        <div class="publish-ctrl">
+          <div class="pc-title">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" stroke-width="1.5" stroke-linecap="round"/></svg>
+            ERP Publish Control
+          </div>
+          <!-- Oracle -->
+          <div class="pc-erp" id="oracle-ctrl">
+            <div class="pc-status-dot" style="background:#C74634"></div>
+            <div>
+              <div class="pc-erp-name">Oracle ERP Cloud</div>
+              <div class="pc-last-sync">Last push: 2 min ago · AP.INVOICES, PO_HEADERS</div>
+            </div>
+            <button class="pc-push-btn push-oracle-btn" onclick="pushToERP('oracle')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 10l7-7m0 0l7 7m-7-7v18" stroke-width="2"/></svg>
+              Push Now
+            </button>
+          </div>
+          <!-- SAP -->
+          <div class="pc-erp" id="sap-ctrl">
+            <div class="pc-status-dot" style="background:#0070C0"></div>
+            <div>
+              <div class="pc-erp-name">SAP Ariba</div>
+              <div class="pc-last-sync">Last push: 4 min ago · MIRO, FB60, ME21N</div>
+            </div>
+            <button class="pc-push-btn push-sap-btn" onclick="pushToERP('sap')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 10l7-7m0 0l7 7m-7-7v18" stroke-width="2"/></svg>
+              Push Now
+            </button>
+          </div>
+          <div class="pc-stats">
+            <div class="pc-stat"><div class="pc-stat-v" style="color:var(--green)">1,187</div><div class="pc-stat-l">Oracle synced</div></div>
+            <div class="pc-stat"><div class="pc-stat-v" style="color:var(--blue)">1,191</div><div class="pc-stat-l">SAP synced</div></div>
+            <div class="pc-stat"><div class="pc-stat-v" style="color:var(--amber)">17</div><div class="pc-stat-l">Pending</div></div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY FEED -->
+        <div class="activity-feed">
+          <div class="panel-hdr" style="flex-shrink:0">
+            <div class="panel-title">Push Activity</div>
+            <span id="activity-count" style="font-size:9px;color:var(--text-3);margin-left:4px"></span>
+          </div>
+          <div class="af-body" id="af-body"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="sidenav-bar.js"></script>
+<script src="topnav-bar.js"></script>
+<script>
+var SOT_RECORDS = [
+  {id:'SOT-CM-18847',vendor:'Coastal Marine Supply Co.',type:'INV',value:47325, oracle:'synced',sap:'synced',conf:98.4,push:'14:42:11'},
+  {id:'SOT-PL-18823',vendor:'Pacific Logistics Inc.',  type:'INV',value:98400, oracle:'synced',sap:'synced',conf:94.1,push:'14:41:58'},
+  {id:'SOT-GF-09912',vendor:'Global Freight Solutions',type:'PMT',value:68200, oracle:'synced',sap:'synced',conf:99.1,push:'14:39:45'},
+  {id:'SOT-HS-10044',vendor:'Harbor Services Ltd.',    type:'PO', value:52800, oracle:'synced',sap:'synced',conf:91.8,push:'14:38:02'},
+  {id:'SOT-WC-04022',vendor:'West Coast Terminal Ops', type:'GRN',value:24800, oracle:'synced',sap:'synced',conf:87.3,push:'14:36:55'},
+  {id:'SOT-CM-18789',vendor:'Coastal Marine Supply Co.',type:'INV',value:56750,oracle:'synced',sap:'synced',conf:96.2,push:'14:34:12'},
+  {id:'SOT-PL-11241',vendor:'Pacific Logistics Inc.',  type:'PO', value:89400, oracle:'pending',sap:'pending',conf:93.7,push:'—'},
+  {id:'SOT-AC-18801',vendor:'Apex Container Services', type:'INV',value:42100, oracle:'pending',sap:'pending',conf:91.8,push:'—'},
+  {id:'SOT-CM-18823',vendor:'Coastal Marine Supply Co.',type:'INV',value:32450,oracle:'synced',sap:'synced',conf:97.1,push:'13:55:03'},
+  {id:'SOT-PL-18860',vendor:'Pacific Logistics Inc.',  type:'INV',value:76800, oracle:'synced',sap:'synced',conf:95.4,push:'13:22:47'},
+  {id:'SOT-GF-11089',vendor:'Global Freight Solutions',type:'INV',value:82400, oracle:'synced',sap:'pending',conf:98.8,push:'—'},
+  {id:'SOT-AC-12232',vendor:'Apex Container Services', type:'INV',value:102400,oracle:'synced',sap:'synced',conf:96.6,push:'12:44:18'},
+];
+
+var TYPE_COLORS = {INV:'#60a5fa',PO:'#34d399',PMT:'#fbbf24',GRN:'#a78bfa'};
+
+function syncBadge(status){
+  if(status==='synced') return '<span class="synced-badge synced-yes">✓ Synced</span>';
+  if(status==='pending') return '<span class="synced-badge synced-no">⟳ Pending</span>';
+  return '<span class="synced-badge synced-fail">✗ Failed</span>';
+}
+
+function renderTable(){
+  document.getElementById('sot-tbody').innerHTML = SOT_RECORDS.map(function(r){
+    var tc = TYPE_COLORS[r.type] || '#94a3b8';
+    var cc = r.conf>=95?'var(--green)':r.conf>=88?'var(--amber)':'var(--red)';
+    return '<tr>' +
+      '<td class="mono">' + r.id + '</td>' +
+      '<td style="font-size:11.5px;font-weight:500;color:var(--text-1)">' + r.vendor + '</td>' +
+      '<td><span class="rec-type" style="background:' + tc + '22;color:' + tc + ';border:1px solid ' + tc + '44">' + r.type + '</span></td>' +
+      '<td class="mono" style="font-weight:600">$' + r.value.toLocaleString() + '</td>' +
+      '<td>' + syncBadge(r.oracle) + '</td>' +
+      '<td>' + syncBadge(r.sap) + '</td>' +
+      '<td class="mono" style="color:' + cc + '">' + r.conf + '%</td>' +
+      '<td class="mono" style="color:var(--text-3);font-size:9.5px">' + r.push + '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+var ACTIVITY = [
+  {ts:'14:42:11',msg:'SOT-CM-18847 pushed to Oracle (AP.INVOICES) and SAP (MIRO) — success',erp:'Both ERPs',color:'var(--green)'},
+  {ts:'14:41:58',msg:'SOT-PL-18823 pushed to Oracle (AP.INVOICES) — confirmed',erp:'Oracle ERP',color:'var(--green)'},
+  {ts:'14:41:58',msg:'SOT-PL-18823 pushed to SAP (FB60) — confirmed',erp:'SAP Ariba',color:'var(--blue)'},
+  {ts:'14:40:21',msg:'SOT-AC-18801 withheld — conflict CF-2024-0441 pending resolution',erp:'Hold',color:'var(--amber)'},
+  {ts:'14:39:45',msg:'SOT-GF-09912 pushed to both ERPs — payment record confirmed',erp:'Both ERPs',color:'var(--green)'},
+  {ts:'14:38:02',msg:'SOT-HS-10044 pushed — PO header record synced',erp:'Both ERPs',color:'var(--green)'},
+  {ts:'14:36:55',msg:'SOT-WC-04022 pushed — GRN receipt record confirmed',erp:'Both ERPs',color:'var(--green)'},
+  {ts:'14:34:12',msg:'SOT-CM-18789 pushed to Oracle and SAP',erp:'Both ERPs',color:'var(--green)'},
+  {ts:'13:55:03',msg:'Batch publish: 14 records pushed in 0.8s — all confirmed',erp:'Both ERPs',color:'var(--purple)'},
+  {ts:'13:22:47',msg:'SOT-PL-18860 pushed — invoice record synced',erp:'Both ERPs',color:'var(--green)'},
+  {ts:'12:44:18',msg:'SOT-AC-12232 pushed — Apex Container Services invoice confirmed',erp:'Both ERPs',color:'var(--green)'},
+];
+
+function renderActivity(){
+  document.getElementById('af-body').innerHTML = ACTIVITY.map(function(a){
+    return '<div class="af-item">' +
+      '<div class="af-dot" style="background:' + a.color + '"></div>' +
+      '<div class="af-ts">' + a.ts + '</div>' +
+      '<div><div class="af-msg">' + a.msg + '</div><div class="af-erp">' + a.erp + '</div></div>' +
+    '</div>';
+  }).join('');
+  document.getElementById('activity-count').textContent = ACTIVITY.length + ' events';
+}
+
+function pushToERP(erp){
+  var now = new Date();
+  var ts = ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2) + ':' + ('0'+now.getSeconds()).slice(-2);
+  var ctrl = document.getElementById(erp + '-ctrl');
+  ctrl.classList.add('pushing');
+  setTimeout(function(){ ctrl.classList.remove('pushing'); }, 2400);
+
+  // update pending records
+  var pushed = 0;
+  SOT_RECORDS.forEach(function(r){ if(r[erp]==='pending'){ r[erp]='synced'; r.push=ts; pushed++; } });
+  var erpName = erp === 'oracle' ? 'Oracle ERP (AP.INVOICES)' : 'SAP Ariba (MIRO/FB60)';
+  ACTIVITY.unshift({ts:ts, msg:'Manual push: ' + pushed + ' records pushed to ' + erpName + ' — confirmed', erp:erp==='oracle'?'Oracle ERP':'SAP Ariba', color:'var(--green)'});
+  renderTable();
+  renderActivity();
+}
+
+function publishAll(){
+  var now = new Date();
+  var ts = ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2) + ':' + ('0'+now.getSeconds()).slice(-2);
+  var pushed = 0;
+  SOT_RECORDS.forEach(function(r){ if(r.oracle==='pending'||r.sap==='pending'){ r.oracle='synced'; r.sap='synced'; r.push=ts; pushed++; } });
+  ACTIVITY.unshift({ts:ts, msg:'Bulk publish: all ' + pushed + ' pending records pushed to Oracle and SAP — batch confirmed', erp:'Both ERPs', color:'var(--purple)'});
+  renderTable();
+  renderActivity();
+}
+
+renderTable();
+renderActivity();
+
+DoKrunchNav.init({ active: 'erp-sot' });
+DoKrunchTopNav.init({
+  org:'Sealogix LLC', title:'SOT Publisher',
+  crumbs:[{label:'ERP Bridge',href:'dokrunch-erp-bridge.html'},{label:'SOT Publisher'}],
+  search:'Search golden records…',
+});
+</script>
+</body>
+</html>

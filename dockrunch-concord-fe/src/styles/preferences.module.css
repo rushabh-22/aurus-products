@@ -1,0 +1,97 @@
+.preferences h2
+{
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--text-primary);
+}
+
+.preferences h3
+{
+    font-size: 1.2rem;
+    color: var(--text-primary);
+    margin: 1rem 0 0.2rem 0;
+}
+
+.preferences p
+{
+    font-size: 1rem;
+    color: var(--text-secondary);
+}
+
+.preferences>div
+{
+    background-color: var(--bg-primary);
+    padding: 1rem;
+    box-shadow: var(--box-shadow);
+    border-radius: 0.5rem;
+    -webkit-border-radius: 0.5rem;
+    -moz-border-radius: 0.5rem;
+    -ms-border-radius: 0.5rem;
+    -o-border-radius: 0.5rem;
+}
+
+.uploadArea
+{
+    border: 2px dashed #cbd5e0;
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 1rem;
+}
+
+.uploadArea:hover,
+.dragging
+{
+    border-color: #3182ce;
+    background-color: #ebf8ff;
+}
+
+.uploadIcon
+{
+    font-size: 2.5rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+}
+
+.logoPreview
+{
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 400px;
+}
+
+.logoPreview>img
+{
+    width: 100%;
+    max-width: 350px;
+}
+
+.logoPreview>button
+{
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+.logoPreview>button>svg
+{
+    font-size: 2rem;
+    color: var(--danger);
+}
+
+.preferences input,
+.preferences textarea,
+.preferences select
+{
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    -webkit-border-radius: 0.25rem;
+    -moz-border-radius: 0.25rem;
+    -ms-border-radius: 0.25rem;
+    -o-border-radius: 0.25rem;
+}

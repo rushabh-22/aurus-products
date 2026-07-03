@@ -1,0 +1,32 @@
+/* overrides.css — neutralizes the Vite starter index.css constraints so the
+   admin shell can take over the full viewport. Imported AFTER shell.css and
+   admin.css so it wins. */
+
+body { margin: 0; display: block; height: auto; overflow: visible; }
+
+#root {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  border: 0;
+  min-height: 100vh;
+  display: block;
+}
+
+/* Layout wrapper that replaces admin.css's `body { display:flex }` convention. */
+.aurus-admin {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  font-family: var(--sans);
+  color: var(--text-1);
+  background: var(--surface);
+  font-size: 13px;
+}
+
+/* admin.css renders SVG icons inline; keep our wrappers from disturbing flow */
+.ico-wrap { display: inline-flex; align-items: center; }
+.ico-wrap svg { display: block; }

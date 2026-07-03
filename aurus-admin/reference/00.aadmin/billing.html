@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing and payments — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'billing', crumbs: [{ label: 'Billing & payments' }] });
+  const I = Shell.icon, esc = Shell.esc, money = Shell.money, S = Store;
+  function pchip(pid) { const p = S.product(pid); return '<span class="adm-pchip"><span class="adm-pdot" style="background:' + p.color + '"></span>' + esc(p.name) + '</span>'; }
+  let mrr = 0;
+  const rows = S.clients().map(function (c) {
+    const e = c.entitlements.find(function (x) { return x.enabled && x.packageId; });
+    let priceCell = '<span class="adm-muted">—</span>';
+    if (e) { const ep = S.effectivePrice(e.productId, e.packageId, e.override); const pkg = S.package(e.packageId);
+      if (pkg && pkg.tier === 'trial') priceCell = '<span class="adm-muted">trial</span>';
+      else { mrr += ep.final; priceCell = '<b>' + money(ep.final) + '</b>/mo' + (e.override && e.override.type !== 'none' ? ' <span class="adm-muted">(was ' + money(ep.base) + ')</span>' : ''); } }
+    const card = c.billing.cardOnFile ? esc(c.billing.brand) + ' •••• ' + esc(c.billing.last4) : '<span class="adm-muted">none</span>';
+    return '<div class="adm-clientrow" style="grid-template-columns:1.4fr auto auto auto auto auto"><div class="adm-corg"><div class="nm">' + esc(c.orgName) + '</div><div class="mt">' + esc(c.contact.email) + '</div></div>' +
+      pchip(c.productRequested) + '<span style="font-size:12.5px">' + card + '</span><span class="adm-life L-' + (c.billing.paymentStatus === 'current' ? 'ok' : c.billing.paymentStatus === 'trial' ? 'trial' : 'neutral') + '">' + esc(c.billing.paymentStatus) + '</span><span style="font-size:12.5px;min-width:120px;text-align:right">' + priceCell + '</span>' +
+      '<a class="adm-go2" href="client.html?id=' + c.id + '">Open ' + I('arrow-right', 13) + '</a></div>';
+  }).join('');
+  wrap.innerHTML =
+    Shell.pageHead({ eyebrow: 'Client lifecycle', title: 'Billing & payments',
+      sub: 'Cards on file, payment status and effective monthly price after any per-client overrides.' }) +
+    '<div class="dk-kpi-row">' + Shell.kpi('Committed MRR', money(mrr), 'paid clients, post-discount', 'green') +
+      Shell.kpi('On trial', S.clients().filter(function (c) { return c.trial.active; }).length, 'not yet billing') +
+      Shell.kpi('Missing card', S.clients().filter(function (c) { return !c.billing.cardOnFile; }).length, 'cannot provision', 'amber') + '</div>' +
+    Shell.card('Accounts', rows);
+})();
+</script></body></html>

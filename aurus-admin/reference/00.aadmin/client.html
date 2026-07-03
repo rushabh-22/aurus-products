@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client gateway — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  const S = Store;
+  if (!id || !S.client(id)) {
+    const wrap = Shell.mount({ active: 'clients', crumbs: [{ label: 'Clients', href: 'clients.html' }, { label: 'Not found' }] });
+    wrap.innerHTML = Shell.empty('alert', 'Client not found', 'That client id does not exist.', '<a class="dk-btn" href="clients.html">Back to clients</a>');
+    return;
+  }
+  const wrap = Shell.mount({ active: 'clients', org: S.client(id).orgName, crumbs: [{ label: 'Clients', href: 'clients.html' }, { label: S.client(id).orgName }] });
+  const I = Shell.icon, esc = Shell.esc, money = Shell.money;
+
+  function pchip(pid) { const p = S.product(pid); return '<span class="adm-pchip"><span class="adm-pdot" style="background:' + p.color + '"></span>' + esc(p.name) + '</span>'; }
+  const actIcon = { register: 'building', verify: 'shield', ack: 'clipboard-check', card: 'credit-card', provision: 'package', convert: 'check', suspend: 'alert', disable: 'x', reinstate: 'check' };
+
+  function render() {
+    const c = S.client(id), g = S.gates(id);
+    const headerActions =
+      (c.status === 'suspended'
+        ? '<button class="dk-btn" data-act="reinstate">Reinstate</button>'
+        : (c.status === 'active' || c.status === 'provisioned_trial' ? '<button class="dk-btn" data-act="suspend">Suspend</button>' : '')) +
+      ((c.status === 'active' || c.status === 'provisioned_trial' || c.status === 'suspended') ? '<button class="dk-btn" data-act="disable">Disable access</button>' : '');
+
+    /* access banner */
+    const banner = g.open
+      ? '<div class="adm-banner open"><span class="bi">' + I('check', 22) + '</span><div><div class="bt">Access is open</div><div class="bs">All four gates cleared' + (c.trial.active ? ' — trial active, ' + c.trial.hoursLeft + 'h remaining' : '') + '.</div></div></div>'
+      : '<div class="adm-banner locked"><span class="bi">' + I('shield', 22) + '</span><div><div class="bt">Access is locked</div><div class="bs">Clear the gates below — ' +
+          [!g.verified ? 'due diligence' : '', !g.ack ? 'acknowledgements' : '', !g.card ? 'card on file' : '', !g.products ? 'product provisioning' : '', g.trialExpired ? 'trial lapsed' : ''].filter(Boolean).join(', ') + ' outstanding.</div></div></div>';
+
+    /* due diligence */
+    const verifs = c.verifications.map(function (v) {
+      const act = v.status === 'verified'
+        ? '<button class="dk-btn" data-act="reset-v" data-v="' + v.id + '">Reset</button>'
+        : '<button class="dk-btn" data-act="reject-v" data-v="' + v.id + '">Reject</button><button class="dk-btn primary" data-act="verify-v" data-v="' + v.id + '">Verify</button>';
+      const stIcon = v.status === 'verified' ? 'check' : v.status === 'rejected' ? 'x' : 'upload';
+      return '<div class="adm-vrow"><span class="adm-vstate ' + v.status + '">' + I(stIcon, 14) + '</span>' +
+        '<div class="adm-vmid"><div class="nm">' + esc(v.label) + '</div><div class="nt">' + (v.note ? esc(v.note) : 'Awaiting verification') + (v.at ? ' · ' + esc(v.at) : '') + '</div></div>' +
+        '<div class="adm-vact">' + act + '</div></div>';
+    }).join('');
+
+    /* acknowledgements */
+    const acks = c.acknowledgements.map(function (a) {
+      return '<div class="adm-ackrow"><span class="adm-ack-ck' + (a.accepted ? ' on' : '') + '" data-act="ack" data-a="' + a.id + '">' + I('check', 13) + '</span>' +
+        '<div class="adm-vmid"><div class="nm">' + esc(a.label) + ' <span class="adm-muted">' + esc(a.version) + '</span></div>' +
+        '<div class="nt">' + (a.accepted ? 'Accepted by ' + esc(a.acceptedBy) + (a.at ? ' · ' + esc(a.at) : '') : 'Not yet acknowledged') + '</div></div>' +
+        (['tos', 'privacy', 'payment'].indexOf(a.type) >= 0 ? '<span class="adm-muted">required</span>' : '<span class="adm-muted">optional</span>') + '</div>';
+    }).join('');
+
+    /* provisioning — every product, enabled ones expanded */
+    const prov = S.products().map(function (p) {
+      const e = c.entitlements.find(function (x) { return x.productId === p.id; }) || { enabled: false, packageId: null, override: { type: 'none', value: 0 } };
+      const on = e.enabled;
+      let body = '';
+      if (on) {
+        const pkgs = S.packages(p.id);
+        const sel = '<select class="adm-input" data-act="pkg" data-pid="' + p.id + '">' + pkgs.map(function (k) {
+          return '<option value="' + k.id + '"' + (e.packageId === k.id ? ' selected' : '') + '>' + esc(k.name) + (k.priceMonthly ? ' — ' + money(k.priceMonthly) + '/mo' : ' — free') + '</option>';
+        }).join('') + '</select>';
+        const ep = S.effectivePrice(p.id, e.packageId, e.override);
+        const pkg = S.package(e.packageId);
+        const priceLine = pkg && pkg.tier === 'trial'
+          ? '<span class="adm-muted">7-day trial · ' + money(0) + '</span>'
+          : (e.override && e.override.type !== 'none'
+              ? '<span style="text-decoration:line-through;color:var(--text-3)">' + money(ep.base) + '</span> <b style="color:var(--navy)">' + money(ep.final) + '/mo</b> <span class="adm-muted">(' + esc(e.override.reason || 'override') + ')</span>'
+              : '<b style="color:var(--navy)">' + money(ep.final) + '/mo</b>');
+        const primary = (pkg && pkg.tier === 'trial')
+          ? '<button class="dk-btn primary" data-act="start-trial" data-pid="' + p.id + '">' + (c.trial.active ? 'Trial running' : 'Start 7-day trial') + '</button>'
+          : '<button class="dk-btn primary" data-act="convert" data-pid="' + p.id + '">' + (c.status === 'active' ? 'Update plan' : 'Convert to paid') + '</button>';
+        body = '<div style="padding:12px 16px;border-top:0.5px solid var(--line);display:grid;gap:12px">' +
+          '<div class="adm-field row2" style="margin:0"><div><label class="adm-label">Package</label>' + sel + '</div>' +
+          '<div><label class="adm-label">Effective price</label><div style="padding:9px 0">' + priceLine + '</div></div></div>' +
+          '<div class="adm-rowflex"><button class="dk-btn" data-act="pricing" data-pid="' + p.id + '">Adjust pricing</button>' + primary + '</div></div>';
+      }
+      return '<div class="adm-card" style="margin:0">' +
+        '<div class="adm-vrow" style="border:none"><span class="adm-pdot" style="width:12px;height:12px;background:' + p.color + '"></span>' +
+        '<div class="adm-vmid"><div class="nm">' + esc(p.name) + '</div><div class="nt">' + esc(p.tagline) + '</div></div>' +
+        '<span class="adm-switch' + (on ? ' on' : '') + '" data-act="toggle-prod" data-pid="' + p.id + '"></span></div>' + body + '</div>';
+    }).join('');
+
+    /* billing */
+    const billing = c.billing.cardOnFile
+      ? '<dl class="adm-kvlist"><dt>Card</dt><dd>' + esc(c.billing.brand) + ' •••• ' + esc(c.billing.last4) + '</dd>' +
+        '<dt>Status</dt><dd>' + esc(c.billing.paymentStatus) + '</dd></dl>' +
+        '<div style="margin-top:12px"><button class="dk-btn" data-act="remove-card">Remove card</button></div>'
+      : '<div class="adm-note warn">No payment method on file. A valid card is required before any product opens.</div>' +
+        '<div style="margin-top:12px"><button class="dk-btn primary" data-act="add-card">Add card on file</button></div>';
+
+    /* activity */
+    const activity = (c.activity || []).map(function (a) {
+      return '<div class="adm-act"><span class="ai">' + I(actIcon[a.kind] || 'history', 13) + '</span><span class="ax">' + esc(a.text) + '</span><span class="at">' + esc(a.at) + '</span></div>';
+    }).join('');
+
+    wrap.innerHTML =
+      '<a class="adm-go2" style="margin-bottom:14px" href="queue.html">' + I('arrow-left', 13) + ' Back to queue</a>' +
+      Shell.pageHead({ eyebrow: 'Client gateway', title: esc(c.orgName),
+        sub: c.legalName + ' · ' + c.country + (c.taxId ? ' · Tax ID ' + c.taxId : ''),
+        actions: pchip(c.productRequested) + Shell.lifecycle(c.status) + headerActions }) +
+      banner +
+      '<div class="adm-2col"><div class="adm-stack">' +
+        Shell.card('Due diligence', verifs, '<span class="adm-muted">' + (g.verified ? 'cleared' : 'pending') + '</span>') +
+        Shell.card('Acknowledgements & agreements', acks, '<span class="adm-muted">archived per version</span>') +
+        Shell.card('Product provisioning', '<div class="adm-stack" style="gap:10px;padding:14px 16px">' + prov + '</div>') +
+      '</div><div class="adm-stack">' +
+        Shell.card('Organization', '<div style="padding:14px 16px"><dl class="adm-kvlist">' +
+          '<dt>Contact</dt><dd>' + esc(c.contact.name) + '</dd>' +
+          '<dt>Email</dt><dd>' + esc(c.contact.email) + '</dd>' +
+          '<dt>Phone</dt><dd>' + esc(c.contact.phone) + '</dd>' +
+          '<dt>Requested</dt><dd>' + esc(S.product(c.productRequested).name) + '</dd>' +
+          '<dt>Registered</dt><dd>' + esc(c.createdAt) + '</dd></dl></div>') +
+        Shell.card('Billing', '<div style="padding:14px 16px">' + billing + '</div>') +
+        Shell.card('Activity', activity) +
+      '</div></div>';
+
+    bind();
+  }
+
+  function bind() {
+    wrap.querySelectorAll('[data-act]').forEach(function (el) {
+      const act = el.getAttribute('data-act');
+      if (el.classList.contains('adm-switch') || el.classList.contains('adm-ack-ck') || el.tagName === 'BUTTON' || el.classList.contains('adm-go2')) {
+        el.addEventListener('click', function () { handle(act, el); });
+      }
+    });
+    wrap.querySelectorAll('select[data-act="pkg"]').forEach(function (sel) {
+      sel.addEventListener('change', function () { S.setEntitlement(id, sel.getAttribute('data-pid'), { packageId: sel.value, override: { type: 'none', value: 0 } }); render(); });
+    });
+  }
+
+  function handle(act, el) {
+    const pid = el && el.getAttribute('data-pid');
+    const vId = el && el.getAttribute('data-v');
+    const aId = el && el.getAttribute('data-a');
+    if (act === 'verify-v') { S.setVerification(id, vId, 'verified', 'Verified by Aurus-admin'); maybeReview(); render(); Shell.toast('Verified'); }
+    else if (act === 'reject-v') { S.setVerification(id, vId, 'rejected', 'Rejected — needs resubmission'); render(); Shell.toast('Rejected', 'x'); }
+    else if (act === 'reset-v') { S.setVerification(id, vId, 'pending', 'Reset to pending'); render(); }
+    else if (act === 'ack') { const c = S.client(id); const a = c.acknowledgements.find(function (x) { return x.id === aId; }); S.setAck(id, aId, !a.accepted); maybeReview(); render(); }
+    else if (act === 'add-card') { cardModal(); }
+    else if (act === 'remove-card') { S.setCard(id, null); render(); Shell.toast('Card removed', 'x'); }
+    else if (act === 'toggle-prod') {
+      const c = S.client(id); const e = c.entitlements.find(function (x) { return x.productId === pid; });
+      const on = e && e.enabled;
+      if (on) { S.setEntitlement(id, pid, { enabled: false }); }
+      else { const trial = S.packages(pid).find(function (k) { return k.tier === 'trial'; }); S.setEntitlement(id, pid, { enabled: true, packageId: (e && e.packageId) || trial.id }); }
+      render();
+    }
+    else if (act === 'start-trial') { S.startTrial(id, pid); render(); Shell.toast('Trial provisioned'); }
+    else if (act === 'convert') { convertModal(pid); }
+    else if (act === 'pricing') { pricingModal(pid); }
+    else if (act === 'suspend') { Shell.confirm({ title: 'Suspend access', message: 'Suspend all product access for ' + S.client(id).orgName + '? They will lose access until reinstated.', confirmLabel: 'Suspend', danger: true }, function () { S.suspend(id); render(); Shell.toast('Suspended', 'x'); }); }
+    else if (act === 'reinstate') { S.reinstate(id); render(); Shell.toast('Reinstated'); }
+    else if (act === 'disable') { Shell.confirm({ title: 'Disable access', message: 'Disable and turn off all products for ' + S.client(id).orgName + '? This expires the account.', confirmLabel: 'Disable', danger: true }, function () { S.disable(id); render(); Shell.toast('Access disabled', 'x'); }); }
+  }
+
+  /* auto-advance status from registration to under_review/awaiting_card as gates clear */
+  function maybeReview() {
+    const c = S.client(id), g = S.gates(id);
+    if (c.status === 'registered' || c.status === 'under_review') {
+      if (g.verified && g.ack && !g.card) { c.status = 'awaiting_card'; S.saveClient(c); }
+      else if (c.status === 'registered') { c.status = 'under_review'; S.saveClient(c); }
+    }
+  }
+
+  function cardModal() {
+    Shell.openModal({ title: 'Add card on file',
+      body: '<div class="adm-field"><label class="adm-label">Card brand</label><select class="adm-input" id="cbBrand"><option>Visa</option><option>Mastercard</option><option>Amex</option></select></div>' +
+        '<div class="adm-field"><label class="adm-label">Last 4 digits</label><input class="adm-input" id="cbLast4" maxlength="4" placeholder="4242"></div>' +
+        '<div class="adm-note">Adding a card records the client\'s agreement to pay per the Payment Agreement.</div>',
+      footer: '<button class="dk-btn" onclick="Shell.closeModal()">Cancel</button><button class="dk-btn primary" id="cbSave">Save card</button>' });
+    document.getElementById('cbSave').addEventListener('click', function () {
+      const brand = document.getElementById('cbBrand').value; const l4 = (document.getElementById('cbLast4').value || '0000').slice(0, 4);
+      S.setCard(id, brand, l4);
+      const c = S.client(id); const pay = c.acknowledgements.find(function (a) { return a.type === 'payment'; });
+      if (pay && !pay.accepted) S.setAck(id, pay.id, true, c.contact.name);
+      Shell.closeModal(); render(); Shell.toast('Card added');
+    });
+  }
+
+  function pricingModal(pid) {
+    const c = S.client(id); const e = c.entitlements.find(function (x) { return x.productId === pid; }) || { override: { type: 'none', value: 0, reason: '', approvedBy: '' } };
+    const o = e.override || { type: 'none', value: 0, reason: '', approvedBy: '' };
+    Shell.openModal({ title: 'Adjust pricing — ' + S.product(pid).name,
+      body: '<div class="adm-field"><label class="adm-label">Override type</label><select class="adm-input" id="ovType">' +
+          ['none', 'percent', 'fixed', 'custom'].map(function (t) { return '<option value="' + t + '"' + (o.type === t ? ' selected' : '') + '>' + ({ none: 'No override (list price)', percent: 'Percent discount', fixed: 'Fixed amount off', custom: 'Custom monthly price' })[t] + '</option>'; }).join('') + '</select></div>' +
+        '<div class="adm-field"><label class="adm-label">Value</label><input class="adm-input" id="ovVal" type="number" value="' + (o.value || 0) + '"></div>' +
+        '<div class="adm-field"><label class="adm-label">Reason</label><input class="adm-input" id="ovReason" value="' + esc(o.reason || '') + '" placeholder="e.g. Launch partner discount"></div>' +
+        '<div class="adm-field"><label class="adm-label">Approved by</label><input class="adm-input" id="ovBy" value="' + esc(o.approvedBy || '') + '" placeholder="Approver name"></div>',
+      footer: '<button class="dk-btn" onclick="Shell.closeModal()">Cancel</button><button class="dk-btn primary" id="ovSave">Save pricing</button>' });
+    document.getElementById('ovSave').addEventListener('click', function () {
+      const type = document.getElementById('ovType').value;
+      S.setEntitlement(id, pid, { override: { type: type, value: Number(document.getElementById('ovVal').value || 0), reason: document.getElementById('ovReason').value, approvedBy: document.getElementById('ovBy').value, at: 'just now' } });
+      Shell.closeModal(); render(); Shell.toast('Pricing updated');
+    });
+  }
+
+  function convertModal(pid) {
+    const c = S.client(id); const e = c.entitlements.find(function (x) { return x.productId === pid; }) || {};
+    const paid = S.packages(pid).filter(function (k) { return k.tier !== 'trial'; });
+    Shell.openModal({ title: 'Convert to paid — ' + S.product(pid).name,
+      body: '<div class="adm-field"><label class="adm-label">Package</label><select class="adm-input" id="cvPkg">' +
+          paid.map(function (k) { return '<option value="' + k.id + '"' + (e.packageId === k.id ? ' selected' : '') + '>' + esc(k.name) + ' — ' + money(k.priceMonthly) + '/mo</option>'; }).join('') + '</select></div>' +
+        '<div class="adm-note">The current pricing override (if any) is preserved. Adjust it from the provisioning card.</div>',
+      footer: '<button class="dk-btn" onclick="Shell.closeModal()">Cancel</button><button class="dk-btn primary" id="cvSave">Convert</button>' });
+    document.getElementById('cvSave').addEventListener('click', function () {
+      S.convertToPaid(id, pid, document.getElementById('cvPkg').value, e.override); Shell.closeModal(); render(); Shell.toast('Converted to paid');
+    });
+  }
+
+  render();
+})();
+</script></body></html>

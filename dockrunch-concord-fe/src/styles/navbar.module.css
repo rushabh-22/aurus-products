@@ -1,0 +1,124 @@
+.logo
+{
+    display: flex;
+    align-items: center;
+}
+
+.logo-text
+{
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--primary);
+    margin-left: 16px;
+}
+
+.rubiks-cube
+{
+    width: 40px;
+    height: 40px;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(-30deg) rotateY(30deg);
+    transition: transform 0.5s ease;
+    -webkit-transition: transform 0.5s ease;
+    -moz-transition: transform 0.5s ease;
+    -ms-transition: transform 0.5s ease;
+    -o-transition: transform 0.5s ease;
+    -webkit-transform: rotateX(-30deg) rotateY(30deg);
+    -moz-transform: rotateX(-30deg) rotateY(30deg);
+    -ms-transform: rotateX(-30deg) rotateY(30deg);
+    -o-transform: rotateX(-30deg) rotateY(30deg);
+    --cube-blue: #0052cc;
+    --cube-yellow: #ffab00;
+    --cube-white: #ffffff;
+    --cube-black: #1d2939;
+}
+
+.rubiks-cube:hover
+{
+    transform: rotateX(-30deg) rotateY(210deg);
+}
+
+.cube-face
+{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 2px;
+    background-color: #222;
+    transform-style: preserve-3d;
+}
+
+.cube-face.front
+{
+    transform: translateZ(20px);
+}
+
+.cube-face.back
+{
+    transform: rotateY(180deg) translateZ(20px);
+}
+
+.cube-face.right
+{
+    transform: rotateY(90deg) translateZ(20px);
+}
+
+.cube-face.left
+{
+    transform: rotateY(-90deg) translateZ(20px);
+}
+
+.cube-face.top
+{
+    transform: rotateX(90deg) translateZ(20px);
+}
+
+.cube-face.bottom
+{
+    transform: rotateX(-90deg) translateZ(20px);
+}
+
+.cube-piece
+{
+    border-radius: 1px;
+}
+
+/* Front face colors (blue) */
+.front .cube-piece
+{
+    background-color: var(--cube-blue);
+}
+
+/* Back face colors (green) */
+.back .cube-piece
+{
+    background-color: var(--success);
+}
+
+/* Right face colors (red) */
+.right .cube-piece
+{
+    background-color: var(--danger);
+}
+
+/* Left face colors (orange) */
+.left .cube-piece
+{
+    background-color: var(--cube-yellow);
+}
+
+/* Top face colors (white) */
+.top .cube-piece
+{
+    background-color: var(--cube-white);
+}
+
+/* Bottom face colors (yellow) */
+.bottom .cube-piece
+{
+    background-color: var(--warning);
+}

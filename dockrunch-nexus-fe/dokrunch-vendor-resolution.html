@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — Vendor Resolution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#061C39;--navy-2:#0a2a52;
+  --gold:#FFC000;--gold-dim:#e6ac00;--gold-pale:#fff8e1;
+  --surface:#f2f5fa;--white:#ffffff;
+  --border:#e2e8f0;--border-dark:#cbd5e1;
+  --text-1:#0f172a;--text-2:#475569;--text-3:#94a3b8;--text-4:#cbd5e1;
+  --green:#10b981;--green-bg:#ecfdf5;--green-dk:#065f46;
+  --red:#ef4444;--red-bg:#fef2f2;--red-dk:#991b1b;
+  --amber:#f59e0b;--amber-bg:#fffbeb;--amber-dk:#92400e;
+  --blue:#3b82f6;--blue-bg:#eff6ff;--blue-dk:#1e40af;
+  --purple:#8b5cf6;--purple-bg:#f5f3ff;--purple-dk:#5b21b6;
+  --sidebar-w:220px;--hdr-h:60px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-1);display:flex;height:100vh;overflow:hidden;font-size:13px}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--navy);display:flex;flex-direction:column;height:100vh;flex-shrink:0;z-index:10}
+.logo-wrap{padding:0 18px;height:var(--hdr-h);display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.logo-mark{width:32px;height:32px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:var(--navy);flex-shrink:0}
+.logo-name{font-size:15px;font-weight:600;color:#fff;letter-spacing:-.3px}
+.logo-sub{font-size:9px;color:rgba(255,255,255,.4);letter-spacing:.08em;text-transform:uppercase;margin-top:1px}
+.nav-section{padding:16px 0 4px}
+.nav-label{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:0 18px 8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;color:rgba(255,255,255,.6);cursor:pointer;transition:all .15s;font-size:12.5px;border-left:2px solid transparent}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.9)}
+.nav-item.active{background:rgba(255,192,0,.12);color:var(--gold);border-left-color:var(--gold);font-weight:500}
+.nav-item.active svg{opacity:1}
+.nb{margin-left:auto;font-size:9px;font-weight:600;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center}
+.nb-red{background:var(--red);color:#fff}
+.nb-gold{background:var(--gold);color:var(--navy)}
+.nb-blue{background:var(--blue);color:#fff}
+.nb-purple{background:var(--purple);color:#fff}
+.edi-pill{margin:auto 12px 14px;background:rgba(255,192,0,.1);border:1px solid rgba(255,192,0,.22);border-radius:8px;padding:9px 12px}
+.edi-label{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.edi-text{font-size:10px;color:rgba(255,255,255,.5);line-height:1.5}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.pulse{animation:pulse 2s infinite}
+.user-strip{padding:11px 18px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:9px;flex-shrink:0}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--navy);flex-shrink:0}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.header{height:var(--hdr-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:14px;flex-shrink:0}
+.page-title{font-size:16px;font-weight:600;letter-spacing:-.3px}
+.crumb{font-size:10.5px;color:var(--text-3);margin-top:2px;display:flex;align-items:center;gap:4px}
+.crumb a{color:var(--blue);text-decoration:none;cursor:pointer}
+.crumb a:hover{text-decoration:underline}
+.hdr-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
+.hdr-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);position:relative;transition:all .15s}
+.hdr-btn svg{width:15px;height:15px}
+.notif-dot{position:absolute;top:6px;right:6px;width:6px;height:6px;background:var(--red);border-radius:50%;border:1.5px solid #fff}
+.cortus-btn{padding:0 14px;height:34px;background:var(--navy);color:var(--gold);border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px;white-space:nowrap}
+
+/* SOR BAR */
+.sor-bar{background:var(--white);border-bottom:1px solid var(--border);padding:0 22px;display:flex;align-items:center;gap:5px;height:36px;flex-shrink:0}
+.sor-lbl{font-size:9.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);margin-right:4px}
+.sor-chip{display:flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);font-size:10px;font-weight:500;color:var(--text-2)}
+.s-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.sl{background:var(--green)}.sw{background:var(--amber)}
+.sor-chip.edi-chip{border-color:rgba(255,192,0,.35);background:var(--gold-pale);color:#92650a}
+.sync-info{margin-left:auto;font-size:10px;color:var(--text-3);display:flex;align-items:center;gap:4px}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:18px 22px 24px}
+
+/* KPI STRIP */
+.kpi-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;background:var(--ka,var(--border))}
+.kpi-l{font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:5px}
+.kpi-v{font-size:20px;font-weight:600;letter-spacing:-.5px;color:var(--kc,var(--text-1))}
+.kpi-d{font-size:10px;margin-top:4px}
+.kpi-s{font-size:9.5px;color:var(--text-3);margin-top:2px}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--text-3)}
+
+/* TABS */
+.tabs{display:flex;gap:2px;margin-bottom:16px;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:4px;width:fit-content}
+.tab{padding:6px 16px;border-radius:7px;font-size:12px;font-weight:500;color:var(--text-2);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tab:hover{color:var(--text-1)}
+.tab.active{background:var(--navy);color:var(--gold)}
+.tab-cnt{font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px}
+.tab.active .tab-cnt{background:rgba(255,192,0,.25);color:var(--gold)}
+.tab:not(.active) .tab-cnt{background:var(--surface);color:var(--text-3)}
+
+/* CLUSTER CARDS */
+.clusters{display:flex;flex-direction:column;gap:10px}
+.cluster-card{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:box-shadow .15s}
+.cluster-card:hover{box-shadow:0 3px 16px rgba(6,28,57,.07)}
+.cluster-card.confirmed{opacity:.6;border-color:var(--green);border-left:3px solid var(--green)}
+.cluster-card.split{opacity:.6;border-color:var(--amber);border-left:3px solid var(--amber)}
+
+.cc-header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
+.cc-expand{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;color:var(--text-3)}
+.cc-expand svg{width:11px;height:11px;transition:transform .2s}
+.cc-expand.open svg{transform:rotate(180deg)}
+.cc-conf-ring{position:relative;flex-shrink:0}
+.conf-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:9px;font-weight:700;font-family:'DM Mono',monospace}
+.cc-meta{flex:1;min-width:0}
+.cc-title{font-size:13px;font-weight:600;color:var(--text-1)}
+.cc-sub{font-size:10px;color:var(--text-3);margin-top:2px}
+.cc-status{display:flex;align-items:center;gap:6px}
+.status-pill{font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.sp-pending{background:var(--purple-bg);color:var(--purple-dk);border:1px solid #ddd6fe}
+.sp-confirmed{background:var(--green-bg);color:var(--green-dk);border:1px solid #a7f3d0}
+.sp-split{background:var(--amber-bg);color:var(--amber-dk);border:1px solid #fde68a}
+.sp-auto{background:var(--blue-bg);color:var(--blue-dk);border:1px solid #bfdbfe}
+.cc-actions{display:flex;gap:6px;flex-shrink:0}
+.btn-confirm{padding:5px 14px;border-radius:7px;border:1px solid var(--green);background:var(--green-bg);color:var(--green-dk);font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap}
+.btn-confirm:hover{background:var(--green);color:#fff}
+.btn-split{padding:5px 14px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--text-2);font-size:11px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap}
+.btn-split:hover{border-color:var(--amber);color:var(--amber-dk);background:var(--amber-bg)}
+.btn-edit{padding:5px 10px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--text-3);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn-edit:hover{color:var(--navy);border-color:var(--navy)}
+
+/* CLUSTER BODY */
+.cc-body{padding:14px 16px;display:none;border-top:1px solid var(--border)}
+.cc-body.open{display:block}
+.cc-grid{display:grid;grid-template-columns:1fr 40px 1fr;gap:0;align-items:start}
+.sources-col{display:flex;flex-direction:column;gap:6px}
+.source-pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:grab;transition:all .15s;position:relative}
+.source-pill:hover{border-color:var(--border-dark);background:#edf2fb}
+.source-pill.dragging{opacity:.5;cursor:grabbing}
+.sp-sor{font-size:8.5px;font-weight:700;padding:1px 6px;border-radius:3px;border:1px solid;font-family:'DM Mono',monospace;flex-shrink:0}
+.sp-oracle{background:#fdf2f0;color:#b91c0c;border-color:#fecaca}
+.sp-sap{background:#fef9c3;color:#92650a;border-color:#fde68a}
+.sp-coupa{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.sp-ns{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.sp-edi{background:var(--gold-pale);color:#92650a;border-color:#fde68a}
+.sp-upload{background:var(--purple-bg);color:var(--purple-dk);border-color:#ddd6fe}
+.sp-name{font-size:11.5px;font-weight:500;color:var(--text-1);flex:1}
+.sp-txn{font-size:10px;color:var(--text-3);font-family:'DM Mono',monospace}
+.sp-drag{color:var(--text-4);font-size:12px;cursor:grab}
+.arrow-col{display:flex;align-items:flex-start;justify-content:center;padding-top:30px;color:var(--text-3)}
+.arrow-col svg{width:18px;height:18px}
+.canonical-col{display:flex;flex-direction:column;gap:8px}
+.canonical-card{border:1.5px solid var(--navy);border-radius:10px;padding:12px 14px;background:rgba(6,28,57,.025)}
+.can-label{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.can-label .can-badge{background:var(--navy);color:var(--gold);font-size:8px;padding:1px 6px;border-radius:3px}
+.can-name{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.can-id{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-3)}
+.can-edit-row{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.can-input{flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:11px;font-family:'DM Sans',sans-serif;color:var(--text-1);outline:none;transition:border .15s}
+.can-input:focus{border-color:var(--navy)}
+.aka-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.aka-tag{display:flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;background:var(--surface);border:1px solid var(--border);font-size:10px;color:var(--text-2)}
+.aka-tag .rm{cursor:pointer;color:var(--text-4);font-size:11px;transition:color .1s}
+.aka-tag .rm:hover{color:var(--red)}
+.add-aka{padding:2px 8px;border-radius:20px;border:1px dashed var(--border);font-size:10px;color:var(--text-3);cursor:pointer;transition:all .15s;background:#fff}
+.add-aka:hover{border-color:var(--navy);color:var(--navy)}
+
+/* FIELD MATCH TABLE */
+.field-match{margin-top:12px;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.fm-hdr{display:flex;padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--border);font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.fm-row{display:flex;align-items:center;padding:7px 10px;border-bottom:1px solid var(--border);gap:8px;font-size:11px}
+.fm-row:last-child{border-bottom:none}
+.fm-field{flex:0 0 100px;color:var(--text-3);font-size:10px}
+.fm-val{flex:1;font-family:'DM Mono',monospace;font-size:10.5px;color:var(--text-2)}
+.fm-match{flex:0 0 60px;text-align:center}
+.fm-conf{flex:0 0 44px;text-align:right;font-family:'DM Mono',monospace;font-size:10px;font-weight:600}
+.fm-icon{font-size:12px}
+
+/* AUDIT LOG */
+.audit-strip{margin-top:12px;padding:10px 12px;background:var(--surface);border-radius:8px;border:1px solid var(--border)}
+.audit-title{font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px}
+.audit-row{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--text-2);padding:3px 0}
+.audit-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.audit-time{font-family:'DM Mono',monospace;font-size:9.5px;color:var(--text-3);flex:0 0 80px}
+
+/* CONFIDENCE LEGEND */
+.conf-legend{display:flex;gap:12px;margin-bottom:14px;padding:10px 14px;background:var(--white);border:1px solid var(--border);border-radius:8px;align-items:center;flex-wrap:wrap}
+.conf-legend-title{font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+.cl-item{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--text-2)}
+.cl-dot{width:10px;height:10px;border-radius:50%}
+
+/* BUTTONS */
+.btn-sm{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:all .15s}
+.btn-sm:hover{background:var(--surface)}
+.btn-sm svg{width:11px;height:11px}
+.btn-navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.btn-navy:hover{background:var(--navy-2)}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:10px}
+</style>
+  <script src="sidenav-bar.js"></script>
+  <script src="topnav-bar.js"></script>
+</head>
+<body>
+
+<aside id="sidenav-root"></aside>
+
+<div class="main">
+  <div id="topnav-root"></div>
+
+  <div id="sorbar-root"></div>
+
+    <div class="content">
+
+    <!-- KPI STRIP -->
+    <div class="kpi-strip">
+      <div class="kpi" style="--ka:var(--navy)">
+        <div class="kpi-l">Raw Vendor Strings</div>
+        <div class="kpi-v">48</div>
+        <div class="kpi-d neu">Across all SORs + EDI</div>
+        <div class="kpi-s">5 systems ingested</div>
+      </div>
+      <div class="kpi" style="--ka:var(--green);--kc:var(--green)">
+        <div class="kpi-l">Canonical Records</div>
+        <div class="kpi-v">31</div>
+        <div class="kpi-d up">↓ 17 deduplicated</div>
+        <div class="kpi-s">35% reduction</div>
+      </div>
+      <div class="kpi" style="--ka:var(--blue);--kc:var(--blue)">
+        <div class="kpi-l">Auto-Resolved</div>
+        <div class="kpi-v">24</div>
+        <div class="kpi-d up">Confidence ≥ 90%</div>
+        <div class="kpi-s">No human action needed</div>
+      </div>
+      <div class="kpi" style="--ka:var(--purple);--kc:var(--purple)">
+        <div class="kpi-l">HITL Pending</div>
+        <div class="kpi-v">7</div>
+        <div class="kpi-d neu">Avg confidence: 74%</div>
+        <div class="kpi-s">Action required</div>
+      </div>
+      <div class="kpi" style="--ka:var(--amber);--kc:var(--amber)">
+        <div class="kpi-l">AKA Rules Learned</div>
+        <div class="kpi-v">19</div>
+        <div class="kpi-d up">↑ 4 added this week</div>
+        <div class="kpi-s">Auto-applies on next sync</div>
+      </div>
+    </div>
+
+    <!-- CONFIDENCE LEGEND -->
+    <div class="conf-legend">
+      <span class="conf-legend-title">Confidence bands</span>
+      <div class="cl-item"><div class="cl-dot" style="background:var(--green)"></div>≥ 90% — Auto-resolved, no review needed</div>
+      <div class="cl-item"><div class="cl-dot" style="background:var(--amber)"></div>75–89% — Review recommended</div>
+      <div class="cl-item"><div class="cl-dot" style="background:var(--red)"></div>&lt; 75% — HITL required, data merge blocked</div>
+      <div style="margin-left:auto;font-size:10.5px;color:var(--text-3)">Data merges are <strong style="color:var(--red-dk)">blocked</strong> until all pending clusters are confirmed or split</div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('pending',this)">Pending Review <span class="tab-cnt">7</span></div>
+      <div class="tab" onclick="switchTab('auto',this)">Auto-Resolved <span class="tab-cnt">24</span></div>
+      <div class="tab" onclick="switchTab('confirmed',this)">Confirmed <span class="tab-cnt">12</span></div>
+      <div class="tab" onclick="switchTab('split',this)">Split <span class="tab-cnt">5</span></div>
+    </div>
+
+    <!-- CLUSTER LIST -->
+    <div class="clusters" id="cluster-list"></div>
+
+  </div>
+</div>
+
+<script>
+var CLUSTERS={
+  pending:[
+    {id:'CLU-001',
+     canonical:'Coastal Marine Supply Co.',canon_id:'VND-001234',
+     conf:87,sources:[
+       {name:'Coastal Marine Supply Co.',sor:'Oracle',sor_cls:'sp-oracle',txns:12,amount:'$622K'},
+       {name:'Coastal Marine Suppliers Co.',sor:'SAP',sor_cls:'sp-sap',txns:4,amount:'$186K'},
+       {name:'CM Supply',sor:'Upload',sor_cls:'sp-upload',txns:2,amount:'$39K'},
+     ],
+     akas:['CM Supply Co.','Coastal Marine'],
+     fields:[
+       {f:'Tax ID',vals:['88-1234567','88-1234567','—'],match:true,conf:100},
+       {f:'Address',vals:['412 Harbor Dr, LA','412 Harbor Dr, LA','—'],match:true,conf:98},
+       {f:'Contact',vals:['billing@coastalmarine.com','billing@coastalmarine.com','—'],match:true,conf:95},
+       {f:'Legal Name',vals:['Coastal Marine Supply Co.','Coastal Marine Suppliers Co.','CM Supply'],match:false,conf:72},
+       {f:'Bank Acct',vals:['****4421','****4421','—'],match:true,conf:100},
+     ],
+     audit:[
+       {dot:'var(--blue)',time:'Dec 20 09:14',msg:'DoKrunch clustered 3 strings — fuzzy match score 87%'},
+       {dot:'var(--amber)',time:'Dec 20 09:14',msg:'Legal name mismatch detected — HITL gate triggered'},
+     ]
+    },
+    {id:'CLU-002',
+     canonical:'Harbor Services Ltd.',canon_id:'VND-002104',
+     conf:73,sources:[
+       {name:'Harbor Services Ltd.',sor:'NetSuite',sor_cls:'sp-ns',txns:9,amount:'$178K'},
+       {name:'Harbour Services Limited',sor:'Upload',sor_cls:'sp-upload',txns:6,amount:'$57K'},
+     ],
+     akas:['Harbor Svcs'],
+     fields:[
+       {f:'Tax ID',vals:['92-4456789','—'],match:false,conf:0},
+       {f:'Address',vals:['800 Port Ave, Long Beach','800 Port Ave, Long Beach'],match:true,conf:97},
+       {f:'Contact',vals:['ap@harborservices.com','accounts@harbourservices.com'],match:false,conf:41},
+       {f:'Legal Name',vals:['Harbor Services Ltd.','Harbour Services Limited'],match:false,conf:68},
+     ],
+     audit:[
+       {dot:'var(--red)',time:'Dec 19 14:22',msg:'Low confidence (73%) — Tax ID missing on Upload source'},
+       {dot:'var(--amber)',time:'Dec 19 14:22',msg:'Spelling variant detected: Harbor vs Harbour'},
+     ]
+    },
+    {id:'CLU-003',
+     canonical:'Maritime Bridge Co.',canon_id:'VND-002419',
+     conf:71,sources:[
+       {name:'Maritime Bridge Co.',sor:'SAP',sor_cls:'sp-sap',txns:5,amount:'$71K'},
+       {name:'Maritime Bridge LLC',sor:'Oracle',sor_cls:'sp-oracle',txns:2,amount:'$24K'},
+     ],
+     akas:[],
+     fields:[
+       {f:'Tax ID',vals:['77-8891234','77-8891201'],match:false,conf:0},
+       {f:'Address',vals:['22 Pier Blvd, Seattle','22 Pier Blvd, Seattle'],match:true,conf:100},
+       {f:'Legal Name',vals:['Maritime Bridge Co.','Maritime Bridge LLC'],match:false,conf:60},
+     ],
+     audit:[
+       {dot:'var(--red)',time:'Dec 18 11:05',msg:'Tax ID mismatch — may be Co. vs LLC entity split'},
+     ]
+    },
+  ],
+  auto:[
+    {id:'CLU-A01',canonical:'Pacific Logistics Inc.',canon_id:'VND-001891',conf:96,sources:[
+      {name:'Pacific Logistics Inc.',sor:'Oracle',sor_cls:'sp-oracle',txns:18,amount:'$882K'},
+      {name:'Pacific Logistics Inc.',sor:'Coupa',sor_cls:'sp-coupa',txns:6,amount:'$243K'},
+    ],akas:['PL Inc.'],fields:[],audit:[{dot:'var(--green)',time:'Dec 20 09:14',msg:'Auto-resolved — confidence 96%, all fields matched'}]},
+    {id:'CLU-A02',canonical:'Global Freight Solutions',canon_id:'VND-001567',conf:94,sources:[
+      {name:'Global Freight Solutions',sor:'Oracle',sor_cls:'sp-oracle',txns:8,amount:'$312K'},
+      {name:'Global Freight Sols.',sor:'SAP',sor_cls:'sp-sap',txns:4,amount:'$145K'},
+    ],akas:['GFS'],fields:[],audit:[{dot:'var(--green)',time:'Dec 20 09:14',msg:'Auto-resolved — confidence 94%, AKA rule applied'}]},
+    {id:'CLU-A03',canonical:'Apex Container Services',canon_id:'VND-002031',conf:91,sources:[
+      {name:'Apex Container Services',sor:'Coupa',sor_cls:'sp-coupa',txns:14,amount:'$650K'},
+      {name:'Apex Container Svcs',sor:'EDI',sor_cls:'sp-edi',txns:7,amount:'$242K'},
+    ],akas:['Apex Containers'],fields:[],audit:[{dot:'var(--green)',time:'Dec 20 09:14',msg:'Auto-resolved — confidence 91%'}]},
+  ],
+  confirmed:[
+    {id:'CLU-C01',canonical:'West Coast Terminal Operations',canon_id:'VND-000892',conf:89,sources:[
+      {name:'West Coast Terminal Operations',sor:'EDI',sor_cls:'sp-edi',txns:9,amount:'$179K'},
+    ],akas:['WCT Ops','West Coast Terminal'],fields:[],audit:[{dot:'var(--green)',time:'Dec 15 10:30',msg:'Confirmed by Sarah Gray — single source, direct match'}]},
+  ],
+  split:[
+    {id:'CLU-S01',canonical:'Harbor Freight Co. [split]',canon_id:'VND-002511',conf:55,sources:[
+      {name:'Harbor Freight Co.',sor:'Oracle',sor_cls:'sp-oracle',txns:3,amount:'$41K'},
+    ],akas:[],fields:[],audit:[{dot:'var(--amber)',time:'Dec 17 15:44',msg:'Split by Sarah Gray — different entity from Harbor Services Ltd.'}]},
+  ]
+};
+
+var expanded={};
+var clusterState={};
+
+function confColor(c){return c>=90?'var(--green)':c>=75?'var(--amber)':'var(--red)';}
+function confDonut(c){
+  var r=18,cx=20,cy=20,circ=2*Math.PI*r,fill=circ*(c/100),col=confColor(c);
+  return '<svg width="40" height="40" viewBox="0 0 40 40">'+
+    '<circle cx="20" cy="20" r="18" fill="none" stroke="var(--border)" stroke-width="4"/>'+
+    '<circle cx="20" cy="20" r="18" fill="none" stroke="'+col+'" stroke-width="4" stroke-dasharray="'+fill+' '+circ+'" stroke-dashoffset="'+(circ/4)+'" stroke-linecap="round"/>'+
+    '<text x="20" y="24" text-anchor="middle" font-size="9" font-weight="700" fill="'+col+'" font-family="DM Mono,monospace">'+c+'</text>'+
+  '</svg>';
+}
+
+function renderCluster(c,tab){
+  var st=clusterState[c.id]||'pending';
+  var isConf=st==='confirmed'||tab==='confirmed';
+  var isSplit=st==='split'||tab==='split';
+  var isAuto=tab==='auto';
+  var isExp=expanded[c.id];
+  var statusPill=isConf?'<span class="status-pill sp-confirmed">✓ Confirmed</span>':
+    isSplit?'<span class="status-pill sp-split">⇌ Split</span>':
+    isAuto?'<span class="status-pill sp-auto">⚡ Auto-resolved</span>':
+    '<span class="status-pill sp-pending">⏳ Pending review</span>';
+
+  var actionBtns=(!isConf&&!isSplit&&!isAuto)?
+    '<button class="btn-confirm" onclick="doConfirm(\''+c.id+'\')">✓ Confirm merge</button>'+
+    '<button class="btn-split" onclick="doSplit(\''+c.id+'\')">⇌ Split</button>'+
+    '<button class="btn-edit" onclick="toggleExpand(\''+c.id+'\')">Edit ↕</button>':
+    '<button class="btn-sm" onclick="toggleExpand(\''+c.id+'\')">Details</button>';
+
+  // source pills
+  var sourcesHTML=c.sources.map(function(s){
+    return '<div class="source-pill" draggable="true">'+
+      '<span class="sp-drag">⠿</span>'+
+      '<span class="sp-sor '+s.sor_cls+'">'+s.sor+'</span>'+
+      '<span class="sp-name">'+s.name+'</span>'+
+      '<span class="sp-txn">'+s.txns+' txns · '+s.amount+'</span>'+
+    '</div>';
+  }).join('');
+
+  // field match table
+  var fmHTML='';
+  if(c.fields&&c.fields.length>0){
+    fmHTML='<div class="field-match">'+
+      '<div class="fm-hdr"><span style="flex:0 0 100px">Field</span><span style="flex:1">Values seen</span><span style="flex:0 0 60px;text-align:center">Match</span><span style="flex:0 0 44px;text-align:right">Conf.</span></div>'+
+      c.fields.map(function(f){
+        var vals=f.vals.map(function(v){return '<span style="display:block;font-family:DM Mono,monospace;font-size:10px;color:var(--text-2)">'+v+'</span>';}).join('');
+        return '<div class="fm-row">'+
+          '<span class="fm-field">'+f.f+'</span>'+
+          '<span class="fm-val">'+vals+'</span>'+
+          '<span class="fm-match"><span class="fm-icon">'+(f.match?'<span style="color:var(--green)">✓</span>':'<span style="color:var(--red)">✗</span>')+'</span></span>'+
+          '<span class="fm-conf" style="color:'+(f.match?'var(--green)':f.conf>0?'var(--red)':'var(--text-4)')+'">'+
+            (f.conf>0?f.conf+'%':'—')+
+          '</span>'+
+        '</div>';
+      }).join('')+
+    '</div>';
+  }
+
+  // aka tags
+  var akaHTML='<div class="aka-list">'+
+    c.akas.map(function(a){return '<span class="aka-tag">'+a+'<span class="rm" onclick="removeAka(\''+c.id+'\',\''+a+'\')">×</span></span>';}).join('')+
+    '<span class="add-aka" onclick="addAka(\''+c.id+'\')">+ Add AKA</span>'+
+  '</div>';
+
+  // audit
+  var auditHTML=c.audit.map(function(a){
+    return '<div class="audit-row"><div class="audit-dot" style="background:'+a.dot+'"></div><span class="audit-time">'+a.time+'</span><span>'+a.msg+'</span></div>';
+  }).join('');
+
+  return '<div class="cluster-card'+(isConf?' confirmed':isSplit?' split':'')+'" id="card-'+c.id+'">'+
+    '<div class="cc-header" onclick="toggleExpand(\''+c.id+'\')">'+
+      '<button class="cc-expand'+(isExp?' open':'')+'" id="exp-'+c.id+'">'+
+        '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>'+
+      '</button>'+
+      '<div class="cc-conf-ring">'+confDonut(c.conf)+'</div>'+
+      '<div class="cc-meta">'+
+        '<div class="cc-title">'+c.canonical+'</div>'+
+        '<div class="cc-sub">'+c.id+' · '+c.sources.length+' source string'+(c.sources.length>1?'s':'')+' · '+c.sources.reduce(function(a,s){return a+s.txns;},0)+' transactions · '+c.canon_id+'</div>'+
+      '</div>'+
+      '<div class="cc-status">'+statusPill+'</div>'+
+      '<div class="cc-actions" onclick="event.stopPropagation()">'+actionBtns+'</div>'+
+    '</div>'+
+    '<div class="cc-body'+(isExp?' open':'')+'" id="body-'+c.id+'">'+
+      '<div class="cc-grid">'+
+        '<div class="sources-col">'+
+          '<div style="font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px">Source strings — drag to reorder</div>'+
+          sourcesHTML+
+        '</div>'+
+        '<div class="arrow-col"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 7l5 5m0 0l-5 5m5-5H6" stroke-width="1.5" stroke-linecap="round"/></svg></div>'+
+        '<div class="canonical-col">'+
+          '<div class="canonical-card">'+
+            '<div class="can-label">Canonical record <span class="can-badge">SOT</span></div>'+
+            '<div class="can-name">'+c.canonical+'</div>'+
+            '<div class="can-id">'+c.canon_id+'</div>'+
+            '<div class="can-edit-row">'+
+              '<input class="can-input" id="inp-'+c.id+'" value="'+c.canonical+'" placeholder="Canonical name…">'+
+              '<button class="btn-sm" onclick="saveCanonical(\''+c.id+'\')">Save</button>'+
+            '</div>'+
+            '<div style="font-size:9.5px;color:var(--text-3);margin-top:8px">AKA rules (auto-matched on future syncs)</div>'+
+            akaHTML+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+      (c.fields.length>0?fmHTML:'')+
+      '<div class="audit-strip"><div class="audit-title">Activity log</div>'+auditHTML+'</div>'+
+    '</div>'+
+  '</div>';
+}
+
+var currentTab='pending';
+function renderList(){
+  var data=CLUSTERS[currentTab]||[];
+  // overlay confirmed/split state
+  var filtered=data.filter(function(c){
+    var st=clusterState[c.id];
+    if(currentTab==='pending') return !st||st==='pending';
+    if(currentTab==='confirmed') return st==='confirmed'||currentTab==='confirmed';
+    if(currentTab==='split') return st==='split'||currentTab==='split';
+    return true;
+  });
+  document.getElementById('cluster-list').innerHTML=filtered.length?
+    filtered.map(function(c){return renderCluster(c,currentTab);}).join(''):
+    '<div style="text-align:center;padding:40px;color:var(--text-3);font-size:13px">No clusters in this category</div>';
+  updateCounts();
+}
+
+function switchTab(tab,el){
+  currentTab=tab;
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  renderList();
+}
+
+function toggleExpand(id){
+  expanded[id]=!expanded[id];
+  renderList();
+}
+
+function doConfirm(id){
+  clusterState[id]='confirmed';
+  CLUSTERS.confirmed.push(CLUSTERS.pending.find(function(c){return c.id===id;})||
+    CLUSTERS.auto.find(function(c){return c.id===id;}));
+  renderList();
+}
+
+function doSplit(id){
+  clusterState[id]='split';
+  renderList();
+}
+
+function saveCanonical(id){
+  var inp=document.getElementById('inp-'+id);
+  if(inp){
+    var all=CLUSTERS.pending.concat(CLUSTERS.auto,CLUSTERS.confirmed,CLUSTERS.split);
+    var c=all.find(function(x){return x.id===id;});
+    if(c){c.canonical=inp.value;renderList();}
+  }
+}
+
+function addAka(id){
+  var name=prompt('Enter AKA / alternate name:');
+  if(name&&name.trim()){
+    var all=CLUSTERS.pending.concat(CLUSTERS.auto,CLUSTERS.confirmed,CLUSTERS.split);
+    var c=all.find(function(x){return x.id===id;});
+    if(c){c.akas.push(name.trim());renderList();}
+  }
+}
+
+function removeAka(id,aka){
+  var all=CLUSTERS.pending.concat(CLUSTERS.auto,CLUSTERS.confirmed,CLUSTERS.split);
+  var c=all.find(function(x){return x.id===id;});
+  if(c){c.akas=c.akas.filter(function(a){return a!==aka;});renderList();}
+}
+
+function updateCounts(){
+  var pending=CLUSTERS.pending.filter(function(c){return !clusterState[c.id]||clusterState[c.id]==='pending';}).length;
+  var tabs=document.querySelectorAll('.tab .tab-cnt');
+  if(tabs[0]) tabs[0].textContent=pending;
+}
+
+renderList();
+
+// ── NAV INIT (sidenav-bar.js + topnav-bar.js) ──
+DoKrunchNav.init({
+  active: "vendor-resolution",
+});
+DoKrunchTopNav.init({
+  title: "Vendor Resolution",
+  crumbs: [{label:"PO Dashboard",href:"dokrunch-po-dashboard.html"},{label:"Invoice Dashboard",href:"dokrunch-dashboard.html"},{label:"Vendor Resolution"}],
+  search: "Search vendors, clusters…",
+  sorBar: {
+    rightText: "48 raw vendor strings ingested",
+    rightHighlight: "7 need HITL review",
+    rightColor: "amber",
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — SOR Configuration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#061C39;--navy-2:#0a2a52;
+  --gold:#FFC000;--gold-dim:#e6ac00;--gold-pale:#fff8e1;
+  --surface:#f2f5fa;--white:#ffffff;
+  --border:#e2e8f0;--border-dark:#cbd5e1;
+  --text-1:#0f172a;--text-2:#475569;--text-3:#94a3b8;--text-4:#cbd5e1;
+  --green:#10b981;--green-bg:#ecfdf5;--green-dk:#065f46;
+  --red:#ef4444;--red-bg:#fef2f2;--red-dk:#991b1b;
+  --amber:#f59e0b;--amber-bg:#fffbeb;--amber-dk:#92400e;
+  --blue:#3b82f6;--blue-bg:#eff6ff;--blue-dk:#1e40af;
+  --purple:#8b5cf6;--purple-bg:#f5f3ff;--purple-dk:#5b21b6;
+  --sidebar-w:220px;--hdr-h:60px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-1);display:flex;height:100vh;overflow:hidden;font-size:13px}
+
+.sidebar{width:var(--sidebar-w);background:var(--navy);display:flex;flex-direction:column;height:100vh;flex-shrink:0;z-index:10}
+.logo-wrap{padding:0 18px;height:var(--hdr-h);display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.logo-mark{width:32px;height:32px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:var(--navy)}
+.nav-section{padding:16px 0 4px}
+.nav-label{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:0 18px 8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;color:rgba(255,255,255,.6);cursor:pointer;transition:all .15s;font-size:12.5px;border-left:2px solid transparent}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.9)}
+.nav-item.active{background:rgba(255,192,0,.12);color:var(--gold);border-left-color:var(--gold);font-weight:500}
+.nav-item.active svg{opacity:1}
+.nb{margin-left:auto;font-size:9px;font-weight:600;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center}
+.nb-red{background:var(--red);color:#fff}.nb-gold{background:var(--gold);color:var(--navy)}.nb-blue{background:var(--blue);color:#fff}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.pulse{animation:pulse 2s infinite}
+.edi-pill{margin:auto 12px 14px;background:rgba(255,192,0,.1);border:1px solid rgba(255,192,0,.22);border-radius:8px;padding:9px 12px}
+.edi-label{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.edi-text{font-size:10px;color:rgba(255,255,255,.5);line-height:1.5}
+.user-strip{padding:11px 18px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:9px;flex-shrink:0}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--navy)}
+
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.header{height:var(--hdr-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:14px;flex-shrink:0}
+.page-title{font-size:16px;font-weight:600;letter-spacing:-.3px}
+.crumb{font-size:10.5px;color:var(--text-3);margin-top:2px;display:flex;align-items:center;gap:4px}
+.crumb a{color:var(--blue);text-decoration:none;cursor:pointer}
+.hdr-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
+.hdr-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);position:relative}
+.hdr-btn svg{width:15px;height:15px}
+.notif-dot{position:absolute;top:6px;right:6px;width:6px;height:6px;background:var(--red);border-radius:50%;border:1.5px solid #fff}
+.cortus-btn{padding:0 14px;height:34px;background:var(--navy);color:var(--gold);border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px}
+
+.content{flex:1;overflow-y:auto;padding:18px 22px 24px}
+
+/* SYSTEM HEALTH BAR */
+.health-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.health-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden;transition:box-shadow .15s;cursor:pointer}
+.health-card:hover{box-shadow:0 3px 14px rgba(6,28,57,.07)}
+.health-card.selected{border-color:var(--navy);box-shadow:0 0 0 2px rgba(6,28,57,.12)}
+.health-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.hc-live::before{background:var(--green)}
+.hc-warn::before{background:var(--amber)}
+.hc-off::before{background:var(--border)}
+.hc-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sor-logo{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;font-family:'DM Mono',monospace}
+.hc-name{font-size:13px;font-weight:600;color:var(--text-1)}
+.hc-type{font-size:9.5px;color:var(--text-3);margin-top:1px}
+.hc-status{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:500}
+.hc-metrics{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.hc-metric{font-size:9.5px;color:var(--text-3)}<br>.hc-metric strong{display:block;font-size:11px;font-weight:600;color:var(--text-1);margin-top:1px}
+
+/* DETAIL LAYOUT */
+.det-layout{display:grid;grid-template-columns:1fr 320px;gap:14px}
+.panel{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.panel-hdr{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.panel-title{font-size:13px;font-weight:600;color:var(--text-1)}
+.panel-sub{font-size:10px;color:var(--text-3);margin-top:1px}
+.collapse-btn{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);margin-left:auto}
+.collapse-btn svg{width:11px;height:11px;transition:transform .25s}
+.collapse-btn.open svg{transform:rotate(-90deg)}
+.collapsible{transition:max-height .3s ease,opacity .25s ease;max-height:800px;overflow:hidden;opacity:1}
+.collapsible.collapsed{max-height:0;opacity:0}
+
+/* CONNECTION FORM */
+.conn-section{padding:14px 16px;border-bottom:1px solid var(--border)}
+.conn-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.field-row.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-label{font-size:10.5px;font-weight:500;color:var(--text-2)}
+.form-input{padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:11.5px;font-family:'DM Sans',sans-serif;color:var(--text-1);outline:none;transition:border .15s;background:#fff}
+.form-input:focus{border-color:var(--navy)}
+.form-input[readonly]{background:var(--surface);color:var(--text-2)}
+.form-select{padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:11.5px;font-family:'DM Sans',sans-serif;color:var(--text-1);outline:none;background:#fff;cursor:pointer}
+.form-select:focus{border-color:var(--navy)}
+.status-inline{display:flex;align-items:center;gap:6px;font-size:11px;padding:7px 10px;border-radius:7px;border:1px solid}
+.si-live{border-color:#a7f3d0;background:var(--green-bg);color:var(--green-dk)}
+.si-warn{border-color:#fde68a;background:var(--amber-bg);color:var(--amber-dk)}
+.si-off{border-color:var(--border);background:var(--surface);color:var(--text-3)}
+
+/* FIELD MAPPING TABLE */
+.fmap-table{width:100%;border-collapse:collapse}
+.fmap-table th{padding:7px 12px;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);border-bottom:1px solid var(--border);background:var(--surface);text-align:left}
+.fmap-table td{padding:0;border-bottom:1px solid var(--border)}
+.fmap-table tr:last-child td{border-bottom:none}
+.fmap-table tr:hover td{background:#fafcff}
+.fmap-cell{padding:7px 12px;font-size:11px;display:flex;align-items:center;gap:6px}
+.fmap-dk{font-family:'DM Mono',monospace;color:var(--text-2)}
+.fmap-arrow{color:var(--text-4);font-size:12px}
+.fmap-canon{font-family:'DM Mono',monospace;color:var(--navy);font-weight:500}
+.fmap-status{font-size:9px;font-weight:600;padding:1px 6px;border-radius:3px}
+.fmap-ok{background:var(--green-bg);color:var(--green-dk)}
+.fmap-map{background:var(--amber-bg);color:var(--amber-dk)}
+.fmap-miss{background:var(--red-bg);color:var(--red-dk)}
+.fmap-edit{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);flex-shrink:0;margin-left:auto}
+.fmap-edit svg{width:10px;height:10px}
+
+/* SYNC LOG */
+.sync-row{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);font-size:11px}
+.sync-row:last-child{border-bottom:none}
+.sync-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.sync-time{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-3);flex:0 0 100px}
+.sync-msg{flex:1;color:var(--text-2)}
+.sync-cnt{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;color:var(--text-1)}
+
+/* SIDE PANELS */
+.side-stack{display:flex;flex-direction:column;gap:10px}
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--border);font-size:11.5px}
+.stat-row:last-child{border-bottom:none}
+.stat-key{color:var(--text-2)}
+.stat-val{font-weight:600;font-family:'DM Mono',monospace}
+
+/* TOGGLE SWITCH */
+.toggle{width:32px;height:18px;border-radius:9px;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s}
+.toggle.on{background:var(--green)}
+.toggle.off{background:var(--border)}
+.toggle::after{content:'';position:absolute;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.on::after{left:16px}
+.toggle.off::after{left:2px}
+
+/* PROGRESS BAR */
+.prog-wrap{display:flex;align-items:center;gap:8px}
+.prog-bar{flex:1;height:5px;border-radius:3px;background:var(--border);overflow:hidden}
+.prog-fill{height:100%;border-radius:3px}
+
+/* EDI SECTION */
+.edi-section{background:rgba(255,192,0,.04);border:1px solid rgba(255,192,0,.2);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.edi-section-title{font-size:12px;font-weight:600;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.edi-tp-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,192,0,.15);font-size:11.5px}
+.edi-tp-row:last-child{border-bottom:none}
+.edi-tp-name{flex:1;font-weight:500}
+.edi-tx-type{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-3)}
+
+.btn-sm{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:all .15s}
+.btn-sm:hover{background:var(--surface)}
+.btn-sm svg{width:11px;height:11px}
+.btn-navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.btn-navy:hover{background:var(--navy-2)}
+.btn-green{background:var(--green-bg);color:var(--green-dk);border-color:#a7f3d0}
+.btn-green:hover{background:var(--green);color:#fff}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:10px}
+</style>
+  <script src="sidenav-bar.js"></script>
+  <script src="topnav-bar.js"></script>
+</head>
+<body>
+
+<aside id="sidenav-root"></aside>
+
+<div class="main">
+  <div id="topnav-root"></div>
+
+  <div class="content">
+
+    <!-- SYSTEM HEALTH CARDS -->
+    <div class="health-bar" id="health-bar"></div>
+
+    <!-- EDI SECTION -->
+    <div class="edi-section">
+      <div class="edi-section-title">
+        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green)" class="pulse"></span>
+        EDI Gateway — Replacing Legacy VANs
+        <span style="font-size:10px;color:var(--text-3);font-weight:400;margin-left:4px">3 trading partners active · EDI 850 / 810 / 856 / 214</span>
+        <button class="btn-sm btn-navy" style="margin-left:auto;font-size:10px" onclick="alert('Add trading partner wizard')">+ Add Partner</button>
+      </div>
+      <div class="edi-tp-row">
+        <div style="width:28px;height:28px;border-radius:7px;background:#993C1D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">WC</div>
+        <span class="edi-tp-name">West Coast Terminal Operations</span>
+        <span class="edi-tx-type">EDI 850 · 810 · 856</span>
+        <span style="font-size:10px;color:var(--green);font-weight:600;display:flex;align-items:center;gap:4px"><span class="pulse" style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--green)"></span>Live · 9 txns today</span>
+        <div class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div>
+      </div>
+      <div class="edi-tp-row">
+        <div style="width:28px;height:28px;border-radius:7px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">AC</div>
+        <span class="edi-tp-name">Apex Container Services</span>
+        <span class="edi-tx-type">EDI 850 · 810</span>
+        <span style="font-size:10px;color:var(--green);font-weight:600;display:flex;align-items:center;gap:4px"><span class="pulse" style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--green)"></span>Live · 6 txns today</span>
+        <div class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div>
+      </div>
+      <div class="edi-tp-row">
+        <div style="width:28px;height:28px;border-radius:7px;background:#534AB7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">GF</div>
+        <span class="edi-tp-name">Global Freight Solutions</span>
+        <span class="edi-tx-type">EDI 214</span>
+        <span style="font-size:10px;color:var(--amber);font-weight:600">Intermittent · last 4h ago</span>
+        <div class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div>
+      </div>
+    </div>
+
+    <!-- DETAIL LAYOUT -->
+    <div class="det-layout">
+      <!-- MAIN PANEL: SOR DETAIL TABS -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div>
+            <div class="panel-title" id="det-title">Oracle ERP</div>
+            <div class="panel-sub" id="det-sub">REST API · Accounts Payable Module</div>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:6px">
+            <button class="btn-sm btn-green" onclick="testConn()">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.5"/></svg>
+              Test Connection
+            </button>
+            <button class="btn-sm btn-navy" onclick="syncNow()">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-width="1.5"/></svg>
+              Sync Now
+            </button>
+          </div>
+        </div>
+
+        <!-- CONNECTION CONFIG -->
+        <div class="conn-section">
+          <div class="conn-title">
+            <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" stroke-width="1.5"/></svg>
+            Connection Credentials
+          </div>
+          <div class="field-row">
+            <div class="form-group">
+              <label class="form-label">Host / Base URL</label>
+              <input class="form-input" id="f-host" value="https://oracle-erp.sealogix.com/api/v3">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Auth Method</label>
+              <select class="form-select"><option selected>OAuth 2.0</option><option>API Key</option><option>Basic Auth</option></select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="form-group">
+              <label class="form-label">Client ID</label>
+              <input class="form-input" value="sealogix-dk-prod-01" readonly>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Client Secret</label>
+              <input class="form-input" type="password" value="••••••••••••••••">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="form-group">
+              <label class="form-label">Sync Frequency</label>
+              <select class="form-select"><option>Every 15 min</option><option selected>Every 30 min</option><option>Hourly</option><option>Daily</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Connection Status</label>
+              <div class="status-inline si-live">
+                <span style="width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0" class="pulse"></span>
+                Live · Last sync 4 min ago
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FIELD MAPPING -->
+        <div class="conn-section" style="padding-bottom:0;border-bottom:none">
+          <div class="conn-title" style="padding-bottom:0">
+            <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-width="1.5"/></svg>
+            Field Schema Mapping — Oracle → DoKrunch Canonical
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="fmap-table" id="fmap-table"></table>
+        </div>
+
+        <!-- SYNC LOG (collapsible) -->
+        <div style="border-top:1px solid var(--border)">
+          <div class="panel-hdr" style="cursor:pointer" onclick="togglePanel('sync-log','sync-log-btn')">
+            <div class="panel-title" style="font-size:12px">Sync Log</div>
+            <span style="font-size:10px;color:var(--text-3);margin-left:6px">Last 10 syncs</span>
+            <button class="collapse-btn" id="sync-log-btn">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="collapsible" id="sync-log" id="sync-log-body">
+            <div class="sync-row"><div class="sync-dot" style="background:var(--green)"></div><span class="sync-time">Dec 20 09:44</span><span class="sync-msg">Full sync complete — Oracle ERP</span><span class="sync-cnt">+34 records</span></div>
+            <div class="sync-row"><div class="sync-dot" style="background:var(--green)"></div><span class="sync-time">Dec 20 09:14</span><span class="sync-msg">Incremental sync — 6 new invoices ingested</span><span class="sync-cnt">+6 invoices</span></div>
+            <div class="sync-row"><div class="sync-dot" style="background:var(--amber)"></div><span class="sync-time">Dec 20 08:44</span><span class="sync-msg">Rate limit hit — retried after 2 min</span><span class="sync-cnt">+0</span></div>
+            <div class="sync-row"><div class="sync-dot" style="background:var(--green)"></div><span class="sync-time">Dec 20 08:14</span><span class="sync-msg">Incremental sync — 3 PO updates</span><span class="sync-cnt">+3 POs</span></div>
+            <div class="sync-row"><div class="sync-dot" style="background:var(--green)"></div><span class="sync-time">Dec 20 07:44</span><span class="sync-msg">Full sync complete</span><span class="sync-cnt">+28 records</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDE PANELS -->
+      <div class="side-stack">
+
+        <!-- Global sync stats -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Global Sync Stats</div>
+            <button class="collapse-btn" id="gs-cb" onclick="togglePanel('gs-body','gs-cb')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="collapsible" id="gs-body">
+            <div class="stat-row"><span class="stat-key">Records today</span><span class="stat-val">342</span></div>
+            <div class="stat-row"><span class="stat-key">Sync success rate</span><span class="stat-val" style="color:var(--green)">98.4%</span></div>
+            <div class="stat-row"><span class="stat-key">Avg sync duration</span><span class="stat-val">1.8s</span></div>
+            <div class="stat-row"><span class="stat-key">Field mappings</span><span class="stat-val">48 active</span></div>
+            <div class="stat-row"><span class="stat-key">Schema version</span><span class="stat-val">v2.4.1</span></div>
+            <div class="stat-row"><span class="stat-key">Last schema update</span><span class="stat-val">Dec 12</span></div>
+          </div>
+        </div>
+
+        <!-- Ingestion health by SOR -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Ingestion Health</div>
+            <button class="collapse-btn" id="ih-cb" onclick="togglePanel('ih-body','ih-cb')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="collapsible" id="ih-body" style="padding:10px 14px">
+            <div id="ih-content"></div>
+          </div>
+        </div>
+
+        <!-- Document type coverage -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Doc Type Coverage</div>
+            <button class="collapse-btn" id="dtc-cb" onclick="togglePanel('dtc-body','dtc-cb')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="collapsible" id="dtc-body">
+            <div class="stat-row"><span class="stat-key">Purchase Orders</span><span class="stat-val" style="color:var(--green)">✓ Oracle · SAP · Coupa · EDI</span></div>
+            <div class="stat-row"><span class="stat-key">Invoices</span><span class="stat-val" style="color:var(--green)">✓ All 5 sources</span></div>
+            <div class="stat-row"><span class="stat-key">GRNs</span><span class="stat-val" style="color:var(--amber)">⚠ Oracle · Coupa only</span></div>
+            <div class="stat-row"><span class="stat-key">BOL / ASN</span><span class="stat-val" style="color:var(--green)">✓ EDI 856 + Upload</span></div>
+            <div class="stat-row"><span class="stat-key">POD</span><span class="stat-val" style="color:var(--amber)">⚠ Upload only</span></div>
+            <div class="stat-row"><span class="stat-key">Credit Memos</span><span class="stat-val" style="color:var(--text-3)">— Not yet mapped</span></div>
+          </div>
+        </div>
+
+        <!-- Add SOR -->
+        <div style="background:rgba(6,28,57,.04);border:1.5px dashed var(--border-dark);border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:all .15s" onclick="alert('Add new SOR connection wizard')" onmouseenter="this.style.borderColor='var(--navy)'" onmouseleave="this.style.borderColor='var(--border-dark)'">
+          <div style="width:32px;height:32px;background:var(--navy);border-radius:8px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;color:var(--gold)">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div style="font-size:12px;font-weight:600;color:var(--navy)">Connect New SOR</div>
+          <div style="font-size:10px;color:var(--text-3);margin-top:3px">SAP S/4HANA · Workday · Dynamics · Custom API</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var SYSTEMS=[
+  {id:'oracle',name:'Oracle ERP',type:'REST API · AP Module',logo:'ORC',color:'#b91c0c',bg:'#fdf2f0',state:'live',
+   lastSync:'4 min ago',syncRate:98,records:142,fields:18,
+   mapping:[
+     {raw:'INVOICE_NUM',canon:'invoice_number',status:'ok'},
+     {raw:'VENDOR_NAME',canon:'vendor_name',status:'ok'},
+     {raw:'INVOICE_DATE',canon:'invoice_date',status:'ok'},
+     {raw:'INVOICE_AMOUNT',canon:'net_amount',status:'ok'},
+     {raw:'PO_NUMBER',canon:'po_number',status:'ok'},
+     {raw:'VENDOR_SITE_CODE',canon:'vendor_site_id',status:'map'},
+     {raw:'ORG_ID',canon:'entity_id',status:'map'},
+     {raw:'PAYMENT_STATUS_FLAG',canon:'payment_status',status:'map'},
+     {raw:'DESCRIPTION',canon:'line_description',status:'ok'},
+     {raw:'QUANTITY_INVOICED',canon:'quantity',status:'ok'},
+     {raw:'UNIT_PRICE',canon:'unit_price',status:'ok'},
+     {raw:'CREATION_DATE',canon:'created_at',status:'ok'},
+   ]},
+  {id:'sap',name:'SAP Ariba',type:'OData API · Procurement',logo:'SAP',color:'#92650a',bg:'#fef9c3',state:'live',
+   lastSync:'4 min ago',syncRate:97,records:98,fields:16,
+   mapping:[
+     {raw:'DocumentNumber',canon:'invoice_number',status:'ok'},
+     {raw:'SupplierName',canon:'vendor_name',status:'ok'},
+     {raw:'PostingDate',canon:'invoice_date',status:'ok'},
+     {raw:'GrossAmount',canon:'gross_amount',status:'ok'},
+     {raw:'PurchaseOrder',canon:'po_number',status:'ok'},
+     {raw:'CompanyCode',canon:'entity_id',status:'map'},
+     {raw:'PaymentTerms',canon:'payment_terms',status:'ok'},
+     {raw:'TaxCode',canon:'tax_code',status:'map'},
+   ]},
+  {id:'coupa',name:'Coupa',type:'REST API · Procurement',logo:'CPA',color:'#065f46',bg:'#ecfdf5',state:'live',
+   lastSync:'4 min ago',syncRate:99,records:76,fields:14,
+   mapping:[
+     {raw:'invoice-number',canon:'invoice_number',status:'ok'},
+     {raw:'supplier.name',canon:'vendor_name',status:'ok'},
+     {raw:'invoice-date',canon:'invoice_date',status:'ok'},
+     {raw:'invoice-amount',canon:'net_amount',status:'ok'},
+     {raw:'po.order-header-num',canon:'po_number',status:'ok'},
+     {raw:'payment-term.description',canon:'payment_terms',status:'ok'},
+   ]},
+  {id:'netsuite',name:'NetSuite',type:'SuiteTalk SOAP · Finance',logo:'NS',color:'#1d4ed8',bg:'#eff6ff',state:'warn',
+   lastSync:'41 min ago',syncRate:84,records:31,fields:12,
+   mapping:[
+     {raw:'tranId',canon:'invoice_number',status:'ok'},
+     {raw:'entity.name',canon:'vendor_name',status:'ok'},
+     {raw:'tranDate',canon:'invoice_date',status:'ok'},
+     {raw:'amount',canon:'net_amount',status:'ok'},
+     {raw:'createdFrom.tranId',canon:'po_number',status:'miss'},
+     {raw:'terms.name',canon:'payment_terms',status:'ok'},
+   ]},
+  {id:'edi',name:'EDI Gateway',type:'AS2 / SFTP · 850 / 810 / 856',logo:'EDI',color:'#92650a',bg:'#fff8e1',state:'live',
+   lastSync:'2 min ago',syncRate:96,records:26,fields:10,
+   mapping:[
+     {raw:'BEG03 (PO Number)',canon:'po_number',status:'ok'},
+     {raw:'N1*SE (Seller)',canon:'vendor_name',status:'ok'},
+     {raw:'DTM*004 (PO Date)',canon:'po_date',status:'ok'},
+     {raw:'BIG02 (Inv Number)',canon:'invoice_number',status:'ok'},
+     {raw:'TDS01 (Total Amount)',canon:'gross_amount',status:'ok'},
+     {raw:'REF*VR (Vendor ID)',canon:'vendor_id',status:'map'},
+   ]},
+];
+
+var selectedSOR='oracle';
+
+function renderHealthBar(){
+  var el=document.getElementById('health-bar');
+  el.innerHTML=SYSTEMS.map(function(s){
+    var stateClass=s.state==='live'?'hc-live':s.state==='warn'?'hc-warn':'hc-off';
+    var dotColor=s.state==='live'?'var(--green)':s.state==='warn'?'var(--amber)':'var(--text-4)';
+    var stateText=s.state==='live'?'Live':s.state==='warn'?'Degraded':'Offline';
+    return '<div class="health-card '+stateClass+(selectedSOR===s.id?' selected':'')+'" onclick="selectSOR(\''+s.id+'\')" >'+
+      '<div class="hc-top">'+
+        '<div class="sor-logo" style="background:'+s.bg+';color:'+s.color+'">'+s.logo+'</div>'+
+        '<div><div class="hc-name">'+s.name+'</div><div class="hc-type">'+s.type+'</div></div>'+
+      '</div>'+
+      '<div class="hc-status"><span style="width:6px;height:6px;border-radius:50%;background:'+dotColor+';flex-shrink:0"'+(s.state!=='warn'?' class="pulse"':'')+' ></span>'+stateText+' · '+s.lastSync+'</div>'+
+      '<div class="hc-metrics">'+
+        '<div class="hc-metric">Records<strong>'+s.records+'</strong></div>'+
+        '<div class="hc-metric">Success<strong style="color:'+(s.syncRate>=95?'var(--green)':s.syncRate>=85?'var(--amber)':'var(--red)')+'">'+s.syncRate+'%</strong></div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function selectSOR(id){
+  selectedSOR=id;
+  var s=SYSTEMS.find(function(x){return x.id===id;});
+  if(!s) return;
+  renderHealthBar();
+  document.getElementById('det-title').textContent=s.name;
+  document.getElementById('det-sub').textContent=s.type;
+  renderFieldMap(s);
+}
+
+function renderFieldMap(s){
+  var statusLabel={ok:'Auto-mapped',map:'Manually mapped',miss:'Unmapped'};
+  var statusClass={ok:'fmap-ok',map:'fmap-map',miss:'fmap-miss'};
+  document.getElementById('fmap-table').innerHTML=
+    '<thead><tr><th>Source Field</th><th style="text-align:center;padding:7px 24px">→</th><th>DoKrunch Canonical</th><th>Status</th><th></th></tr></thead>'+
+    '<tbody>'+
+    s.mapping.map(function(m){
+      return '<tr><td><div class="fmap-cell"><span class="fmap-dk">'+m.raw+'</span></div></td>'+
+        '<td style="text-align:center;color:var(--text-4);padding:0 8px">→</td>'+
+        '<td><div class="fmap-cell"><span class="fmap-canon">'+m.canon+'</span></div></td>'+
+        '<td><div class="fmap-cell"><span class="fmap-status '+statusClass[m.status]+'">'+statusLabel[m.status]+'</span></div></td>'+
+        '<td><div class="fmap-cell"><button class="fmap-edit" onclick="alert(\'Edit mapping: '+m.raw+'\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" stroke-width="1.5"/></svg></button></div></td>'+
+      '</tr>';
+    }).join('')+
+    '<tr><td colspan="5"><div class="fmap-cell"><button class="btn-sm" style="font-size:10.5px" onclick="alert(\'Add field mapping\')">+ Add mapping</button></div></td></tr>'+
+    '</tbody>';
+}
+
+function renderIngestionHealth(){
+  var el=document.getElementById('ih-content');
+  el.innerHTML=SYSTEMS.map(function(s){
+    var w=s.syncRate;
+    var c=w>=95?'var(--green)':w>=85?'var(--amber)':'var(--red)';
+    return '<div style="margin-bottom:10px">'+
+      '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">'+
+        '<span style="font-weight:500">'+s.name+'</span>'+
+        '<span style="font-family:DM Mono,monospace;font-weight:600;color:'+c+'">'+w+'%</span>'+
+      '</div>'+
+      '<div class="prog-bar"><div class="prog-fill" style="width:'+w+'%;background:'+c+'"></div></div>'+
+    '</div>';
+  }).join('');
+}
+
+function testConn(){
+  alert('Testing connection to '+SYSTEMS.find(function(s){return s.id===selectedSOR;}).name+'...\n\n✓ Authentication: OK\n✓ Endpoint reachable: OK\n✓ Schema version match: OK\n✓ Test record pull: OK\n\nConnection is healthy.');
+}
+
+function syncNow(){
+  var s=SYSTEMS.find(function(x){return x.id===selectedSOR;});
+  alert('Manual sync triggered for '+s.name+'.\n\n34 records queued for ingestion.\nEstimated completion: ~8 seconds.');
+}
+
+function togglePanel(id,btnId){
+  var b=document.getElementById(id),btn=document.getElementById(btnId);
+  var c=b.classList.toggle('collapsed');
+  if(btn) btn.classList.toggle('open',c);
+}
+
+// Init
+renderHealthBar();
+selectSOR('oracle');
+renderIngestionHealth();
+
+// ── NAV INIT (sidenav-bar.js + topnav-bar.js) ──
+DoKrunchNav.init({
+  active: "sor-config",
+});
+DoKrunchTopNav.init({
+  title: "SOR Configuration",
+  crumbs: [{label:"Dashboard",href:"dokrunch-dashboard.html"},{label:"SOR Config"}],
+  search: "Search connections, fields…",
+  sorBar: {
+    rightText: "4 of 5 systems live",
+    rightHighlight: "NetSuite degraded",
+    rightColor: "amber",
+  },
+});
+</script>
+</body>
+</html>

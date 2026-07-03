@@ -1,0 +1,181 @@
+.rightPanel
+{
+    background-color: var(--light);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    gap: 0.2rem;
+    width: fit-content;
+    overflow: hidden;
+}
+
+.progressSection
+{
+    text-align: center;
+    
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    items-align: center;
+    flex-shrink: 0;
+    /* width: fit-content; */
+    /* height: 100%; */
+    /* width: 140px; */
+}
+
+.progressCircle
+{
+    position: relative;
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 1rem;
+}
+
+.progressRing
+{
+    width: 90px;
+    height: 90px;
+    transform: rotate(-90deg);
+}
+
+.progressRingBg
+{
+    fill: none;
+    stroke: #e2e8f0;
+    stroke-width: 6;
+}
+
+.progressRingFill
+{
+    fill: none;
+    stroke: #38a169;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 314;
+    stroke-dashoffset: 314;
+    transition: stroke-dashoffset 0.3s ease;
+}
+
+.progressText
+{
+    position: absolute;
+    top: 55%;
+    left: 45%;
+    transform: translate(-50%, -50%);
+    font-size: 1rem;
+    font-weight: bold;
+    /* color: #2d3748; */
+    color: var(--text-primary);
+}
+
+.progressLabel
+{
+    font-size: 0.775rem;
+    color: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.categoryContainer
+{
+    flex: 1;
+    display: flex;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.categoryStack
+{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.categoryBtn
+{
+    background: var(--light);
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 0.5rem 0.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    -webkit-border-radius: 6px;
+    -moz-border-radius: 6px;
+    -ms-border-radius: 6px;
+    -o-border-radius: 6px;
+}
+
+.categoryBtn:hover
+{
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transform: translateY(-1px);
+}
+
+.categoryBtn.notProvided
+{
+    background: #f7fafc;
+    color: #718096;
+    border-color: #e2e8f0;
+}
+
+.categoryBtn.partiallyProvided
+{
+    background: #fffbeb;
+    color: #92400e;
+    border-color: #fbbf24;
+    border-left: 3px solid #f59e0b;
+}
+
+.categoryBtn.fullyProvided
+{
+    background: #f0fff4;
+    color: #065f46;
+    border-color: #34d399;
+    border-left: 3px solid #10b981;
+}
+
+.categoryIcon
+{
+    font-size: 0.75rem;
+    /* flex-shrink: 0; */
+    
+}
+
+.categoryText
+{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.7rem;
+}
+
+.roundNumBox {
+    background-color: #e2e8f0;
+    width: fit-content;
+    padding: 4px 8px;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #696969;
+    border-radius: 12px;
+    -webkit-border-radius: 12px;
+    -moz-border-radius: 12px;
+    -ms-border-radius: 12px;
+    -o-border-radius: 12px;
+}

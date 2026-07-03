@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command center — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'home', crumbs: [{ label: 'Command center' }] });
+  const I = Shell.icon, esc = Shell.esc, S = Store;
+  const d = S.dashboard();
+
+  function pchip(pid) { const p = S.product(pid); return '<span class="adm-pchip"><span class="adm-pdot" style="background:' + p.color + '"></span>' + esc(p.name) + '</span>'; }
+
+  const order = { registered: 0, under_review: 1, awaiting_card: 2, provisioned_trial: 3, suspended: 4, active: 5, expired: 6 };
+  const queue = S.clients().slice().sort(function (a, b) { return (order[a.status] - order[b.status]); });
+
+  function qrow(c) {
+    return '<div class="adm-clientrow">' +
+      '<div class="adm-corg"><div class="nm">' + esc(c.orgName) + '</div><div class="mt">' + esc(c.contact.name) + ' · registered ' + esc(c.createdAt) + '</div></div>' +
+      pchip(c.productRequested) + Shell.gateChips(c.id, true) + Shell.lifecycle(c.status) +
+      '<a class="adm-go2" href="client.html?id=' + c.id + '">' + (c.status === 'active' || c.status === 'provisioned_trial' ? 'Manage' : 'Review') + ' ' + I('arrow-right', 13) + '</a>' +
+      '</div>';
+  }
+
+  const trials = S.clients().filter(function (c) { return c.trial.active && c.trial.hoursLeft <= 48; });
+  function trow(c) {
+    const ent = c.entitlements[0]; const usedPct = 0;
+    return '<div class="adm-clientrow" style="grid-template-columns:1.6fr auto auto">' +
+      '<div class="adm-corg"><div class="nm">' + esc(c.orgName) + '</div><div class="mt">' + pchip(c.productRequested).replace(/<[^>]+>/g, function (m) { return m; }) + '</div></div>' +
+      '<span class="adm-life L-crit">' + c.trial.hoursLeft + 'h left</span>' +
+      '<a class="adm-go2" href="client.html?id=' + c.id + '">Convert ' + I('arrow-right', 13) + '</a></div>';
+  }
+
+  const acts = [];
+  S.clients().forEach(function (c) { (c.activity || []).slice(0, 2).forEach(function (a) { acts.push({ c: c, a: a }); }); });
+  const actIcon = { register: 'building', verify: 'shield', ack: 'clipboard-check', card: 'credit-card', provision: 'package', convert: 'check', suspend: 'alert', disable: 'x' };
+
+  wrap.innerHTML =
+    Shell.pageHead({ eyebrow: 'Platform operations', title: 'Command center',
+      sub: 'Every client gate in one place — who just registered, who is waiting on review or payment, and which trials are about to lapse.' }) +
+    '<div class="dk-kpi-row">' +
+      Shell.kpi('Pending review', d.pendingReview, 'registered · in review', d.pendingReview ? 'red' : '') +
+      Shell.kpi('Awaiting card', d.awaitingCard, 'verified, needs payment', d.awaitingCard ? 'amber' : '') +
+      Shell.kpi('In trial', d.inTrial, '7-day evaluations') +
+      Shell.kpi('Active clients', d.active, 'paid & provisioned', 'green') +
+      Shell.kpi('Expiring ≤48h', d.expiringSoon, 'trials lapsing', d.expiringSoon ? 'red' : '') +
+    '</div>' +
+    Shell.card('Provisioning queue', queue.map(qrow).join(''), '<span style="font-size:11px;color:var(--text-3)">Gates: due diligence · acks · card · products</span>') +
+    (trials.length ? Shell.card('Trials expiring soon', trials.map(trow).join('')) : '') +
+    Shell.card('Recent activity', acts.slice(0, 7).map(function (x) {
+      return '<div class="adm-act"><span class="ai">' + I(actIcon[x.a.kind] || 'history', 13) + '</span>' +
+        '<span class="ax"><b style="color:var(--navy)">' + esc(x.c.orgName) + '</b> — ' + esc(x.a.text) + '</span><span class="at">' + esc(x.a.at) + '</span></div>';
+    }).join(''));
+})();
+</script></body></html>

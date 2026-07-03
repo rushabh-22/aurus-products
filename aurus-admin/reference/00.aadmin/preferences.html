@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preferences — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'preferences', crumbs: [{ label: 'Preferences' }] });
+  const I = Shell.icon, esc = Shell.esc;
+  const SECTIONS = ['Overview', 'Client lifecycle', 'Product config', 'Platform', 'Settings'];
+  const LANDINGS = [['index.html', 'Command center'], ['queue.html', 'Provisioning queue'], ['clients.html', 'Clients'], ['billing.html', 'Billing & payments']];
+  function sw(on, act) { return '<span class="adm-switch' + (on ? ' on' : '') + '" data-act="' + act + '"></span>'; }
+  function render() {
+    const p = Shell.getPrefs(); const secs = p.sections || {};
+    wrap.innerHTML =
+      Shell.pageHead({ eyebrow: 'Settings', title: 'Preferences',
+        sub: 'Your console preferences are remembered on this device and applied every time you return.' }) +
+      '<div class="adm-grid2"><div class="adm-stack">' +
+        Shell.card('Navigation', '<div style="padding:6px 16px">' +
+          '<div class="adm-ackrow" style="padding-left:0;padding-right:0"><div class="adm-vmid"><div class="nm">Collapse navigation on entry</div><div class="nt">Start with the rail collapsed to the icon strip.</div></div>' + sw(p.railCollapsed, 'rail') + '</div>' +
+          '<div class="adm-ackrow" style="padding-left:0;padding-right:0;border:none"><div class="adm-vmid"><div class="nm">Default landing screen</div><div class="nt">Where the Aurus logo and home take you.</div></div>' +
+            '<select class="adm-input" id="landing" style="width:200px">' + LANDINGS.map(function (l) { return '<option value="' + l[0] + '"' + (p.landing === l[0] ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select></div>' +
+          '</div>') +
+        Shell.card('Section defaults', '<div style="padding:6px 16px">' + SECTIONS.map(function (s, i) {
+          const open = secs[s] !== false;
+          return '<div class="adm-ackrow" style="padding-left:0;padding-right:0' + (i === SECTIONS.length - 1 ? ';border:none' : '') + '"><div class="adm-vmid"><div class="nm">' + esc(s) + '</div><div class="nt">' + (open ? 'Expanded by default' : 'Collapsed by default') + '</div></div>' + sw(open, 'sec:' + s) + '</div>';
+        }).join('') + '</div>') +
+      '</div><div class="adm-stack">' +
+        Shell.card('Reset', '<div style="padding:14px 16px;display:grid;gap:12px">' +
+          '<div class="adm-note">Reset preferences returns the chrome to defaults (rail expanded, all sections open). Reset demo data restores the seeded clients, products and pricing.</div>' +
+          '<button class="dk-btn" id="resetPrefs">Reset preferences</button>' +
+          '<button class="dk-btn" id="resetData" style="color:var(--red)">Reset demo data</button></div>') +
+        Shell.card('About', '<div style="padding:14px 16px"><dl class="adm-kvlist"><dt>Console</dt><dd>Aurus Product Admin</dd><dt>Build</dt><dd>v0.2 · gateway</dd><dt>Storage</dt><dd>this browser</dd></dl></div>') +
+      '</div></div>';
+
+    wrap.querySelectorAll('[data-act]').forEach(function (el) { el.addEventListener('click', function () {
+      const act = el.getAttribute('data-act');
+      if (act === 'rail') { Shell.setPref('railCollapsed', !Shell.getPrefs().railCollapsed); render(); }
+      else if (act.indexOf('sec:') === 0) { const s = act.slice(4); const pr = Shell.getPrefs(); pr.sections = pr.sections || {}; pr.sections[s] = pr.sections[s] === false ? true : false; Shell.setPref('sections', pr.sections); render(); }
+    }); });
+    document.getElementById('landing').addEventListener('change', function (e) { Shell.setPref('landing', e.target.value); Shell.toast('Landing updated'); });
+    document.getElementById('resetPrefs').addEventListener('click', function () { Shell.setPref('railCollapsed', false); Shell.setPref('sections', {}); Shell.setPref('landing', 'index.html'); render(); Shell.toast('Preferences reset'); });
+    document.getElementById('resetData').addEventListener('click', function () { Shell.confirm({ title: 'Reset demo data', message: 'Restore all seeded clients, products and pricing? Your changes will be discarded.', confirmLabel: 'Reset data', danger: true }, function () { Store.reset(); location.href = 'index.html'; }); });
+  }
+  render();
+})();
+</script></body></html>

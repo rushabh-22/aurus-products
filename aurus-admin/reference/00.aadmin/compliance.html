@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compliance — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'compliance', crumbs: [{ label: 'Compliance' }] });
+  const I = Shell.icon, esc = Shell.esc, S = Store;
+  const types = [['tos', 'Terms of Service'], ['privacy', 'Privacy Policy'], ['payment', 'Payment Agreement'], ['dpa', 'DPA']];
+  function cell(c, t) {
+    const a = c.acknowledgements.find(function (x) { return x.type === t; });
+    if (a && a.accepted) return '<td style="text-align:center"><div style="font-size:11.5px;color:var(--navy);font-weight:600">' + esc(a.version) + '</div><div class="adm-muted" style="font-size:10px">' + esc(a.at || '') + '</div></td>';
+    return '<td style="text-align:center;color:var(--text-3)">' + I('x', 14) + '</td>';
+  }
+  const fullyCovered = S.clients().filter(function (c) { return ['tos', 'privacy', 'payment'].every(function (t) { const a = c.acknowledgements.find(function (x) { return x.type === t; }); return a && a.accepted; }); }).length;
+  wrap.innerHTML =
+    Shell.pageHead({ eyebrow: 'Platform', title: 'Compliance',
+      sub: 'Acknowledgement ledger across all clients. Each acceptance is archived with its document version, the accepting signer and a timestamp.' }) +
+    '<div class="dk-kpi-row">' + Shell.kpi('Fully covered', fullyCovered + ' / ' + S.clients().length, 'all required acks accepted', 'green') +
+      Shell.kpi('Outstanding', S.clients().length - fullyCovered, 'missing a required ack', (S.clients().length - fullyCovered) ? 'amber' : '') + '</div>' +
+    '<div class="adm-card" style="overflow:auto"><table class="mx-table"><thead><tr><th class="mx-corner">Client</th>' +
+      types.map(function (t) { return '<th class="mx-rolehd" style="text-align:center">' + t[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      S.clients().map(function (c) { return '<tr><td class="mx-menuhd">' + esc(c.orgName) + '</td>' + types.map(function (t) { return cell(c, t[0]); }).join('') + '</tr>'; }).join('') +
+      '</tbody></table></div>';
+})();
+</script></body></html>

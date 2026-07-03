@@ -1,0 +1,465 @@
+.pageWrap {
+  --subscription-accent: var(--newPBg, var(--primary));
+  --subscription-surface: var(--bg-main);
+  --subscription-surface-alt: var(--bg-primary);
+  --subscription-surface-strong: var(--bg-secondary);
+  --subscription-on-accent: var(--button-text);
+  --subscription-border-soft: color-mix(in srgb, var(--subscription-accent) 18%, var(--border-color));
+  --subscription-border-strong: color-mix(in srgb, var(--subscription-accent) 28%, var(--border-color));
+  --subscription-border-stronger: color-mix(in srgb, var(--subscription-accent) 42%, var(--border-color));
+  --subscription-accent-muted: color-mix(in srgb, var(--subscription-accent) 52%, var(--text-secondary));
+  --subscription-shadow-strong: color-mix(in srgb, var(--subscription-accent) 24%, transparent);
+  padding: 1rem;
+  min-height: calc(100vh - var(--navbarHeight));
+  overflow: auto;
+  background:
+    radial-gradient(circle at 8% 0%, color-mix(in srgb, var(--subscription-accent) 10%, transparent), transparent 38%),
+    radial-gradient(circle at 95% 10%, color-mix(in srgb, var(--subscription-accent) 12%, transparent), transparent 30%);
+}
+
+.hero {
+  background:
+    /* radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--newPBg) 28%, transparent), transparent 2%), */
+    radial-gradient(circle at 92% 24%, color-mix(in srgb, var(--newSBg, var(--secondary)) 16%, transparent), transparent 24%),
+    linear-gradient(135deg, var(--bg-main), var(--bg-primary));
+  /* border-color: ; */
+  border: 1px solid color-mix(in srgb, var(--bg-primary) 18%, var(--border-color));
+  border-left: 3px solid var(--secondary);
+}
+
+.metricCard {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.metricCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--subscription-accent) 18%, transparent);
+  border-color: color-mix(in srgb, var(--subscription-accent) 24%, var(--border-color));
+}
+
+.tabsRoot :global(.mantine-Tabs-list) {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tabsRoot :global(.mantine-Tabs-tab) {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tabsRoot :global(.mantine-Tabs-tab[data-active]) {
+  color: var(--text-primary);
+  border-color: color-mix(in srgb, var(--primary) 60%, var(--border-color));
+}
+
+.tabsRoot :global(.mantine-Tabs-tab:hover) {
+  color: var(--text-primary);
+}
+
+.cycleOption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.cycleOptionLabel {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cycleOptionSubtle {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.cycleDiscountBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--success) 14%, var(--subscription-surface));
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 22%, var(--border-color));
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.planInfoPanel {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--subscription-accent) 10%, var(--subscription-surface)),
+    color-mix(in srgb, var(--subscription-accent) 4%, var(--subscription-surface))
+  );
+  border: 1px solid var(--subscription-border-soft);
+}
+
+.primaryPaymentCard {
+  background:
+    radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--subscription-surface) 24%, transparent), transparent 35%),
+    linear-gradient(
+      125deg,
+      color-mix(in srgb, var(--subscription-accent) 84%, var(--primary-dark)),
+      color-mix(in srgb, var(--subscription-accent) 72%, var(--primary-dark)) 50%,
+      color-mix(in srgb, var(--subscription-accent) 58%, var(--sidebar-bg, var(--primary-dark))) 100%
+    );
+  color: var(--subscription-on-accent);
+  border-color: var(--subscription-border-stronger) !important;
+}
+
+.primaryPaymentCard :global(.mantine-Text-root),
+.primaryPaymentCard :global(.mantine-Title-root) {
+  color: inherit;
+}
+
+.cardVisual {
+  border-radius: 14px;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--subscription-surface) 28%, transparent);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--subscription-surface) 14%, transparent),
+    color-mix(in srgb, var(--subscription-surface) 4%, transparent)
+  );
+  backdrop-filter: blur(3px);
+}
+
+.cardDigits {
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.methodCard {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.methodCard:hover {
+  border-color: var(--subscription-border-stronger);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--subscription-accent) 16%, transparent);
+}
+
+.planGrid {
+  align-items: stretch;
+}
+
+.planCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  height: 100%;
+  cursor: pointer;
+  border-color: color-mix(in srgb, var(--border-color) 88%, var(--subscription-surface));
+  background: linear-gradient(
+    180deg,
+    var(--subscription-surface),
+    color-mix(in srgb, var(--subscription-surface-alt) 84%, var(--subscription-surface))
+  );
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.planCard:hover {
+  transform: translateY(-3px);
+  border-color: var(--subscription-border-strong);
+  box-shadow: 0 12px 24px color-mix(in srgb, var(--subscription-accent) 14%, transparent);
+}
+
+.planCard:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--subscription-accent) 52%, var(--border-color));
+  outline-offset: 3px;
+}
+
+.planCardHeader {
+  min-height: 70px;
+}
+
+.planHeading {
+  min-width: 0;
+}
+
+.planCardState {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: 0.5rem;
+}
+
+.planCardState :global(.mantine-Badge-root) {
+  flex-shrink: 0;
+}
+
+.planCardState :global(.mantine-Badge-label) {
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.planDiscountBadge {
+  background: color-mix(in srgb, var(--success) 12%, var(--subscription-surface));
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 24%, var(--border-color));
+}
+
+.currentPlanCard {
+  border-color: color-mix(in srgb, var(--subscription-accent) 20%, var(--border-color));
+}
+
+.selectedPlanCard {
+  border-color: color-mix(in srgb, var(--subscription-accent) 60%, var(--border-color)) !important;
+  box-shadow: 0 10px 20px var(--subscription-shadow-strong);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--subscription-accent) 8%, var(--subscription-surface)),
+    color-mix(in srgb, var(--subscription-accent) 4%, var(--subscription-surface-alt))
+  );
+}
+
+.selectedPlanCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--subscription-accent) 24%, var(--subscription-surface));
+  pointer-events: none;
+}
+
+.planPriceBlock {
+  padding: 0.95rem 1rem;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--subscription-accent) 12%, var(--border-color));
+  background:
+    radial-gradient(circle at top right, color-mix(in srgb, var(--subscription-accent) 12%, transparent), transparent 40%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--subscription-accent) 6%, var(--subscription-surface)),
+      color-mix(in srgb, var(--subscription-surface-alt) 76%, var(--subscription-surface))
+    );
+}
+
+.planPriceHint {
+  margin-top: 0.2rem;
+}
+
+.planDiscountText {
+  margin-top: 0.35rem;
+  color: var(--success);
+  font-weight: 700;
+}
+
+.planMetaText {
+  margin-top: -0.35rem;
+}
+
+.planSeatPill {
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.38rem 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--subscription-accent) 9%, var(--subscription-surface));
+  color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--subscription-accent) 18%, var(--border-color));
+}
+
+.planFeatureList {
+  flex: 1;
+  justify-content: flex-start;
+  padding-top: 0.25rem;
+}
+
+.planFeatureItem {
+  min-height: 24px;
+}
+
+.planFeatureList :global(.mantine-Text-root) {
+  line-height: 1.35;
+}
+
+.planFeatureIcon {
+  flex-shrink: 0;
+  color: var(--subscription-accent);
+  background: color-mix(in srgb, var(--subscription-accent) 10%, var(--subscription-surface));
+}
+
+.planSelectionIcon {
+  color: var(--subscription-accent-muted);
+  background: color-mix(in srgb, var(--subscription-accent) 8%, var(--subscription-surface));
+  border: 1px solid color-mix(in srgb, var(--subscription-accent) 18%, var(--border-color));
+}
+
+.planSelectionIcon :global(svg) {
+  opacity: 0.16;
+}
+
+.planSelectionIconActive {
+  color: var(--subscription-on-accent);
+  background: linear-gradient(
+    180deg,
+    var(--button-bg),
+    var(--button-hover)
+  );
+  box-shadow: 0 10px 18px var(--subscription-shadow-strong);
+}
+
+.planSelectionIconActive :global(svg) {
+  opacity: 1;
+}
+
+.planSelectBtn {
+  margin-top: auto;
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.planSelectBtn:hover {
+  transform: translateY(-1px);
+}
+
+.planSelectBtnIdle {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--subscription-accent) 10%, var(--subscription-surface)),
+    color-mix(in srgb, var(--subscription-accent) 4%, var(--subscription-surface))
+  );
+}
+
+.planSelectBtnCurrent {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--subscription-accent) 14%, var(--subscription-surface)),
+    color-mix(in srgb, var(--subscription-accent) 7%, var(--subscription-surface))
+  );
+  border-style: dashed;
+}
+
+.planSelectBtnSelected {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--subscription-accent) 18%, var(--subscription-surface)),
+    color-mix(in srgb, var(--subscription-accent) 10%, var(--subscription-surface))
+  );
+  color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--subscription-accent) 36%, var(--border-color));
+  box-shadow: 0 12px 24px var(--subscription-shadow-strong);
+}
+
+.planSelectBtn.planSelectBtnSelected:hover {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--subscription-accent) 22%, var(--subscription-surface)),
+    color-mix(in srgb, var(--subscription-accent) 12%, var(--subscription-surface))
+  );
+  color: var(--text-primary);
+}
+
+.planSelectBtn.planSelectBtnSelected :global(.mantine-Button-label) {
+  color: inherit;
+}
+
+.brandBtn {
+  background: var(--button-bg);
+  color: var(--button-text);
+}
+
+.brandBtn:hover {
+  background: var(--button-hover);
+}
+
+.brandBtnLight {
+  background: color-mix(in srgb, var(--subscription-accent) 8%, var(--subscription-surface));
+  color: var(--subscription-accent);
+  border: 1px solid color-mix(in srgb, var(--subscription-accent) 28%, var(--border-color));
+}
+
+.brandBtnLight:hover {
+  background: color-mix(in srgb, var(--subscription-accent) 12%, var(--subscription-surface));
+  color: var(--subscription-accent);
+}
+
+.brandBadge {
+  background: color-mix(in srgb, var(--subscription-accent) 10%, var(--subscription-surface));
+  color: var(--subscription-accent);
+  border: 1px solid color-mix(in srgb, var(--subscription-accent) 24%, var(--border-color));
+}
+
+.planBadgeMuted {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.brandIconBtn {
+  color: var(--subscription-accent);
+  background: color-mix(in srgb, var(--subscription-accent) 10%, var(--subscription-surface));
+  border: 1px solid color-mix(in srgb, var(--subscription-accent) 22%, var(--border-color));
+}
+
+.brandIconBtn:hover {
+  background: color-mix(in srgb, var(--subscription-accent) 15%, var(--subscription-surface));
+}
+
+.brandAlert {
+  border: 1px solid color-mix(in srgb, var(--subscription-accent) 35%, var(--border-color));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--subscription-accent) 12%, var(--subscription-surface)),
+    color-mix(in srgb, var(--subscription-accent) 6%, var(--subscription-surface))
+  );
+}
+
+.customPlanPanel {
+  border-color: color-mix(in srgb, var(--subscription-accent) 28%, var(--border-color));
+  background:
+    radial-gradient(circle at top right, color-mix(in srgb, var(--subscription-accent) 10%, transparent), transparent 40%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--subscription-accent) 5%, var(--subscription-surface)),
+      color-mix(in srgb, var(--subscription-surface-alt) 88%, var(--subscription-surface))
+    );
+}
+
+.customPlanPanel :global(.mantine-InputWrapper-label) {
+  font-weight: 700;
+}
+
+.customPlanSummary {
+  border-style: dashed;
+}
+
+@media (max-width: 768px) {
+  .pageWrap {
+    padding: 0.75rem;
+  }
+
+  .cardDigits {
+    letter-spacing: 0.12em;
+  }
+
+  .cycleOption {
+    gap: 0.35rem;
+  }
+
+  .cycleOptionLabel {
+    font-size: 0.82rem;
+  }
+
+  .cycleDiscountBadge,
+  .cycleOptionSubtle {
+    font-size: 0.68rem;
+  }
+
+  .planCardHeader {
+    min-height: auto;
+  }
+
+  .planCardState {
+    gap: 0.4rem;
+  }
+}

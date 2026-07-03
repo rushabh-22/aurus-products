@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aurus">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — ERP Sync Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#061C39;--navy-2:#0a2a52;--gold:#FFC000;--green:#10b981;--red:#ef4444;--amber:#f59e0b;--blue:#3b82f6;--purple:#8b5cf6;--surface:#f2f5fa;--white:#fff;--border:#e2e8f0;--border-dark:#cbd5e1;--text-1:#0f172a;--text-2:#475569;--text-3:#94a3b8;--text-4:#cbd5e1;--green-bg:#ecfdf5;--green-dk:#065f46;--red-bg:#fef2f2;--red-dk:#991b1b;--amber-bg:#fffbeb;--amber-dk:#92400e;--blue-bg:#eff6ff;--blue-dk:#1e40af;--purple-bg:#f5f3ff;--purple-dk:#5b21b6;--sidebar-w:220px;--hdr-h:60px}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-1);display:flex;height:100vh;overflow:hidden;font-size:13px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.content{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.content::-webkit-scrollbar{width:5px}.content::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:4px}
+
+/* page header */
+.pg-hdr{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.pg-eyebrow{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--purple);margin-bottom:2px}
+.pg-title{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;color:var(--text-1);letter-spacing:-.4px}
+.pg-sub{font-size:11px;color:var(--text-3);margin-top:1px}
+.pg-actions{margin-left:auto;display:flex;gap:7px}
+.btn{padding:6px 14px;border-radius:7px;border:1px solid;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap}
+.btn svg{width:11px;height:11px}
+.btn-navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}.btn-navy:hover{background:var(--navy-2)}
+.btn-ghost{background:var(--white);color:var(--text-2);border-color:var(--border)}.btn-ghost:hover{background:var(--surface);border-color:var(--border-dark)}
+
+/* ERP health cards */
+.erp-health{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;flex-shrink:0}
+.erp-card{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.erp-card-hdr{display:flex;align-items:center;gap:10px}
+.erp-dot-big{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.erp-card-name{font-size:13px;font-weight:700;color:var(--text-1)}
+.erp-card-system{font-size:9.5px;color:var(--text-3)}
+.erp-card-status{margin-left:auto;font-size:9px;font-weight:700;padding:2px 9px;border-radius:10px;border:1px solid}
+.st-live{background:var(--green-bg);color:var(--green-dk);border-color:#a7f3d0}
+.st-warn{background:var(--amber-bg);color:var(--amber-dk);border-color:#fde68a}
+.erp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.erp-stat{display:flex;flex-direction:column;gap:1px}
+.erp-stat-v{font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:var(--text-1)}
+.erp-stat-l{font-size:8.5px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em}
+.erp-sync-bar{height:4px;border-radius:2px;background:var(--border);overflow:hidden}
+.erp-sync-fill{height:100%;border-radius:2px;transition:width 1.2s ease}
+.sync-ts{font-size:9.5px;color:var(--text-3);display:flex;align-items:center;gap:4px}
+.sync-ts svg{width:10px;height:10px;flex-shrink:0}
+
+/* KPI strip */
+.kpi-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;flex-shrink:0}
+.kpi{background:var(--white);border-radius:11px;border:1px solid var(--border);padding:12px 14px;border-top:3px solid}
+.kpi-v{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text-1);line-height:1;margin-bottom:2px}
+.kpi-l{font-size:9px;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em}
+.kpi-d{font-size:9.5px;font-weight:600;margin-top:4px;display:flex;align-items:center;gap:3px}
+.kpi-d svg{width:10px;height:10px}
+.up{color:var(--green)}.dn{color:var(--red)}.nt{color:var(--amber)}
+
+/* charts row */
+.charts-row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;flex-shrink:0}
+.panel{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:14px 16px}
+.panel-hdr{display:flex;align-items:center;margin-bottom:12px}
+.panel-title{font-size:12px;font-weight:700;color:var(--text-1)}
+.panel-sub{font-size:9.5px;color:var(--text-3);margin-top:1px}
+.chart-wrap{position:relative}
+
+/* sync log table */
+.log-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.log-table th{padding:7px 10px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);border-bottom:1px solid var(--border);text-align:left;background:var(--surface)}
+.log-table td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text-2);vertical-align:middle}
+.log-table tr:last-child td{border-bottom:none}
+.log-table tr:hover td{background:var(--surface)}
+.log-status{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;border:1px solid}
+.mono{font-family:'DM Mono',monospace;font-size:10.5px}
+.badge-type{font-size:8.5px;font-weight:700;padding:1px 6px;border-radius:3px;background:var(--blue-bg);color:var(--blue-dk);border:1px solid #bfdbfe}
+.erp-chip{font-size:8.5px;font-weight:700;padding:1px 7px;border-radius:10px;border:1px solid}
+.chip-oracle{background:rgba(199,70,52,.08);color:#c74634;border-color:rgba(199,70,52,.25)}
+.chip-sap{background:rgba(0,112,192,.08);color:#0070c0;border-color:rgba(0,112,192,.25)}
+.chip-both{background:var(--purple-bg);color:var(--purple-dk);border-color:#ddd6fe}
+</style>
+</head>
+<body>
+<aside id="sidenav-root"></aside>
+<div class="main">
+  <div id="topnav-root"></div>
+  <div id="sorbar-root"></div>
+  <div class="content">
+
+    <!-- PAGE HEADER -->
+    <div class="pg-hdr">
+      <div>
+        <div class="pg-eyebrow">ERP Bridge · Block 2</div>
+        <div class="pg-title">Sync Dashboard</div>
+        <div class="pg-sub">Oracle ERP ↔ SAP Ariba — live transaction reconciliation health</div>
+      </div>
+      <div class="pg-actions">
+        <button class="btn btn-ghost" onclick="location.href='dokrunch-erp-bridge.html'">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 10l-4 4m0 0l-4-4m4 4V3" stroke-width="1.5"/></svg>
+          Live View
+        </button>
+        <button class="btn btn-ghost" onclick="location.href='dokrunch-erp-conflicts.html'">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-width="1.5"/></svg>
+          12 Conflicts
+        </button>
+        <button class="btn btn-navy">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-width="1.5"/></svg>
+          Force Sync
+        </button>
+      </div>
+    </div>
+
+    <!-- ERP HEALTH CARDS -->
+    <div class="erp-health">
+      <!-- Oracle -->
+      <div class="erp-card" style="border-top:3px solid #C74634">
+        <div class="erp-card-hdr">
+          <div class="erp-dot-big" style="background:#C74634"></div>
+          <div><div class="erp-card-name">Oracle ERP Cloud</div><div class="erp-card-system">AP.INVOICES · PO_HEADERS · GL.JE · RCV_HEADERS</div></div>
+          <div class="erp-card-status st-live">● LIVE</div>
+        </div>
+        <div class="erp-stats">
+          <div class="erp-stat"><div class="erp-stat-v">1,847</div><div class="erp-stat-l">Txns today</div></div>
+          <div class="erp-stat"><div class="erp-stat-v" style="color:var(--green)">98.2%</div><div class="erp-stat-l">Match rate</div></div>
+          <div class="erp-stat"><div class="erp-stat-v">1.4s</div><div class="erp-stat-l">Avg latency</div></div>
+        </div>
+        <div class="erp-sync-bar"><div class="erp-sync-fill" style="width:98%;background:#C74634"></div></div>
+        <div class="sync-ts"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9" stroke-width="1.5"/></svg>Last sync: 2 min ago · Next: 58s</div>
+      </div>
+      <!-- SAP -->
+      <div class="erp-card" style="border-top:3px solid #0070C0">
+        <div class="erp-card-hdr">
+          <div class="erp-dot-big" style="background:#0070C0"></div>
+          <div><div class="erp-card-name">SAP Ariba</div><div class="erp-card-system">MIRO · FB60 · ME21N · MIGO · BKPF · FI-AP</div></div>
+          <div class="erp-card-status st-live">● LIVE</div>
+        </div>
+        <div class="erp-stats">
+          <div class="erp-stat"><div class="erp-stat-v">1,792</div><div class="erp-stat-l">Txns today</div></div>
+          <div class="erp-stat"><div class="erp-stat-v" style="color:var(--amber)">94.1%</div><div class="erp-stat-l">Match rate</div></div>
+          <div class="erp-stat"><div class="erp-stat-v">2.1s</div><div class="erp-stat-l">Avg latency</div></div>
+        </div>
+        <div class="erp-sync-bar"><div class="erp-sync-fill" style="width:94%;background:#0070C0"></div></div>
+        <div class="sync-ts"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9" stroke-width="1.5"/></svg>Last sync: 4 min ago · Next: 56s</div>
+      </div>
+      <!-- DoKrunch Bridge -->
+      <div class="erp-card" style="border-top:3px solid var(--gold)">
+        <div class="erp-card-hdr">
+          <div class="erp-dot-big" style="background:var(--gold)"></div>
+          <div><div class="erp-card-name">DoKrunch Bridge</div><div class="erp-card-system">Reconcile · Conflict Detect · SOT Publisher</div></div>
+          <div class="erp-card-status st-live">● ACTIVE</div>
+        </div>
+        <div class="erp-stats">
+          <div class="erp-stat"><div class="erp-stat-v" style="color:var(--green)">3,421</div><div class="erp-stat-l">Synced total</div></div>
+          <div class="erp-stat"><div class="erp-stat-v" style="color:var(--red)">12</div><div class="erp-stat-l">Open conflicts</div></div>
+          <div class="erp-stat"><div class="erp-stat-v" style="color:var(--purple)">1,204</div><div class="erp-stat-l">SOT records</div></div>
+        </div>
+        <div class="erp-sync-bar"><div class="erp-sync-fill" style="width:82%;background:var(--gold)"></div></div>
+        <div class="sync-ts"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9" stroke-width="1.5"/></svg>Bridge active · 0 errors · Uptime 99.7%</div>
+      </div>
+    </div>
+
+    <!-- KPI STRIP -->
+    <div class="kpi-strip">
+      <div class="kpi" style="border-top-color:var(--green)">
+        <div class="kpi-v">3,421</div><div class="kpi-l">Total Synced</div>
+        <div class="kpi-d up"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 10l7-7m0 0l7 7m-7-7v18" stroke-width="2"/></svg>+284 today</div>
+      </div>
+      <div class="kpi" style="border-top-color:var(--blue)">
+        <div class="kpi-v">3,214</div><div class="kpi-l">Auto-Matched</div>
+        <div class="kpi-d up">94.0% rate</div>
+      </div>
+      <div class="kpi" style="border-top-color:var(--red)">
+        <div class="kpi-v" style="color:var(--red)">12</div><div class="kpi-l">Conflicts Open</div>
+        <div class="kpi-d nt">+3 new today</div>
+      </div>
+      <div class="kpi" style="border-top-color:var(--purple)">
+        <div class="kpi-v">1,204</div><div class="kpi-l">SOT Published</div>
+        <div class="kpi-d up">+92 today</div>
+      </div>
+      <div class="kpi" style="border-top-color:var(--amber)">
+        <div class="kpi-v">$1.24M</div><div class="kpi-l">Value Reconciled</div>
+        <div class="kpi-d up">This week</div>
+      </div>
+      <div class="kpi" style="border-top-color:var(--green)">
+        <div class="kpi-v">99.7%</div><div class="kpi-l">Bridge Uptime</div>
+        <div class="kpi-d up">30-day avg</div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-row">
+      <div class="panel">
+        <div class="panel-hdr">
+          <div><div class="panel-title">Sync Volume — 7 Days</div><div class="panel-sub">Transactions processed per day by source ERP</div></div>
+        </div>
+        <div class="chart-wrap" style="height:160px"><canvas id="syncChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-hdr"><div><div class="panel-title">Match Outcome</div><div class="panel-sub">This week</div></div></div>
+        <div class="chart-wrap" style="height:160px"><canvas id="matchChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-hdr"><div><div class="panel-title">Conflict Reasons</div><div class="panel-sub">Open queue breakdown</div></div></div>
+        <div class="chart-wrap" style="height:160px"><canvas id="conflictChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- SYNC LOG -->
+    <div class="panel" style="flex:1;min-height:0">
+      <div class="panel-hdr">
+        <div><div class="panel-title">Recent Sync Events</div><div class="panel-sub">Last 20 transactions processed through the bridge</div></div>
+        <button class="btn btn-ghost" style="margin-left:auto;font-size:10px" onclick="location.href='dokrunch-erp-sot.html'">View SOT Publisher →</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="log-table">
+          <thead><tr>
+            <th>Timestamp</th><th>Transaction ID</th><th>Type</th><th>Source ERP</th><th>Vendor</th><th>Amount</th><th>Status</th><th>SOT</th>
+          </tr></thead>
+          <tbody id="log-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="sidenav-bar.js"></script>
+<script src="topnav-bar.js"></script>
+<script>
+var LOG_ROWS = [
+  {ts:'14:42:11',id:'AP.INV.2024.18847',type:'INV',erp:'both',  vendor:'Coastal Marine Supply Co.',amt:47325, status:'matched', sot:true},
+  {ts:'14:41:58',id:'MIRO-2024-88471',  type:'INV',erp:'sap',   vendor:'Coastal Marine GmbH',     amt:47325, status:'matched', sot:true},
+  {ts:'14:41:33',id:'AP.INV.2024.18823',type:'INV',erp:'oracle', vendor:'Pacific Logistics Inc.',  amt:98400, status:'matched', sot:true},
+  {ts:'14:40:19',id:'MIRO-2024-88412',  type:'INV',erp:'sap',   vendor:'Apex Container AG',       amt:43100, status:'conflict',sot:false},
+  {ts:'14:40:19',id:'AP.INV.2024.18801',type:'INV',erp:'oracle', vendor:'Apex Container Services', amt:42100, status:'conflict',sot:false},
+  {ts:'14:39:45',id:'F110-2024-09912',  type:'PMT',erp:'sap',   vendor:'Global Freight GmbH',     amt:68200, status:'matched', sot:true},
+  {ts:'14:39:45',id:'AP.PMT.2024.09912',type:'PMT',erp:'oracle', vendor:'Global Freight Solutions', amt:68200,status:'matched', sot:true},
+  {ts:'14:38:02',id:'ME21-2024-10044',  type:'PO', erp:'sap',   vendor:'Harbor Svc Ltd.',         amt:52800, status:'matched', sot:true},
+  {ts:'14:38:02',id:'AP.PO.2024.11203', type:'PO', erp:'oracle', vendor:'Harbor Services Ltd.',    amt:52800, status:'matched', sot:true},
+  {ts:'14:36:55',id:'MBLNR-2024-4022',  type:'GRN',erp:'sap',   vendor:'West Coast Terminal',     amt:24800, status:'matched', sot:true},
+  {ts:'14:36:55',id:'AP.GRN.2024.04022',type:'GRN',erp:'oracle', vendor:'West Coast Terminal Ops', amt:24800, status:'matched', sot:true},
+  {ts:'14:34:12',id:'FB60-2024-77809',  type:'INV',erp:'sap',   vendor:'Coastal Marine GmbH',     amt:56750, status:'matched', sot:true},
+];
+
+var STATUS_MAP = {
+  matched:  {bg:'var(--green-bg)',  color:'var(--green-dk)',  border:'#a7f3d0', label:'✓ Matched'},
+  conflict: {bg:'var(--red-bg)',    color:'var(--red-dk)',    border:'#fecaca', label:'⚠ Conflict'},
+  pending:  {bg:'var(--amber-bg)',  color:'var(--amber-dk)',  border:'#fde68a', label:'⟳ Pending'},
+};
+var TYPE_COLORS = {INV:'#60a5fa',PO:'#34d399',PMT:'#fbbf24',GRN:'#a78bfa'};
+
+document.getElementById('log-tbody').innerHTML = LOG_ROWS.map(function(r){
+  var sm = STATUS_MAP[r.status] || STATUS_MAP.pending;
+  var tc = TYPE_COLORS[r.type] || '#94a3b8';
+  var erpChip = r.erp==='both' ? '<span class="erp-chip chip-both">Both</span>'
+    : r.erp==='oracle' ? '<span class="erp-chip chip-oracle">Oracle</span>'
+    : '<span class="erp-chip chip-sap">SAP</span>';
+  var sotBadge = r.sot ? '<span style="color:var(--green);font-size:11px">✓</span>' : '<span style="color:var(--text-4);font-size:11px">—</span>';
+  return '<tr><td class="mono" style="color:var(--text-3)">' + r.ts + '</td>' +
+    '<td class="mono" style="color:var(--text-1)">' + r.id + '</td>' +
+    '<td><span class="badge-type" style="background:' + tc + '22;color:' + tc + ';border-color:' + tc + '44">' + r.type + '</span></td>' +
+    '<td>' + erpChip + '</td>' +
+    '<td style="color:var(--text-1)">' + r.vendor + '</td>' +
+    '<td class="mono" style="font-weight:600">$' + r.amt.toLocaleString() + '</td>' +
+    '<td><span class="log-status" style="background:' + sm.bg + ';color:' + sm.color + ';border-color:' + sm.border + '">' + sm.label + '</span></td>' +
+    '<td style="text-align:center">' + sotBadge + '</td>' +
+    '</tr>';
+}).join('');
+
+/* CHARTS */
+var days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+new Chart(document.getElementById('syncChart').getContext('2d'),{
+  type:'bar',
+  data:{labels:days,datasets:[
+    {label:'Oracle',data:[410,388,502,447,521,312,468],backgroundColor:'rgba(199,70,52,.7)',borderRadius:3,stack:'a'},
+    {label:'SAP',   data:[398,372,488,431,509,298,452],backgroundColor:'rgba(0,112,192,.7)',borderRadius:3,stack:'a'},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:9}}}},animation:{duration:700}}
+});
+new Chart(document.getElementById('matchChart').getContext('2d'),{
+  type:'doughnut',
+  data:{labels:['Auto-matched','Conflict','Pending'],datasets:[{data:[3214,12,195],backgroundColor:['#10b981','#ef4444','#f59e0b'],borderWidth:0,hoverOffset:4}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}},animation:{duration:700}}
+});
+new Chart(document.getElementById('conflictChart').getContext('2d'),{
+  type:'bar',
+  data:{labels:['Amt variance','Vendor name','Date mismatch','Duplicate ref','GL mismatch'],
+    datasets:[{data:[5,3,2,1,1],backgroundColor:'rgba(239,68,68,.65)',borderRadius:4,borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{grid:{display:false},ticks:{font:{size:9}}}},animation:{duration:700}}
+});
+
+DoKrunchNav.init({ active: 'erp-dashboard' });
+DoKrunchTopNav.init({
+  org: 'Sealogix LLC',
+  title: 'ERP Sync Dashboard',
+  crumbs:[{label:'ERP Bridge',href:'dokrunch-erp-bridge.html'},{label:'Sync Dashboard'}],
+  search:'Search sync events…',
+});
+</script>
+</body>
+</html>

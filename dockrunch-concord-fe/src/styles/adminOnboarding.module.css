@@ -1,0 +1,134 @@
+.adminOnboardingPage
+{
+    min-height: 100vh;
+    padding: 3rem 1.5rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+    color: #0f172a;
+}
+
+.adminOnboardingWrapper
+{
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.adminOnboardingHeader
+{
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.title
+{
+    font-size: 2.25rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.subtitle
+{
+    font-size: 1rem;
+    color: #475569;
+}
+
+.card
+{
+    background-color: #ffffff;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    margin-bottom: 1.5rem;
+}
+
+.cardHeader
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.cardTitle
+{
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.linkButton
+{
+    border: none;
+    background: transparent;
+    color: #4338ca;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.companyDetails
+{
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.companyLogo
+{
+    width: 64px;
+    height: 64px;
+    border-radius: 0.75rem;
+    object-fit: cover;
+    border: 1px solid #e2e8f0;
+    background-color: #f8fafc;
+}
+
+.logoPlaceholder
+{
+    width: 64px;
+    height: 64px;
+    border-radius: 0.75rem;
+    background-color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: #475569;
+}
+
+.companyName
+{
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.companyMeta
+{
+    font-size: 0.875rem;
+    color: #64748b;
+    margin-top: 0.25rem;
+}
+
+.cardHint
+{
+    font-size: 0.875rem;
+    color: #64748b;
+    margin-bottom: 1rem;
+}
+
+.userManagement
+{
+    border-top: 1px solid #e2e8f0;
+    padding-top: 1rem;
+}
+
+.loading
+{
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    color: #475569;
+}
+

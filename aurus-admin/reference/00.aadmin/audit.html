@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit log — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'audit', crumbs: [{ label: 'Audit log' }] });
+  const I = Shell.icon, esc = Shell.esc, S = Store;
+  const actIcon = { register: 'building', verify: 'shield', ack: 'clipboard-check', card: 'credit-card', provision: 'package', convert: 'check', suspend: 'alert', disable: 'x', reinstate: 'check' };
+  let kind = 'all';
+  function render() {
+    const events = [];
+    S.clients().forEach(function (c) { (c.activity || []).forEach(function (a) { events.push({ c: c, a: a }); }); });
+    const filtered = events.filter(function (e) { return kind === 'all' || e.a.kind === kind; });
+    const kinds = ['all', 'register', 'verify', 'ack', 'card', 'provision', 'convert', 'suspend', 'disable'];
+    wrap.innerHTML =
+      Shell.pageHead({ eyebrow: 'Platform', title: 'Audit log',
+        sub: 'Immutable record of every gateway action across all clients — registrations, verifications, acknowledgements, payments and provisioning.' }) +
+      '<div class="adm-tabs" style="flex-wrap:wrap">' + kinds.map(function (k) { return '<button class="adm-tab' + (kind === k ? ' active' : '') + '" data-k="' + k + '">' + k + '</button>'; }).join('') + '</div>' +
+      Shell.card('Events', filtered.length ? filtered.map(function (e) {
+        return '<div class="adm-act"><span class="ai">' + I(actIcon[e.a.kind] || 'history', 13) + '</span><span class="ax"><b style="color:var(--navy)">' + esc(e.c.orgName) + '</b> — ' + esc(e.a.text) + '</span><span class="at">' + esc(e.a.at) + '</span></div>';
+      }).join('') : '<div style="padding:16px" class="adm-muted">No events of this type.</div>');
+    wrap.querySelectorAll('[data-k]').forEach(function (b) { b.addEventListener('click', function () { kind = b.getAttribute('data-k'); render(); }); });
+  }
+  render();
+})();
+</script></body></html>

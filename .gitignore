@@ -1,0 +1,55 @@
+# Secrets and local environment
+.env
+.env.*
+!/.env.example
+key.pem
+*.pem
+aurus-ai-dev-access.pdf
+*-firebase-adminsdk-*.json
+firebase-service-account.json
+service-account*.json
+*-service-account*.json
+
+# Local assistant/session metadata
+.agents/
+.codex/
+.claude/
+**/.claude/
+
+# Archived local copies
+.legacy-products/
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Frontend build output
+dist/
+build/
+.next/
+.vite/
+
+# Python/runtime output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+media/
+logs/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

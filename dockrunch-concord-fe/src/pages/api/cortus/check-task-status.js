@@ -1,0 +1,31 @@
+const CORTUS_API = process.env.NEXT_PUBLIC_CORTUS_API || 'http://localhost:5002';
+
+
+export default async function handler(req,res) {
+    try {
+        if (req.method != 'GET') {
+            return res.status(405).json({ message: 'Method not allowed' });
+        }
+
+        const { task_id } = req.query;
+
+        const response = await fetch(`${CORTUS_API}/documents/check-task/?task_id=${task_id}`, {
+            headers: {
+                'Content-Type': 'application/json',
+                'method': 'GET',
+                'Authorization': req.headers.authorization,
+            }
+        });
+
+        if (!response.ok) {
+            const errorData = await response.text();
+            return res.status(response.status).json({ message: 'Error from external API', error: errorData });
+        }
+
+        const data = await response.json();
+        return res.status(response.status).json(data);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+}

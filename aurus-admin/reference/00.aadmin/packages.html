@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packages and pricing — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'packages', crumbs: [{ label: 'Packages & pricing' }] });
+  const I = Shell.icon, esc = Shell.esc, money = Shell.money, S = Store;
+
+  function render() {
+    const p = Shell.productObj();
+    const pkgs = S.packages(p.id);
+    wrap.innerHTML =
+      Shell.pageHead({ eyebrow: p.name + ' · catalog pricing', title: 'Packages & pricing',
+        sub: 'List packages and limits offered for ' + p.name + '. Per-client discounts are applied as overrides on the client gateway.',
+        actions: '<button class="dk-btn primary" id="addPkg">' + I('plus', 14) + ' New package</button>' }) +
+      '<div class="adm-pkg-grid">' + pkgs.map(card).join('') + '</div>';
+    document.getElementById('addPkg').addEventListener('click', function () { edit(null); });
+    wrap.querySelectorAll('[data-edit]').forEach(function (b) { b.addEventListener('click', function () { edit(b.getAttribute('data-edit')); }); });
+  }
+
+  function card(k) {
+    const lim = function (l, v) { return '<div>' + l + '<br><b>' + v + '</b></div>'; };
+    return '<div class="adm-pkg tier-' + k.tier + '"><div class="adm-pkg-hd"><div class="adm-pkg-tier">' + esc(k.tier) + '</div><div class="adm-pkg-name">' + esc(k.name) + '</div></div>' +
+      '<div class="adm-pkg-price"><div class="adm-pkg-amt">' + (k.priceMonthly ? money(k.priceMonthly) : 'Free') + (k.priceMonthly ? '<small>/mo</small>' : '') + '</div>' +
+        (k.priceAnnual ? '<div class="adm-muted" style="margin-top:3px">' + money(k.priceAnnual) + '/yr</div>' : (k.trialDays ? '<div class="adm-muted" style="margin-top:3px">' + k.trialDays + '-day evaluation</div>' : '')) + '</div>' +
+      '<div class="adm-pkg-limits">' + lim('Seats', k.seats) + lim('Doc credits', Number(k.docCredits).toLocaleString()) + lim('Storage', k.storageGB + ' GB') + lim('API calls', Number(k.apiCalls).toLocaleString()) + '</div>' +
+      '<div class="adm-pkg-feats">' + (k.features || []).map(function (f) { return '<div class="adm-pkg-feat">' + I('check', 13) + esc(f) + '</div>'; }).join('') +
+        '<div style="margin-top:10px"><button class="dk-btn" data-edit="' + k.id + '" style="width:100%">Edit package</button></div></div></div>';
+  }
+
+  function edit(pkgId) {
+    const p = Shell.productObj();
+    const k = pkgId ? S.package(pkgId) : { productId: p.id, name: '', tier: 'pro', trialDays: 0, priceMonthly: 0, priceAnnual: 0, seats: 10, docCredits: 1000, storageGB: 10, apiCalls: 10000, features: [] };
+    const f = function (id, label, val, type) { return '<div class="adm-field"><label class="adm-label">' + label + '</label><input class="adm-input" id="' + id + '" type="' + (type || 'text') + '" value="' + esc(val) + '"></div>'; };
+    Shell.openModal({ title: pkgId ? 'Edit package' : 'New package', wide: true,
+      body: '<div class="adm-field row2">' + f('pkName', 'Name', k.name) +
+          '<div class="adm-field" style="margin:0"><label class="adm-label">Tier</label><select class="adm-input" id="pkTier">' + ['trial', 'pro', 'ent'].map(function (t) { return '<option value="' + t + '"' + (k.tier === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div></div>' +
+        '<div class="adm-field row2">' + f('pkMo', 'Price / month ($)', k.priceMonthly, 'number') + f('pkYr', 'Price / year ($)', k.priceAnnual, 'number') + '</div>' +
+        '<div class="adm-field row2">' + f('pkSeats', 'Seats', k.seats, 'number') + f('pkTrial', 'Trial days', k.trialDays, 'number') + '</div>' +
+        '<div class="adm-field row2">' + f('pkDocs', 'Doc credits', k.docCredits, 'number') + f('pkApi', 'API calls', k.apiCalls, 'number') + '</div>' +
+        f('pkStore', 'Storage (GB)', k.storageGB, 'number') +
+        '<div class="adm-field"><label class="adm-label">Features (one per line)</label><textarea class="adm-input" id="pkFeat" rows="4">' + esc((k.features || []).join('\n')) + '</textarea></div>',
+      footer: (pkgId ? '<button class="dk-btn" id="pkDel" style="margin-right:auto;color:var(--red)">Delete</button>' : '') +
+        '<button class="dk-btn" onclick="Shell.closeModal()">Cancel</button><button class="dk-btn primary" id="pkSave">Save</button>' });
+    document.getElementById('pkSave').addEventListener('click', function () {
+      const obj = Object.assign({}, k, { name: val('pkName'), tier: document.getElementById('pkTier').value,
+        priceMonthly: num('pkMo'), priceAnnual: num('pkYr'), seats: num('pkSeats'), trialDays: num('pkTrial'),
+        docCredits: num('pkDocs'), apiCalls: num('pkApi'), storageGB: num('pkStore'),
+        features: document.getElementById('pkFeat').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean) });
+      S.savePackage(obj); Shell.closeModal(); render(); Shell.toast('Package saved');
+    });
+    if (pkgId) document.getElementById('pkDel').addEventListener('click', function () { S.deletePackage(pkgId); Shell.closeModal(); render(); Shell.toast('Deleted', 'x'); });
+    function val(i) { return document.getElementById(i).value; } function num(i) { return Number(document.getElementById(i).value || 0); }
+  }
+  render();
+})();
+</script></body></html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roles — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'roles', crumbs: [{ label: 'Roles' }] });
+  const I = Shell.icon, esc = Shell.esc, S = Store;
+
+  function render() {
+    const p = Shell.productObj();
+    const roles = S.roles(p.id);
+    const prRows = S.platformRoles().map(function (r) {
+      return '<div class="adm-vrow"><span class="adm-vstate pending" style="border:none;background:var(--navy);color:#fff">' + I('shield', 14) + '</span>' +
+        '<div class="adm-vmid"><div class="nm">' + esc(r.label) + ' <span class="adm-muted">platform</span></div><div class="nt">' + esc(r.description) + '</div></div></div>';
+    }).join('');
+    wrap.innerHTML =
+      Shell.pageHead({ eyebrow: p.name + ' · role bundles', title: 'Roles',
+        sub: 'Product roles bundle menus into a persona. Aurus-admin defines the catalog; the Client Admin assigns individuals to these roles in their own console.',
+        actions: '<button class="dk-btn primary" id="addR">' + I('plus', 14) + ' New role</button>' }) +
+      Shell.card(p.name + ' roles', roles.map(function (r) {
+        const mc = S.menusForRole(r.id).length;
+        return '<div class="adm-vrow"><span class="adm-vstate pending" style="border:none;background:' + p.color + '14;color:' + p.color + '">' + I('shield', 14) + '</span>' +
+          '<div class="adm-vmid"><div class="nm">' + esc(r.label) + ' <span class="adm-muted">' + esc(r.key) + '</span></div><div class="nt">' + esc(r.description) + ' · ' + mc + ' menu' + (mc === 1 ? '' : 's') + '</div></div>' +
+          '<div class="adm-vact"><a class="dk-btn" href="mapping.html">Map menus</a><button class="adm-iconbtn" data-edit="' + r.id + '">' + I('pencil', 14) + '</button><button class="adm-iconbtn" data-del="' + r.id + '">' + I('trash', 14) + '</button></div></div>';
+      }).join('')) +
+      Shell.card('Platform roles (assignment lives in the tenant console)', prRows);
+    document.getElementById('addR').addEventListener('click', function () { edit(null); });
+    wrap.querySelectorAll('[data-edit]').forEach(function (b) { b.addEventListener('click', function () { edit(b.getAttribute('data-edit')); }); });
+    wrap.querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () {
+      const r = S.role(b.getAttribute('data-del'));
+      Shell.confirm({ title: 'Delete role', message: 'Delete “' + r.label + '”? Menu mappings for this role are removed.', confirmLabel: 'Delete', danger: true }, function () { S.deleteRole(r.id); render(); Shell.toast('Deleted', 'x'); });
+    }); });
+  }
+
+  function edit(rid) {
+    const p = Shell.productObj();
+    const r = rid ? S.role(rid) : { label: '', key: '', productId: p.id, description: '' };
+    Shell.openModal({ title: rid ? 'Edit role' : 'New role',
+      body: '<div class="adm-field"><label class="adm-label">Label</label><input class="adm-input" id="rLabel" value="' + esc(r.label) + '"></div>' +
+        '<div class="adm-field"><label class="adm-label">Key</label><input class="adm-input" id="rKey" value="' + esc(r.key) + '" placeholder="snake_case"></div>' +
+        '<div class="adm-field"><label class="adm-label">Description</label><textarea class="adm-input" id="rDesc" rows="3">' + esc(r.description || '') + '</textarea></div>',
+      footer: '<button class="dk-btn" onclick="Shell.closeModal()">Cancel</button><button class="dk-btn primary" id="rSave">Save</button>' });
+    document.getElementById('rSave').addEventListener('click', function () {
+      const label = document.getElementById('rLabel').value;
+      const obj = Object.assign({}, r, { label: label, key: document.getElementById('rKey').value || label.toLowerCase().replace(/[^a-z0-9]+/g, '_'), description: document.getElementById('rDesc').value });
+      S.saveRole(obj); Shell.closeModal(); render(); Shell.toast('Role saved');
+    });
+  }
+  render();
+})();
+</script></body></html>

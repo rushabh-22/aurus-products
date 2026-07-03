@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menus — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'menus', crumbs: [{ label: 'Menus' }] });
+  const I = Shell.icon, esc = Shell.esc, S = Store;
+
+  function render() {
+    const p = Shell.productObj();
+    const menus = S.menus(p.id);
+    const cats = {}; menus.forEach(function (m) { (cats[m.category] = cats[m.category] || []).push(m); });
+    let body = '';
+    Object.keys(cats).forEach(function (cat) {
+      const tops = cats[cat].filter(function (m) { return !m.parentId; });
+      const rows = tops.map(function (m) { return [m].concat(menus.filter(function (k) { return k.parentId === m.id; })); }).reduce(function (a, b) { return a.concat(b); }, []);
+      body += '<div class="adm-seclabel">' + esc(cat) + '</div>' + rows.map(function (m) {
+        const roleCount = S.rolesForMenu(m.id).length;
+        return '<div class="adm-vrow"' + (m.parentId ? ' style="padding-left:34px;background:#fbfcfd"' : '') + '>' +
+          '<span class="adm-vstate pending" style="border:none;background:' + p.color + '14;color:' + p.color + '">' + I(m.icon || 'circle', 14) + '</span>' +
+          '<div class="adm-vmid"><div class="nm">' + (m.parentId ? '↳ ' : '') + esc(m.name) + '</div><div class="nt"><code style="font-family:var(--mono);font-size:11px">' + esc(m.url) + '</code> · ' + roleCount + ' role' + (roleCount === 1 ? '' : 's') + '</div></div>' +
+          '<div class="adm-vact"><button class="adm-iconbtn" data-edit="' + m.id + '" title="Edit">' + I('pencil', 14) + '</button><button class="adm-iconbtn" data-del="' + m.id + '" title="Delete">' + I('trash', 14) + '</button></div></div>';
+      }).join('');
+    });
+    wrap.innerHTML =
+      Shell.pageHead({ eyebrow: p.name + ' · navigation atoms', title: 'Menus',
+        sub: 'Every screen ' + p.name + ' can expose. Roles are granted menus on the Role × menu matrix; the nav builds itself from there.',
+        actions: '<button class="dk-btn primary" id="addM">' + I('plus', 14) + ' New menu</button>' }) +
+      Shell.card(p.name + ' menus', body || '<div class="adm-empty"><p>No menus yet.</p></div>');
+    document.getElementById('addM').addEventListener('click', function () { edit(null); });
+    wrap.querySelectorAll('[data-edit]').forEach(function (b) { b.addEventListener('click', function () { edit(b.getAttribute('data-edit')); }); });
+    wrap.querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () {
+      const m = S.menu(b.getAttribute('data-del'));
+      Shell.confirm({ title: 'Delete menu', message: 'Delete “' + m.name + '”? It will be removed from all role mappings.', confirmLabel: 'Delete', danger: true }, function () { S.deleteMenu(m.id); render(); Shell.toast('Deleted', 'x'); });
+    }); });
+  }
+
+  function edit(mid) {
+    const p = Shell.productObj();
+    const m = mid ? S.menu(mid) : { name: '', productId: p.id, icon: 'circle', category: 'Main', url: '/', parentId: null, order: S.menus(p.id).length };
+    const parents = S.menus(p.id).filter(function (x) { return !x.parentId && x.id !== mid; });
+    const icons = AurusIcons.names();
+    Shell.openModal({ title: mid ? 'Edit menu' : 'New menu',
+      body: '<div class="adm-field"><label class="adm-label">Name</label><input class="adm-input" id="mName" value="' + esc(m.name) + '"></div>' +
+        '<div class="adm-field row2"><div><label class="adm-label">Category</label><input class="adm-input" id="mCat" value="' + esc(m.category) + '" list="catList"><datalist id="catList"><option>Main</option><option>Settings</option><option>Integrations</option><option>Application</option></datalist></div>' +
+        '<div><label class="adm-label">URL</label><input class="adm-input" id="mUrl" value="' + esc(m.url) + '"></div></div>' +
+        '<div class="adm-field row2"><div><label class="adm-label">Icon</label><select class="adm-input" id="mIcon">' + icons.map(function (n) { return '<option value="' + n + '"' + (m.icon === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div>' +
+        '<div><label class="adm-label">Parent</label><select class="adm-input" id="mParent"><option value="">— none (top level) —</option>' + parents.map(function (x) { return '<option value="' + x.id + '"' + (m.parentId === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></div></div>' +
+        '<div class="adm-field"><label class="adm-label">Order</label><input class="adm-input" id="mOrder" type="number" value="' + m.order + '"></div>',
+      footer: '<button class="dk-btn" onclick="Shell.closeModal()">Cancel</button><button class="dk-btn primary" id="mSave">Save</button>' });
+    document.getElementById('mSave').addEventListener('click', function () {
+      const obj = Object.assign({}, m, { name: document.getElementById('mName').value, category: document.getElementById('mCat').value, url: document.getElementById('mUrl').value, icon: document.getElementById('mIcon').value, parentId: document.getElementById('mParent').value || null, order: Number(document.getElementById('mOrder').value || 0) });
+      S.saveMenu(obj); Shell.closeModal(); render(); Shell.toast('Menu saved');
+    });
+  }
+  render();
+})();
+</script></body></html>

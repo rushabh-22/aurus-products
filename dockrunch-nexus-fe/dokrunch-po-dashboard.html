@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — Purchase Order Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#061C39;--navy-2:#0a2a52;--navy-3:#0d3366;
+  --gold:#FFC000;--gold-dim:#e6ac00;--gold-pale:#fff8e1;--gold-mid:rgba(255,192,0,.15);
+  --surface:#f2f5fa;--white:#ffffff;
+  --border:#e2e8f0;--border-dark:#cbd5e1;
+  --text-1:#0f172a;--text-2:#475569;--text-3:#94a3b8;--text-4:#cbd5e1;
+  --green:#10b981;--green-bg:#ecfdf5;--green-dk:#065f46;
+  --red:#ef4444;--red-bg:#fef2f2;--red-dk:#991b1b;
+  --amber:#f59e0b;--amber-bg:#fffbeb;--amber-dk:#92400e;
+  --blue:#3b82f6;--blue-bg:#eff6ff;--blue-dk:#1e40af;
+  --purple:#8b5cf6;--purple-bg:#f5f3ff;--purple-dk:#5b21b6;
+  --teal:#0d9488;--teal-bg:#f0fdfa;
+  --sidebar-w:220px;--hdr-h:60px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-1);display:flex;height:100vh;overflow:hidden;font-size:13px}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar-w);background:var(--navy);display:flex;flex-direction:column;height:100vh;flex-shrink:0;z-index:10}
+.logo-wrap{padding:0 18px;height:var(--hdr-h);display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.logo-mark{width:32px;height:32px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:var(--navy);flex-shrink:0;letter-spacing:-.5px}
+.logo-name{font-size:15px;font-weight:600;color:#fff;letter-spacing:-.3px}
+.logo-sub{font-size:9px;color:rgba(255,255,255,.4);font-weight:400;letter-spacing:.08em;text-transform:uppercase;margin-top:1px}
+.nav-section{padding:16px 0 4px}
+.nav-label{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:0 18px 8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;color:rgba(255,255,255,.6);cursor:pointer;transition:all .15s;font-size:12.5px;border-left:2px solid transparent}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.9)}
+.nav-item.active{background:rgba(255,192,0,.12);color:var(--gold);border-left-color:var(--gold);font-weight:500}
+.nav-item.active svg{opacity:1}
+.nav-badge{margin-left:auto;font-size:9px;font-weight:600;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center}
+.nb-red{background:var(--red);color:#fff}
+.nb-gold{background:var(--gold);color:var(--navy)}
+.nb-blue{background:var(--blue);color:#fff}
+.edi-pill{margin:auto 12px 14px;background:rgba(255,192,0,.1);border:1px solid rgba(255,192,0,.22);border-radius:8px;padding:9px 12px}
+.edi-label{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.edi-text{font-size:10px;color:rgba(255,255,255,.5);line-height:1.5}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.pulse{animation:pulse 2s infinite}
+.user-strip{padding:11px 18px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:9px;flex-shrink:0}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--navy);flex-shrink:0}
+.user-name{font-size:12px;font-weight:500;color:#fff}
+.user-role{font-size:10px;color:rgba(255,255,255,.4)}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.header{height:var(--hdr-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:14px;flex-shrink:0}
+.page-title{font-size:16px;font-weight:600;letter-spacing:-.3px}
+.page-crumb{font-size:11px;color:var(--text-3)}
+.page-crumb a{color:var(--blue);text-decoration:none;cursor:pointer}
+.page-crumb a:hover{text-decoration:underline}
+.hdr-search{flex:1;max-width:300px;margin-left:auto;position:relative}
+.hdr-search input{width:100%;padding:7px 12px 7px 30px;border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--text-2);background:var(--surface);outline:none;font-family:'DM Sans',sans-serif;transition:border .15s}
+.hdr-search input:focus{border-color:var(--navy);background:#fff}
+.hdr-search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:var(--text-3)}
+.hdr-actions{display:flex;align-items:center;gap:7px}
+.hdr-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);position:relative;transition:all .15s}
+.hdr-btn:hover{background:var(--surface)}
+.hdr-btn svg{width:15px;height:15px}
+.notif-dot{position:absolute;top:6px;right:6px;width:6px;height:6px;background:var(--red);border-radius:50%;border:1.5px solid #fff}
+.cortus-btn{padding:0 14px;height:34px;background:var(--navy);color:var(--gold);border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px;transition:background .15s;white-space:nowrap}
+.cortus-btn:hover{background:var(--navy-2)}
+
+/* ── SOR BAR ── */
+.sor-bar{background:var(--white);border-bottom:1px solid var(--border);padding:0 22px;display:flex;align-items:center;gap:5px;height:36px;flex-shrink:0}
+.sor-lbl{font-size:9.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);margin-right:4px}
+.sor-chip{display:flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);font-size:10px;font-weight:500;color:var(--text-2);white-space:nowrap;cursor:default}
+.s-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.sl{background:var(--green)}
+.sw{background:var(--amber)}
+.sor-chip.edi-chip{border-color:rgba(255,192,0,.35);background:var(--gold-pale);color:#92650a}
+.sor-divider{width:1px;height:16px;background:var(--border);margin:0 3px}
+.sync-info{margin-left:auto;font-size:10px;color:var(--text-3);display:flex;align-items:center;gap:4px}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;padding:18px 22px 24px}
+
+/* ── KPI STRIP ── */
+.kpi-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden;transition:box-shadow .15s;cursor:default}
+.kpi:hover{box-shadow:0 3px 14px rgba(6,28,57,.07)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;background:var(--ka,var(--border))}
+.kpi-l{font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:5px}
+.kpi-v{font-size:20px;font-weight:600;letter-spacing:-.5px;line-height:1.1;color:var(--kc,var(--text-1))}
+.kpi-d{font-size:10px;margin-top:4px}
+.kpi-s{font-size:9.5px;color:var(--text-3);margin-top:2px}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--text-3)}
+
+/* ── CHART SECTION ── */
+.charts-section{margin-bottom:16px}
+.charts-toggle-bar{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:0 2px}
+.charts-toggle-bar .ct-label{font-size:11px;font-weight:600;color:var(--text-2);letter-spacing:-.1px}
+.charts-toggle-bar .ct-sub{font-size:10px;color:var(--text-3)}
+.show-hide-btn{margin-left:auto;padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--white);font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s;font-family:'DM Sans',sans-serif}
+.show-hide-btn:hover{background:var(--surface);border-color:var(--border-dark)}
+.show-hide-btn svg{width:12px;height:12px;transition:transform .25s}
+.show-hide-btn.collapsed svg{transform:rotate(-90deg)}
+
+.charts-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;overflow:hidden;transition:max-height .35s ease,opacity .3s ease;max-height:300px;opacity:1}
+.charts-grid.collapsed{max-height:0;opacity:0;pointer-events:none}
+
+.chart-panel{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.chart-ph{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 8px;border-bottom:1px solid var(--border)}
+.chart-pt{font-size:12px;font-weight:600;color:var(--text-1)}
+.chart-ps{font-size:9.5px;color:var(--text-3);margin-top:1px}
+.chart-collapse-btn{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);flex-shrink:0;transition:all .15s}
+.chart-collapse-btn:hover{background:var(--surface);color:var(--text-2)}
+.chart-collapse-btn svg{width:11px;height:11px;transition:transform .25s}
+.chart-body{padding:12px 14px 10px;transition:max-height .3s ease,opacity .25s ease,padding .3s ease;max-height:250px;overflow:hidden;opacity:1}
+.chart-body.hidden{max-height:0;opacity:0;padding-top:0;padding-bottom:0}
+.chart-leg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:9.5px;color:var(--text-2)}
+.leg-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+
+/* ── FILTER BAR ── */
+.filter-bar{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fb-label{font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-right:4px;white-space:nowrap}
+.filter-chip{padding:4px 11px;border-radius:20px;border:1px solid var(--border);font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;transition:all .15s;background:#fff;white-space:nowrap}
+.filter-chip:hover{border-color:var(--navy);color:var(--navy)}
+.filter-chip.active{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.fb-div{width:1px;height:18px;background:var(--border)}
+.fb-search{flex:1;min-width:160px;max-width:240px;position:relative}
+.fb-search input{width:100%;padding:5px 10px 5px 26px;border:1px solid var(--border);border-radius:6px;font-size:11px;color:var(--text-2);outline:none;font-family:'DM Sans',sans-serif;background:var(--surface);transition:border .15s}
+.fb-search input:focus{border-color:var(--navy);background:#fff}
+.fb-search svg{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:11px;height:11px;color:var(--text-3)}
+.btn-sm{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:all .15s;white-space:nowrap}
+.btn-sm:hover{background:var(--surface);border-color:var(--border-dark)}
+.btn-sm svg{width:11px;height:11px}
+.btn-navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.btn-navy:hover{background:var(--navy-2)}
+.ml-auto{margin-left:auto}
+
+/* ── PO TABLE ── */
+.table-panel{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.table-hdr-bar{padding:12px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.th-title{font-size:13px;font-weight:600;color:var(--text-1)}
+.th-sub{font-size:10px;color:var(--text-3);margin-top:1px}
+.sor-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:9.5px;font-weight:600;font-family:'DM Mono',monospace;border:1px solid;white-space:nowrap}
+.sb-oracle{background:#fdf2f0;color:#b91c0c;border-color:#fecaca}
+.sb-sap{background:#fef9c3;color:#92650a;border-color:#fde68a}
+.sb-coupa{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.sb-ns{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.sb-edi{background:var(--gold-pale);color:#92650a;border-color:#fde68a}
+.sor-badges{display:flex;gap:3px;flex-wrap:wrap}
+
+.po-table{width:100%;border-collapse:collapse}
+.po-table th{padding:8px 12px;font-size:9px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);border-bottom:1px solid var(--border);background:#f8fafd;text-align:left;white-space:nowrap;position:sticky;top:0;z-index:2}
+.po-table th.r{text-align:right}
+.po-table th.c{text-align:center}
+.po-table td{padding:0;vertical-align:top;border-bottom:1px solid var(--border)}
+.po-table tr:last-child>td{border-bottom:none}
+.po-table tr.expanded>td{border-bottom:none}
+.po-table tr:hover>td{background:#fafcff}
+.po-table tr.expanded>td{background:#f5f8ff}
+
+/* cells */
+.tc{padding:10px 12px;display:flex;align-items:flex-start;min-height:48px}
+.tc-c{justify-content:center}
+.tc-r{justify-content:flex-end}
+.tc-mid{align-items:center}
+
+.vendor-av{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff;flex-shrink:0;margin-right:8px;margin-top:1px}
+.po-num{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;color:var(--text-1);display:block}
+.po-num-link{cursor:pointer;color:var(--navy);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px;transition:color .15s}
+.po-num-link:hover{color:var(--blue);text-decoration-style:solid}
+.po-vname{font-size:11px;font-weight:500;color:var(--text-1)}
+.po-vmeta{font-size:9.5px;color:var(--text-3);margin-top:1px}
+.mono{font-family:'DM Mono',monospace}
+
+/* Match type badge */
+.match-badge{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:.02em}
+.m-2w{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
+.m-3w{background:#f0fdfa;color:#065f46;border:1px solid #99f6e4}
+.m-4w{background:var(--purple-bg);color:var(--purple-dk);border:1px solid #ddd6fe}
+.m-na{background:var(--surface);color:var(--text-3);border:1px solid var(--border)}
+
+/* Status badge */
+.status-badge{display:inline-flex;align-items:center;font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:4px}
+.s-open{background:#eff6ff;color:#1e40af}
+.s-partial{background:var(--amber-bg);color:var(--amber-dk)}
+.s-matched{background:var(--green-bg);color:var(--green-dk)}
+.s-closed{background:var(--surface);color:var(--text-3);border:1px solid var(--border)}
+.s-exception{background:var(--red-bg);color:var(--red-dk)}
+.s-hitl{background:var(--purple-bg);color:var(--purple-dk)}
+
+/* Progress bars */
+.prog-wrap{width:100%}
+.prog-label{display:flex;justify-content:space-between;font-size:9.5px;color:var(--text-3);margin-bottom:3px}
+.prog-label span:last-child{font-weight:600;color:var(--text-2);font-family:'DM Mono',monospace}
+.prog-bar{height:5px;border-radius:3px;background:var(--border);overflow:hidden;width:100%}
+.prog-fill{height:100%;border-radius:3px;transition:width .4s ease}
+
+/* Linked doc counters */
+.doc-pills{display:flex;gap:3px;flex-wrap:wrap}
+.doc-pill{font-size:9px;padding:2px 5px;border-radius:3px;font-weight:600;font-family:'DM Mono',monospace;border:1px solid;cursor:default}
+.dp-inv{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}
+.dp-grn{background:var(--green-bg);color:var(--green-dk);border-color:#a7f3d0}
+.dp-bol{background:var(--purple-bg);color:var(--purple-dk);border-color:#ddd6fe}
+.dp-pod{background:var(--amber-bg);color:var(--amber-dk);border-color:#fde68a}
+.dp-edi{background:var(--gold-pale);color:#92650a;border-color:#fde68a}
+.dp-miss{background:var(--surface);color:var(--text-4);border-color:var(--border);text-decoration:line-through}
+
+/* Mini donut */
+.donut-wrap{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.donut-pct{font-size:11px;font-weight:600;font-family:'DM Mono',monospace}
+
+/* Expand row */
+.expand-btn{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);flex-shrink:0;transition:all .15s}
+.expand-btn:hover{background:var(--surface);color:var(--navy);border-color:var(--border-dark)}
+.expand-btn svg{width:11px;height:11px;transition:transform .2s}
+.expand-btn.open svg{transform:rotate(180deg)}
+
+/* Action buttons */
+.act-row{display:flex;gap:3px}
+.act-btn{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);transition:all .15s;flex-shrink:0}
+.act-btn:hover{border-color:var(--navy);color:var(--navy);background:#f0f4ff}
+.act-btn.gold:hover{border-color:var(--gold-dim);color:var(--gold-dim);background:var(--gold-pale)}
+.act-btn.red:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+.act-btn.grn:hover{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+.act-btn.navy-btn{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.act-btn.navy-btn:hover{background:var(--navy-2)}
+.act-btn svg{width:11px;height:11px}
+
+/* ── EXPANDED DETAIL ROW ── */
+.detail-row td{padding:0;border-bottom:1px solid var(--border)}
+.detail-inner{background:#f5f8ff;padding:14px 16px 16px 56px;border-top:1px dashed var(--border-dark)}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.detail-col{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.detail-col-title{font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.detail-col-title .cnt{font-size:10px;font-weight:600;padding:1px 6px;border-radius:3px}
+.di-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--border)}
+.di-row:last-child{border-bottom:none}
+.di-num{font-family:'DM Mono',monospace;font-size:10.5px;color:var(--text-1);font-weight:500;flex:1}
+.di-status{font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600}
+.di-amt{font-family:'DM Mono',monospace;font-size:10.5px;text-align:right;font-weight:500;color:var(--text-2)}
+.di-date{font-size:9.5px;color:var(--text-3);white-space:nowrap}
+.di-link{font-size:10px;color:var(--blue);cursor:pointer;text-decoration:underline;text-decoration-color:transparent;transition:text-decoration-color .15s}
+.di-link:hover{text-decoration-color:var(--blue)}
+.match-timeline{display:flex;align-items:center;gap:0;margin-top:6px}
+.mt-step{display:flex;flex-direction:column;align-items:center;flex:1}
+.mt-node{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;border:2px solid;flex-shrink:0}
+.mt-label{font-size:8.5px;color:var(--text-3);margin-top:3px;text-align:center;line-height:1.2}
+.mt-line{flex:1;height:2px;margin-top:-14px}
+.mt-check{font-size:10px}
+.node-done{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.node-active{background:#eff6ff;border-color:var(--blue);color:var(--blue)}
+.node-miss{background:var(--surface);border-color:var(--border);color:var(--text-4)}
+.line-done{background:var(--green)}
+.line-active{background:var(--blue);background:linear-gradient(90deg,var(--green) 0%,var(--blue) 100%)}
+.line-miss{background:var(--border)}
+.detail-foot{margin-top:12px;display:flex;align-items:center;gap:8px}
+.detail-kpi{background:var(--white);border:1px solid var(--border);border-radius:7px;padding:7px 12px;flex:1;text-align:center}
+.dkpi-v{font-size:15px;font-weight:600;font-family:'DM Mono',monospace;color:var(--text-1)}
+.dkpi-l{font-size:9px;color:var(--text-3);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
+
+/* ── TABLE FOOTER ── */
+.table-foot{padding:10px 16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;background:#f8fafd}
+.tf-count{font-size:11px;color:var(--text-3)}
+.tf-count strong{color:var(--text-1)}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:10px}
+
+/* Tooltip */
+[data-tip]{position:relative;cursor:help}
+[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--navy);color:#fff;font-size:10px;padding:4px 8px;border-radius:5px;pointer-events:none;z-index:20}
+
+/* ══ PO DETAIL MODAL ══════════════════════════════════════════ */
+.po-modal-ov{position:fixed;inset:0;background:rgba(6,28,57,.55);z-index:600;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .22s}
+.po-modal-ov.open{opacity:1;pointer-events:all}
+.po-modal-box{background:#fff;border-radius:16px;width:min(1180px,96vw);height:min(820px,92vh);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(6,28,57,.28);transform:translateY(14px);transition:transform .22s}
+.po-modal-ov.open .po-modal-box{transform:translateY(0)}
+
+/* modal header bar */
+.po-mhdr{height:50px;background:var(--navy);display:flex;align-items:center;padding:0 18px;gap:12px;flex-shrink:0}
+.po-mhdr-num{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:#fff;letter-spacing:-.2px}
+.po-mhdr-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.06em;flex-shrink:0}
+.po-mhdr-src{font-size:9.5px;color:rgba(255,255,255,.45);display:flex;align-items:center;gap:4px}
+.po-mhdr-close{margin-left:auto;width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);cursor:pointer;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);font-size:16px;transition:all .14s;flex-shrink:0}
+.po-mhdr-close:hover{background:rgba(255,255,255,.15);color:#fff}
+.po-mhdr-nav{display:flex;gap:5px;margin-left:10px}
+.po-mhdr-nav button{height:28px;padding:0 10px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:rgba(255,255,255,.6);font-size:10px;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:all .14s;white-space:nowrap}
+.po-mhdr-nav button:hover{background:rgba(255,255,255,.14);color:#fff}
+.po-mhdr-nav button svg{width:11px;height:11px}
+
+/* split layout */
+.po-msplit{flex:1;display:grid;grid-template-columns:1fr 360px;overflow:hidden;min-height:0}
+
+/* ── LEFT: PO DOCUMENT VIEWER ── */
+.po-doc-pane{display:flex;flex-direction:column;background:#475569;border-right:1px solid var(--border)}
+.po-doc-toolbar{height:38px;background:#1e293b;display:flex;align-items:center;padding:0 12px;gap:8px;flex-shrink:0}
+.po-tb-btn{width:26px;height:26px;border-radius:5px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.6);transition:all .14s;flex-shrink:0}
+.po-tb-btn:hover{background:rgba(255,255,255,.18);color:#fff}
+.po-tb-btn svg{width:12px;height:12px}
+.po-tb-text{font-size:10.5px;color:rgba(255,255,255,.45);font-family:'DM Mono',monospace;padding:0 5px}
+.po-tb-badge{font-size:9px;font-weight:600;padding:2px 8px;border-radius:4px;background:rgba(255,192,0,.12);border:1px solid rgba(255,192,0,.28);color:var(--gold);margin-left:auto;white-space:nowrap}
+.po-doc-scroll{flex:1;overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding:14px}
+.po-doc-scroll::-webkit-scrollbar{width:5px}
+.po-doc-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:4px}
+
+/* PO document paper */
+.po-paper{background:#fff;width:100%;max-width:500px;min-height:600px;border-radius:4px;padding:28px 32px 32px;box-shadow:0 4px 24px rgba(0,0,0,.35);position:relative;font-family:'DM Sans',sans-serif}
+.po-wm{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:56px;font-weight:700;color:rgba(200,200,200,.14);pointer-events:none;white-space:nowrap;letter-spacing:.1em}
+.po-p-logo-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.po-p-logo{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff}
+.po-p-company{font-size:11px;font-weight:600;color:#0f172a;margin-top:2px}
+.po-p-addr{font-size:9px;color:#94a3b8;margin-top:1px;line-height:1.5}
+.po-p-doc-type{font-size:20px;font-weight:700;color:#0f172a;letter-spacing:-.5px}
+.po-p-status{font-size:9px;font-weight:600;padding:2px 7px;border-radius:4px;display:inline-block;margin-top:3px}
+.po-p-sec-title{font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid #f1f5f9}
+.po-p-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:14px}
+.po-p-field{display:flex;flex-direction:column;gap:1px}
+.po-p-lbl{font-size:7.5px;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em}
+.po-p-val{font-size:11px;font-weight:500;color:#0f172a;font-family:'DM Mono',monospace}
+.po-p-val.highlight{background:rgba(245,158,11,.12);border-left:2px solid #f59e0b;padding:1px 5px;border-radius:0 3px 3px 0;margin-left:-7px}
+.po-line-tbl{width:100%;border-collapse:collapse;font-size:10px;margin-bottom:12px}
+.po-line-tbl th{padding:4px 5px;font-size:7.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;border-bottom:1px solid #f1f5f9;text-align:left}
+.po-line-tbl th.r{text-align:right}
+.po-line-tbl td{padding:5px 5px;border-bottom:1px solid #f8fafc;font-family:'DM Mono',monospace;font-size:10px}
+.po-line-tbl td.r{text-align:right}
+.po-total-row{display:flex;justify-content:flex-end;align-items:center;gap:18px;padding-top:8px;border-top:1.5px solid #0f172a}
+.po-total-lbl{font-size:11px;color:#475569}
+.po-total-val{font-size:16px;font-weight:700;color:#0f172a;font-family:'DM Mono',monospace}
+.po-p-terms{background:#f8fafc;border-radius:6px;padding:8px 10px;font-size:8px;color:#64748b;line-height:1.6;margin-top:10px}
+
+/* ── RIGHT: FIELDS PANEL ── */
+.po-fields-pane{display:flex;flex-direction:column;overflow:hidden;background:#fafcff}
+.po-fields-header{padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.po-fh-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.po-fh-num{font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:var(--navy);letter-spacing:-.3px}
+.po-fh-total{font-size:22px;font-weight:700;color:var(--text-1);letter-spacing:-.5px;font-family:'DM Mono',monospace}
+.po-fh-meta{display:flex;align-items:center;gap:12px;margin-top:3px}
+.po-fh-meta span{font-size:10px;color:var(--text-3)}
+.po-fh-meta .hi{font-weight:600}
+
+/* doc chain nodes */
+.po-chain{display:flex;align-items:center;gap:0;padding:9px 16px;border-bottom:1px solid var(--border);overflow-x:auto}
+.po-chain::-webkit-scrollbar{height:0}
+.po-cn{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0}
+.po-cn-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;border:2px solid;cursor:pointer;transition:all .2s}
+.po-cn-dot:hover{transform:scale(1.12)}
+.po-cn-dot.has{background:var(--green-bg);border-color:var(--green);color:var(--green-dk)}
+.po-cn-dot.miss{background:var(--surface);border-color:var(--border);color:var(--text-4)}
+.po-cn-dot.warn{background:var(--amber-bg);border-color:var(--amber);color:var(--amber-dk)}
+.po-cn-dot.po-anchor{background:#eff6ff;border-color:var(--blue);color:var(--blue-dk)}
+.po-cn-lbl{font-size:7.5px;color:var(--text-3);font-weight:600;text-align:center}
+.po-chain-line{width:18px;height:2px;flex-shrink:0;margin-bottom:10px}
+.po-chain-line.has{background:var(--green)}
+.po-chain-line.miss{background:var(--border)}
+
+/* field sections */
+.po-fields-scroll{flex:1;overflow-y:auto}
+.po-fields-scroll::-webkit-scrollbar{width:4px}
+.po-fields-scroll::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:4px}
+.po-sec{border-bottom:1px solid var(--border)}
+.po-sec-hdr{display:flex;align-items:center;padding:8px 16px;cursor:pointer;user-select:none;transition:background .12s}
+.po-sec-hdr:hover{background:#f5f8ff}
+.po-sec-title{font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);flex:1}
+.po-sec-caret{color:var(--text-4);transition:transform .2s}
+.po-sec-caret svg{width:11px;height:11px}
+.po-sec-body{padding:2px 16px 10px}
+.po-frow{display:flex;align-items:flex-start;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);gap:10px;font-size:11px}
+.po-frow:last-child{border-bottom:none}
+.po-frow-lbl{color:var(--text-3);flex-shrink:0;font-size:10.5px;min-width:110px}
+.po-frow-val{font-family:'DM Mono',monospace;font-weight:500;color:var(--text-1);text-align:right;font-size:11px}
+.po-frow-val.ok{color:var(--green)}
+.po-frow-val.warn{color:var(--amber)}
+.po-frow-val.bad{color:var(--red)}
+.po-conf-tag{font-size:8px;font-weight:600;padding:1px 4px;border-radius:3px;margin-left:4px}
+.ct-hi{background:var(--green-bg);color:var(--green-dk)}
+.ct-lo{background:var(--amber-bg);color:var(--amber-dk)}
+
+/* invoice mini-list inside field panel */
+.po-inv-row{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px}
+.po-inv-row:last-child{border-bottom:none}
+.po-inv-type{font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:3px;flex-shrink:0}
+.po-inv-link{font-family:'DM Mono',monospace;font-size:10px;color:var(--blue);cursor:pointer;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.po-inv-link:hover{text-decoration:underline}
+.po-inv-amt{font-family:'DM Mono',monospace;font-size:10.5px;font-weight:600;flex-shrink:0}
+.po-inv-st{font-size:8.5px;font-weight:600;padding:1px 5px;border-radius:3px;flex-shrink:0}
+
+/* modal footer actions */
+.po-mfooter{padding:10px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:6px;flex-shrink:0;background:#fff}
+.po-act-btn{padding:6px 12px;border-radius:7px;border:1px solid var(--border);background:#fff;font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.po-act-btn:hover{background:var(--surface);border-color:var(--border-dark)}
+.po-act-btn svg{width:11px;height:11px}
+.po-act-btn.navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.po-act-btn.navy:hover{background:var(--navy-2)}
+.po-act-btn.green{background:var(--green-bg);color:var(--green-dk);border-color:#a7f3d0}
+.po-act-btn.green:hover{background:var(--green);color:#fff}
+.po-act-btn.red{background:var(--red-bg);color:var(--red-dk);border-color:#fecaca}
+.po-act-btn.red:hover{background:var(--red);color:#fff}
+.po-act-btn.gold{background:var(--gold-pale);color:#92650a;border-color:rgba(255,192,0,.4)}
+
+/* PO selector strip at top of modal */
+.po-sel-strip{display:flex;gap:5px;padding:8px 14px;border-bottom:1px solid var(--border);background:#fff;overflow-x:auto;flex-shrink:0}
+.po-sel-strip::-webkit-scrollbar{height:0}
+.po-sel-chip{padding:3px 10px;border-radius:6px;border:1px solid var(--border);font-size:10px;font-weight:500;color:var(--text-2);cursor:pointer;transition:all .15s;background:#fff;font-family:'DM Mono',monospace;white-space:nowrap;flex-shrink:0}
+.po-sel-chip:hover{border-color:var(--navy);color:var(--navy)}
+.po-sel-chip.active{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+
+/* exception banner */
+.po-exc-banner{display:flex;align-items:center;gap:9px;padding:7px 12px;border-radius:7px;border:1px solid;margin:8px 16px;font-size:10.5px}
+.po-exc-warn{background:var(--red-bg);border-color:#fecaca;color:var(--red-dk)}
+.po-exc-info{background:var(--blue-bg);border-color:#bfdbfe;color:var(--blue-dk)}
+.po-exc-banner svg{width:13px;height:13px;flex-shrink:0}
+
+
+/* ══ LINKED DOCUMENT MODAL ══════════════════════════════════ */
+.doc-modal-ov{position:fixed;inset:0;background:rgba(6,28,57,.52);z-index:700;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .2s}
+.doc-modal-ov.open{opacity:1;pointer-events:all}
+.doc-modal-box{background:#fff;border-radius:14px;width:min(1060px,95vw);height:min(780px,90vh);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 70px rgba(6,28,57,.3);transform:translateY(12px);transition:transform .2s}
+.doc-modal-ov.open .doc-modal-box{transform:translateY(0)}
+
+/* header */
+.dm-hdr{height:48px;display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.12)}
+.dm-hdr-num{font-family:'DM Mono',monospace;font-size:14px;font-weight:600;color:#fff;letter-spacing:-.2px}
+.dm-hdr-pill{font-size:9px;font-weight:700;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.06em}
+.dm-close{margin-left:auto;width:28px;height:28px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);cursor:pointer;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:15px;transition:all .14s;flex-shrink:0}
+.dm-close:hover{background:rgba(255,255,255,.18);color:#fff}
+.dm-nav{display:flex;gap:4px}
+.dm-nav button{height:26px;padding:0 9px;border-radius:5px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:rgba(255,255,255,.6);font-size:9.5px;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:3px;transition:all .13s}
+.dm-nav button:hover{background:rgba(255,255,255,.15);color:#fff}
+.dm-nav button svg{width:10px;height:10px}
+.dm-po-ref{font-size:10px;color:rgba(255,255,255,.42);margin-left:6px;display:flex;align-items:center;gap:4px}
+.dm-po-ref svg{width:10px;height:10px}
+
+/* split */
+.dm-split{flex:1;display:grid;grid-template-columns:1fr 340px;overflow:hidden;min-height:0}
+
+/* left: document viewer */
+.dm-doc-pane{display:flex;flex-direction:column}
+.dm-toolbar{height:36px;background:#1e293b;display:flex;align-items:center;padding:0 10px;gap:6px;flex-shrink:0}
+.dm-tb-btn{width:24px;height:24px;border-radius:5px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.55);transition:all .13s}
+.dm-tb-btn:hover{background:rgba(255,255,255,.16);color:#fff}
+.dm-tb-btn svg{width:11px;height:11px}
+.dm-tb-txt{font-size:9.5px;color:rgba(255,255,255,.4);font-family:'DM Mono',monospace;padding:0 4px}
+.dm-tb-badge{font-size:8.5px;font-weight:700;padding:2px 7px;border-radius:3px;margin-left:auto}
+.dm-doc-scroll{flex:1;overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding:12px}
+.dm-doc-scroll::-webkit-scrollbar{width:4px}
+.dm-doc-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:4px}
+
+/* right: fields panel */
+.dm-fields-pane{border-left:1px solid var(--border);display:flex;flex-direction:column;background:#fafcff;overflow:hidden}
+.dm-fields-hdr{padding:12px 14px;border-bottom:1px solid var(--border);flex-shrink:0}
+.dm-fh-type{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.06em;display:inline-block;margin-bottom:5px}
+.dm-fh-num{font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:var(--navy);letter-spacing:-.3px}
+.dm-fh-vendor{font-size:11px;color:var(--text-2);margin-top:3px;font-weight:500}
+.dm-fh-meta{display:flex;gap:10px;margin-top:5px;flex-wrap:wrap}
+.dm-fh-meta span{font-size:10px;color:var(--text-3)}
+.dm-fh-meta b{color:var(--text-1)}
+.dm-fields-scroll{flex:1;overflow-y:auto}
+.dm-fields-scroll::-webkit-scrollbar{width:4px}
+.dm-fields-scroll::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:4px}
+.dm-sec{border-bottom:1px solid var(--border)}
+.dm-sec-hdr{display:flex;align-items:center;padding:7px 14px;cursor:pointer;user-select:none;transition:background .12s}
+.dm-sec-hdr:hover{background:#f0f5ff}
+.dm-sec-title{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);flex:1}
+.dm-sec-body{padding:2px 14px 8px}
+.dm-frow{display:flex;align-items:flex-start;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);gap:8px}
+.dm-frow:last-child{border-bottom:none}
+.dm-frow-lbl{font-size:10px;color:var(--text-3);min-width:100px;flex-shrink:0}
+.dm-frow-val{font-family:'DM Mono',monospace;font-size:10.5px;font-weight:500;color:var(--text-1);text-align:right}
+.dm-frow-val.ok{color:var(--green)}
+.dm-frow-val.warn{color:var(--amber)}
+.dm-frow-val.bad{color:var(--red)}
+.dm-conf{font-size:7.5px;font-weight:600;padding:1px 4px;border-radius:3px;margin-left:3px;background:var(--green-bg);color:var(--green-dk)}
+.dm-footer{padding:9px 12px;border-top:1px solid var(--border);display:flex;gap:5px;flex-shrink:0;background:#fff}
+.dm-act{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:10.5px;font-weight:500;color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:all .14s;white-space:nowrap}
+.dm-act:hover{background:var(--surface);border-color:var(--border-dark)}
+.dm-act svg{width:10px;height:10px}
+.dm-act.navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.dm-act.navy:hover{background:var(--navy-2)}
+
+/* di-num as hyperlink */
+.di-link-doc{color:var(--navy);cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px;font-family:'DM Mono',monospace;font-size:10.5px;font-weight:500;transition:color .13s}
+.di-link-doc:hover{color:var(--blue);text-decoration-style:solid}
+
+</style>
+  <script src="sidenav-bar.js"></script>
+  <script src="topnav-bar.js"></script>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidenav-root"></aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HEADER -->
+  <div id="topnav-root"></div>
+
+  <!-- SOR BAR -->
+  <div id="sorbar-root"></div>
+
+    <div class="content">
+
+    <!-- KPI STRIP -->
+    <div class="kpi-strip">
+      <div class="kpi" style="--ka:var(--navy)">
+        <div class="kpi-l">Total PO Value</div>
+        <div class="kpi-v">$3.74M</div>
+        <div class="kpi-d up">↑ 11.2% vs last qtr</div>
+        <div class="kpi-s">47 active POs</div>
+      </div>
+      <div class="kpi" style="--ka:var(--green);--kc:var(--green)">
+        <div class="kpi-l">Fully Matched</div>
+        <div class="kpi-v">28</div>
+        <div class="kpi-d up">↑ 4 this week</div>
+        <div class="kpi-s">$1.87M cleared</div>
+      </div>
+      <div class="kpi" style="--ka:var(--amber);--kc:var(--amber)">
+        <div class="kpi-l">Partial / Open</div>
+        <div class="kpi-v">14</div>
+        <div class="kpi-d neu">Awaiting docs</div>
+        <div class="kpi-s">$1.24M in flight</div>
+      </div>
+      <div class="kpi" style="--ka:var(--red);--kc:var(--red)">
+        <div class="kpi-l">Exceptions</div>
+        <div class="kpi-v">5</div>
+        <div class="kpi-d dn">↑ +2 vs last week</div>
+        <div class="kpi-s">$124K at risk</div>
+      </div>
+      <div class="kpi" style="--ka:var(--purple);--kc:var(--purple)">
+        <div class="kpi-l">Avg Fulfillment</div>
+        <div class="kpi-v">81%</div>
+        <div class="kpi-d up">↑ 3.2pt this month</div>
+        <div class="kpi-s">Qty received vs ordered</div>
+      </div>
+      <div class="kpi" style="--ka:var(--teal)">
+        <div class="kpi-l">3W+ Match Rate</div>
+        <div class="kpi-v">67%</div>
+        <div class="kpi-d up">↑ 4.1pt vs last month</div>
+        <div class="kpi-s">PO + Inv + GRN confirmed</div>
+      </div>
+      <div class="kpi" style="--ka:var(--gold-dim)">
+        <div class="kpi-l">EDI POs</div>
+        <div class="kpi-v">11</div>
+        <div class="kpi-d neu">3 trading partners</div>
+        <div class="kpi-s">Auto-ingested 850s</div>
+      </div>
+    </div>
+
+    <!-- CHART SECTION -->
+    <div class="charts-section">
+      <div class="charts-toggle-bar">
+        <span class="ct-label">Analytics &amp; Matching Overview</span>
+        <span class="ct-sub">— click any chart panel to collapse individually</span>
+        <button class="show-hide-btn" id="masterToggle" onclick="toggleAllCharts()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Hide charts
+        </button>
+      </div>
+      <div class="charts-grid" id="chartsGrid">
+
+        <!-- Chart 1: Matching Coverage -->
+        <div class="chart-panel">
+          <div class="chart-ph">
+            <div><div class="chart-pt">Matching Coverage</div><div class="chart-ps">2W / 3W / 4W split</div></div>
+            <button class="chart-collapse-btn" onclick="toggleChart('mc')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="chart-body" id="mc">
+            <canvas id="matchChart" height="130"></canvas>
+            <div class="chart-leg">
+              <div class="leg-item"><div class="leg-dot" style="background:#3b82f6"></div>2-Way (18)</div>
+              <div class="leg-item"><div class="leg-dot" style="background:#10b981"></div>3-Way (21)</div>
+              <div class="leg-item"><div class="leg-dot" style="background:#8b5cf6"></div>4-Way (8)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 2: PO Status -->
+        <div class="chart-panel">
+          <div class="chart-ph">
+            <div><div class="chart-pt">PO Status</div><div class="chart-ps">By fulfillment stage</div></div>
+            <button class="chart-collapse-btn" onclick="toggleChart('ps')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="chart-body" id="ps">
+            <canvas id="statusChart" height="130"></canvas>
+            <div class="chart-leg">
+              <div class="leg-item"><div class="leg-dot" style="background:#10b981"></div>Matched (28)</div>
+              <div class="leg-item"><div class="leg-dot" style="background:#f59e0b"></div>Partial (14)</div>
+              <div class="leg-item"><div class="leg-dot" style="background:#ef4444"></div>Exception (5)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 3: Invoiced vs PO Value -->
+        <div class="chart-panel">
+          <div class="chart-ph">
+            <div><div class="chart-pt">Invoiced vs PO Value</div><div class="chart-ps">By vendor · $M</div></div>
+            <button class="chart-collapse-btn" onclick="toggleChart('iv')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="chart-body" id="iv">
+            <canvas id="invoicedChart" height="130"></canvas>
+            <div class="chart-leg">
+              <div class="leg-item"><div class="leg-dot" style="background:rgba(6,28,57,.7)"></div>PO Value</div>
+              <div class="leg-item"><div class="leg-dot" style="background:#FFC000"></div>Invoiced</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 4: PO Aging -->
+        <div class="chart-panel">
+          <div class="chart-ph">
+            <div><div class="chart-pt">PO Age Distribution</div><div class="chart-ps">Days since issue</div></div>
+            <button class="chart-collapse-btn" onclick="toggleChart('pa')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="chart-body" id="pa">
+            <canvas id="agingChart" height="130"></canvas>
+            <div class="chart-leg">
+              <div class="leg-item"><div class="leg-dot" style="background:#10b981"></div>0–30d</div>
+              <div class="leg-item"><div class="leg-dot" style="background:#f59e0b"></div>31–60d</div>
+              <div class="leg-item"><div class="leg-dot" style="background:#ef4444"></div>60d+</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <span class="fb-label">Match</span>
+      <div class="filter-chip active" onclick="setFilter('match','all',this)">All</div>
+      <div class="filter-chip" onclick="setFilter('match','2W',this)">2-Way</div>
+      <div class="filter-chip" onclick="setFilter('match','3W',this)">3-Way</div>
+      <div class="filter-chip" onclick="setFilter('match','4W',this)">4-Way</div>
+      <div class="fb-div"></div>
+      <span class="fb-label">Status</span>
+      <div class="filter-chip active" onclick="setFilter('status','all',this)" data-group="status">All</div>
+      <div class="filter-chip" onclick="setFilter('status','open',this)" data-group="status">Open</div>
+      <div class="filter-chip" onclick="setFilter('status','partial',this)" data-group="status">Partial</div>
+      <div class="filter-chip" onclick="setFilter('status','matched',this)" data-group="status">Matched</div>
+      <div class="filter-chip" onclick="setFilter('status','exception',this)" data-group="status">Exception</div>
+      <div class="fb-div"></div>
+      <div class="fb-search">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke-width="1.5"/></svg>
+        <input type="text" placeholder="Search POs…" oninput="filterTable()">
+      </div>
+      <div class="ml-auto" style="display:flex;gap:6px">
+        <button class="btn-sm"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="1.5"/></svg>Export</button>
+        <button class="btn-sm btn-navy" onclick="window.location.href='dokrunch-dashboard.html'"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-width="1.5"/></svg>Invoice Dashboard ↗</button>
+      </div>
+    </div>
+
+    <!-- PO TABLE -->
+    <div class="table-panel">
+      <div class="table-hdr-bar">
+        <div>
+          <div class="th-title">Purchase Orders</div>
+          <div class="th-sub">PO is the anchor — all 2W / 3W / 4W matching originates here</div>
+        </div>
+        <div class="sor-badges" style="margin-left:auto">
+          <span class="sor-badge sb-oracle">Oracle</span>
+          <span class="sor-badge sb-sap">SAP</span>
+          <span class="sor-badge sb-coupa">Coupa</span>
+          <span class="sor-badge sb-ns">NetSuite</span>
+          <span class="sor-badge sb-edi">EDI 850</span>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="po-table">
+          <thead>
+            <tr>
+              <th style="width:28px"></th>
+              <th style="min-width:140px">PO Number</th>
+              <th style="min-width:180px">Vendor</th>
+              <th style="min-width:72px">Issue Date</th>
+              <th class="r" style="min-width:90px">PO Value</th>
+              <th style="min-width:120px">Invoiced %</th>
+              <th style="min-width:110px">GRN Received</th>
+              <th class="c" style="min-width:86px">Match Type</th>
+              <th class="c" style="min-width:130px">Linked Docs</th>
+              <th class="c" style="min-width:84px">Fulfill.</th>
+              <th class="c" style="min-width:80px">Age</th>
+              <th class="c" style="min-width:82px">Status</th>
+              <th class="c" style="min-width:96px">Source</th>
+              <th class="c" style="min-width:100px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="po-tbody"></tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <span class="tf-count">Showing <strong id="row-count">0</strong> of <strong>47</strong> purchase orders</span>
+        <div class="ml-auto" style="display:flex;gap:6px;align-items:center">
+          <span style="font-size:10px;color:var(--text-3)">
+            <span style="color:var(--green);font-weight:600">$1.87M</span> cleared &nbsp;·&nbsp;
+            <span style="color:var(--amber);font-weight:600">$1.74M</span> in flight &nbsp;·&nbsp;
+            <span style="color:var(--red);font-weight:600">$124K</span> at risk
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── PO DATA ──
+var POS=[
+  // COASTAL MARINE SUPPLY CO. — $847,250 total, 18 invoices
+  {id:'PO-SLX-2024-1203',vendor:'Coastal Marine Supply Co.',vid:'CM',vc:'#185FA5',
+   date:'Dec 01',poVal:52400,invoiced:90,grn:0,match:'2W',status:'exception',age:24,
+   src:['Oracle'],fulfill:78,
+   invoices:[{n:'CMS-2024-8847',t:'DEMURRAGE',amt:47325,st:'Pending',due:'Jan 14'}],
+   grns:[],bols:[{n:'BOL-2024-4421'}],pods:[],edis:[]},
+  {id:'PO-SLX-2024-1198',vendor:'Coastal Marine Supply Co.',vid:'CM',vc:'#185FA5',
+   date:'Nov 20',poVal:38800,invoiced:84,grn:100,match:'3W',status:'matched',age:35,
+   src:['Oracle'],fulfill:84,
+   invoices:[{n:'CMS-2024-8823',t:'DETENTION',amt:32450,st:'Processed',due:'Jan 07'}],
+   grns:[{n:'GRN-2024-3891'}],bols:[{n:'BOL-2024-4390'}],pods:[],edis:[]},
+  {id:'PO-SLX-2024-1187',vendor:'Coastal Marine Supply Co.',vid:'CM',vc:'#185FA5',
+   date:'Nov 08',poVal:22600,invoiced:84,grn:100,match:'3W',status:'matched',age:47,
+   src:['SAP'],fulfill:92,
+   invoices:[{n:'CMS-2024-8801',t:'STORAGE',amt:18900,st:'Processed',due:'Jan 02'}],
+   grns:[{n:'GRN-2024-3844'}],bols:[{n:'BOL-2024-4312'}],pods:[{n:'POD-2024-2891'}],edis:[]},
+  {id:'PO-SLX-2024-1172',vendor:'Coastal Marine Supply Co.',vid:'CM',vc:'#185FA5',
+   date:'Oct 28',poVal:64900,invoiced:87,grn:100,match:'4W',status:'matched',age:58,
+   src:['Oracle'],fulfill:100,
+   invoices:[{n:'CMS-2024-8789',t:'THC',amt:56750,st:'Processed',due:'Dec 28'},{n:'CMS-2024-8801',t:'STORAGE',amt:18900,st:'Processed',due:'Jan 02'}],
+   grns:[{n:'GRN-2024-3790'},{n:'GRN-2024-3791'}],bols:[{n:'BOL-2024-4280'}],pods:[{n:'POD-2024-2840'}],edis:[]},
+  {id:'PO-SLX-2024-1155',vendor:'Coastal Marine Supply Co.',vid:'CM',vc:'#185FA5',
+   date:'Oct 10',poVal:48750,invoiced:100,grn:100,match:'3W',status:'closed',age:75,
+   src:['SAP'],fulfill:100,
+   invoices:[{n:'CMS-2024-8740',t:'FREIGHT',amt:48750,st:'Processed',due:'Dec 10'}],
+   grns:[{n:'GRN-2024-3720'}],bols:[{n:'BOL-2024-4201'}],pods:[{n:'POD-2024-2780'}],edis:[]},
+
+  // PACIFIC LOGISTICS INC. — $1,124,800 total, 24 invoices
+  {id:'PO-SLX-2024-1241',vendor:'Pacific Logistics Inc.',vid:'PL',vc:'#0F6E56',
+   date:'Dec 10',poVal:89400,invoiced:62,grn:80,match:'3W',status:'partial',age:15,
+   src:['Oracle','Coupa'],fulfill:94,
+   invoices:[{n:'PLI-2024-0891',t:'FREIGHT',amt:55200,st:'Processed',due:'Jan 19'},{n:'PLI-2024-0892',t:'THC',amt:18200,st:'Pending',due:'Jan 25'}],
+   grns:[{n:'GRN-2024-4012'}],bols:[{n:'BOL-2024-4510'},{n:'BOL-2024-4511'}],pods:[{n:'POD-2024-3001'}],edis:[]},
+  {id:'PO-SLX-2024-1229',vendor:'Pacific Logistics Inc.',vid:'PL',vc:'#0F6E56',
+   date:'Nov 28',poVal:124600,invoiced:95,grn:100,match:'4W',status:'matched',age:27,
+   src:['Oracle'],fulfill:97,
+   invoices:[{n:'PLI-2024-0877',t:'DEMURRAGE',amt:98400,st:'Processed',due:'Jan 02'},{n:'PLI-2024-0878',t:'DETENTION',amt:20000,st:'Processed',due:'Jan 02'}],
+   grns:[{n:'GRN-2024-3960'},{n:'GRN-2024-3961'}],bols:[{n:'BOL-2024-4470'}],pods:[{n:'POD-2024-2970'}],edis:[]},
+  {id:'PO-SLX-2024-1211',vendor:'Pacific Logistics Inc.',vid:'PL',vc:'#0F6E56',
+   date:'Nov 15',poVal:76800,invoiced:100,grn:100,match:'4W',status:'matched',age:40,
+   src:['Coupa'],fulfill:100,
+   invoices:[{n:'PLI-2024-0860',t:'FREIGHT',amt:76800,st:'Processed',due:'Dec 15'}],
+   grns:[{n:'GRN-2024-3890'}],bols:[{n:'BOL-2024-4420'}],pods:[{n:'POD-2024-2920'}],edis:[]},
+  {id:'PO-SLX-2024-1188',vendor:'Pacific Logistics Inc.',vid:'PL',vc:'#0F6E56',
+   date:'Nov 02',poVal:145200,invoiced:88,grn:90,match:'3W',status:'partial',age:53,
+   src:['Oracle','Coupa'],fulfill:88,
+   invoices:[{n:'PLI-2024-0844',t:'FREIGHT',amt:88000,st:'Processed',due:'Dec 02'},{n:'PLI-2024-0845',t:'STORAGE',amt:39600,st:'Pending',due:'Dec 15'}],
+   grns:[{n:'GRN-2024-3821'},{n:'GRN-2024-3822'}],bols:[{n:'BOL-2024-4360'}],pods:[],edis:[]},
+
+  // HARBOR SERVICES LTD. — $235,200 total, 15 invoices — HITL / PENDING
+  {id:'PO-SLX-2024-1244',vendor:'Harbor Services Ltd.',vid:'HS',vc:'#BA7517',
+   date:'Dec 12',poVal:28400,invoiced:0,grn:0,match:'2W',status:'open',age:13,
+   src:['NetSuite'],fulfill:61,
+   invoices:[],grns:[],bols:[{n:'BOL-2024-4522'}],pods:[],edis:[]},
+  {id:'PO-SLX-2024-1219',vendor:'Harbor Services Ltd.',vid:'HS',vc:'#BA7517',
+   date:'Nov 22',poVal:52800,invoiced:40,grn:0,match:'2W',status:'exception',age:33,
+   src:['NetSuite'],fulfill:61,
+   invoices:[{n:'HS-2024-1104',t:'STORAGE',amt:21100,st:'Pending',due:'Jan 06'}],
+   grns:[],bols:[{n:'BOL-2024-4451'}],pods:[],edis:[]},
+  {id:'PO-SLX-2024-1196',vendor:'Harbor Services Ltd.',vid:'HS',vc:'#BA7517',
+   date:'Nov 06',poVal:48900,invoiced:100,grn:60,match:'2W',status:'partial',age:49,
+   src:['NetSuite'],fulfill:72,
+   invoices:[{n:'HS-2024-1091',t:'FREIGHT',amt:48900,st:'Processed',due:'Dec 06'}],
+   grns:[{n:'GRN-2024-3841'}],bols:[{n:'BOL-2024-4311'}],pods:[],edis:[]},
+
+  // GLOBAL FREIGHT SOLUTIONS — $456,750 total, 12 invoices — CLEAN
+  {id:'PO-SLX-2024-1238',vendor:'Global Freight Solutions',vid:'GF',vc:'#534AB7',
+   date:'Dec 08',poVal:68200,invoiced:100,grn:100,match:'4W',status:'matched',age:17,
+   src:['Oracle','SAP'],fulfill:100,
+   invoices:[{n:'GFS-2024-1102',t:'FREIGHT',amt:68200,st:'Processed',due:'Jan 07'}],
+   grns:[{n:'GRN-2024-3991'}],bols:[{n:'BOL-2024-4498'}],pods:[{n:'POD-2024-2991'}],edis:[]},
+  {id:'PO-SLX-2024-1224',vendor:'Global Freight Solutions',vid:'GF',vc:'#534AB7',
+   date:'Nov 25',poVal:112400,invoiced:100,grn:100,match:'4W',status:'closed',age:30,
+   src:['Oracle'],fulfill:100,
+   invoices:[{n:'GFS-2024-1089',t:'FREIGHT',amt:82400,st:'Processed',due:'Dec 25'},{n:'GFS-2024-1090',t:'THC',amt:30000,st:'Processed',due:'Dec 25'}],
+   grns:[{n:'GRN-2024-3940'},{n:'GRN-2024-3941'}],bols:[{n:'BOL-2024-4458'}],pods:[{n:'POD-2024-2958'}],edis:[]},
+  {id:'PO-SLX-2024-1200',vendor:'Global Freight Solutions',vid:'GF',vc:'#534AB7',
+   date:'Nov 10',poVal:88600,invoiced:100,grn:100,match:'3W',status:'closed',age:45,
+   src:['SAP'],fulfill:100,
+   invoices:[{n:'GFS-2024-1072',t:'FREIGHT',amt:88600,st:'Processed',due:'Dec 10'}],
+   grns:[{n:'GRN-2024-3862'}],bols:[{n:'BOL-2024-4330'}],pods:[{n:'POD-2024-2862'}],edis:[]},
+
+  // APEX CONTAINER SERVICES — $892,400 total, 21 invoices
+  {id:'PO-SLX-2024-1246',vendor:'Apex Container Services',vid:'AC',vc:'#065f46',
+   date:'Dec 14',poVal:94800,invoiced:45,grn:50,match:'3W',status:'partial',age:11,
+   src:['Coupa','EDI'],fulfill:88,
+   invoices:[{n:'ACS-2024-2201',t:'FREIGHT',amt:42100,st:'Pending',due:'Jan 20'}],
+   grns:[{n:'GRN-2024-4022'}],bols:[{n:'BOL-2024-4532'}],pods:[],edis:[{n:'EDI-850-2024-0441'}]},
+  {id:'PO-SLX-2024-1232',vendor:'Apex Container Services',vid:'AC',vc:'#065f46',
+   date:'Dec 03',poVal:148200,invoiced:100,grn:100,match:'4W',status:'matched',age:22,
+   src:['Coupa'],fulfill:100,
+   invoices:[{n:'ACS-2024-2188',t:'FREIGHT',amt:102400,st:'Processed',due:'Jan 02'},{n:'ACS-2024-2189',t:'DETENTION',amt:45800,st:'Processed',due:'Jan 02'}],
+   grns:[{n:'GRN-2024-3971'},{n:'GRN-2024-3972'}],bols:[{n:'BOL-2024-4480'}],pods:[{n:'POD-2024-2981'}],edis:[{n:'EDI-850-2024-0438'}]},
+  {id:'PO-SLX-2024-1215',vendor:'Apex Container Services',vid:'AC',vc:'#065f46',
+   date:'Nov 18',poVal:76400,invoiced:100,grn:100,match:'3W',status:'closed',age:37,
+   src:['EDI'],fulfill:95,
+   invoices:[{n:'ACS-2024-2170',t:'THC',amt:38900,st:'Processed',due:'Dec 18'},{n:'ACS-2024-2171',t:'STORAGE',amt:37500,st:'Processed',due:'Dec 18'}],
+   grns:[{n:'GRN-2024-3904'}],bols:[{n:'BOL-2024-4432'}],pods:[{n:'POD-2024-2932'}],edis:[{n:'EDI-850-2024-0419'}]},
+
+  // WEST COAST TERMINAL OPERATIONS — $178,950 total, 9 invoices — EDI only
+  {id:'PO-SLX-2024-1249',vendor:'West Coast Terminal Operations',vid:'WC',vc:'#993C1D',
+   date:'Dec 18',poVal:24800,invoiced:0,grn:0,match:'2W',status:'open',age:7,
+   src:['EDI'],fulfill:55,
+   invoices:[],grns:[],bols:[],pods:[],edis:[{n:'EDI-850-2024-0445'}]},
+  {id:'PO-SLX-2024-1236',vendor:'West Coast Terminal Operations',vid:'WC',vc:'#993C1D',
+   date:'Dec 05',poVal:42100,invoiced:74,grn:0,match:'2W',status:'partial',age:20,
+   src:['EDI'],fulfill:55,
+   invoices:[{n:'WCT-2024-0891',t:'DEMURRAGE',amt:31200,st:'Pending',due:'Jan 19'}],
+   grns:[],bols:[{n:'BOL-2024-4490'}],pods:[],edis:[{n:'EDI-850-2024-0436'},{n:'EDI-810-2024-0891'}]},
+  {id:'PO-SLX-2024-1218',vendor:'West Coast Terminal Operations',vid:'WC',vc:'#993C1D',
+   date:'Nov 20',poVal:58200,invoiced:100,grn:0,match:'2W',status:'matched',age:35,
+   src:['EDI'],fulfill:68,
+   invoices:[{n:'WCT-2024-0874',t:'PORT CHG',amt:58200,st:'Processed',due:'Dec 20'}],
+   grns:[],bols:[{n:'BOL-2024-4448'}],pods:[],edis:[{n:'EDI-850-2024-0411'},{n:'EDI-810-2024-0874'}]},
+];
+
+// ── FILTERS ──
+var activeFilters={match:'all',status:'all'};
+var expandedRows={};
+
+function setFilter(type,val,el){
+  activeFilters[type]=val;
+  var grp=el.dataset.group||type;
+  var chips=el.closest('.filter-bar').querySelectorAll('[onclick*="setFilter(\''+type+'\'"]');
+  chips.forEach(function(c){c.classList.remove('active')});
+  el.classList.add('active');
+  renderTable();
+}
+
+function filterTable(){renderTable();}
+
+function passes(po){
+  var q=(document.getElementById('globalSearch')||{value:''}).value.toLowerCase();
+  if(q&&!(po.id.toLowerCase().includes(q)||po.vendor.toLowerCase().includes(q)))return false;
+  if(activeFilters.match!=='all'&&po.match!==activeFilters.match)return false;
+  if(activeFilters.status!=='all'&&po.status!==activeFilters.status)return false;
+  return true;
+}
+
+// ── RENDER HELPERS ──
+function matchBadge(m){
+  var cls={2:'m-2w',3:'m-3w',4:'m-4w'}[m.charAt(0)]||'m-na';
+  return '<span class="match-badge '+cls+'">'+m+'</span>';
+}
+function statusBadge(s){
+  var map={open:'s-open Open',partial:'s-partial Partial',matched:'s-matched Matched',closed:'s-closed Closed',exception:'s-exception Exception',hitl:'s-hitl HITL'};
+  var parts=(map[s]||'s-open '+s).split(' ');
+  return '<span class="status-badge '+parts[0]+'">'+parts.slice(1).join(' ')+'</span>';
+}
+function progressBar(pct,color){
+  var c=color||(pct>=90?'var(--green)':pct>=60?'var(--amber)':'var(--red)');
+  return '<div class="prog-wrap"><div class="prog-label"><span>'+pct+'% invoiced</span></div>'+
+    '<div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%;background:'+c+'"></div></div></div>';
+}
+function grnBar(pct){
+  if(pct===0)return '<span style="font-size:10px;color:var(--text-4)">No GRN received</span>';
+  var c=pct>=100?'var(--green)':pct>=60?'var(--amber)':'var(--red)';
+  return '<div class="prog-wrap"><div class="prog-label"><span>'+pct+'% received</span></div>'+
+    '<div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%;background:'+c+'"></div></div></div>';
+}
+function miniDonut(pct){
+  var r=10,cx=12,cy=12,circ=2*Math.PI*r,fill=circ*(pct/100);
+  var c=pct>=90?'var(--green)':pct>=70?'var(--amber)':'var(--red)';
+  return '<svg width="24" height="24" viewBox="0 0 24 24">'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--border)" stroke-width="3"/>'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="3" stroke-dasharray="'+fill+' '+circ+'" stroke-dashoffset="'+(circ/4)+'" stroke-linecap="round"/>'+
+  '</svg>';
+}
+function docPills(po){
+  var out='<div class="doc-pills">';
+  if(po.invoices.length>0)out+='<span class="doc-pill dp-inv" data-tip="'+po.invoices.length+' invoice(s)">INV×'+po.invoices.length+'</span>';
+  else out+='<span class="doc-pill dp-miss">INV</span>';
+  if(po.grns.length>0)out+='<span class="doc-pill dp-grn" data-tip="'+po.grns.length+' GRN(s)">GRN×'+po.grns.length+'</span>';
+  else out+='<span class="doc-pill dp-miss">GRN</span>';
+  if(po.bols.length>0)out+='<span class="doc-pill dp-bol" data-tip="'+po.bols.length+' BOL(s)">BOL×'+po.bols.length+'</span>';
+  if(po.pods.length>0)out+='<span class="doc-pill dp-pod" data-tip="'+po.pods.length+' POD(s)">POD×'+po.pods.length+'</span>';
+  if(po.edis.length>0)out+='<span class="doc-pill dp-edi" data-tip="EDI 850/810">EDI×'+po.edis.length+'</span>';
+  out+='</div>';return out;
+}
+function srcBadges(srcs){
+  return srcs.map(function(s){
+    var c={Oracle:'sb-oracle',SAP:'sb-sap',Coupa:'sb-coupa',NetSuite:'sb-ns',EDI:'sb-edi'}[s]||'sb-ns';
+    return '<span class="sor-badge '+c+'" style="font-size:8.5px;padding:1px 5px">'+s+'</span>';
+  }).join('');
+}
+function ageDot(age){
+  return '<span style="font-family:\'DM Mono\',monospace;font-size:11px;font-weight:500;color:'+(age>60?'var(--red)':age>30?'var(--amber)':'var(--text-2)')+'">'+age+'d</span>';
+}
+
+// ── DETAIL ROW ──
+function detailHTML(po){
+  var mw=po.match.charAt(0)==='2'?2:po.match.charAt(0)==='3'?3:4;
+  var steps=[
+    {lbl:'PO',done:true,key:'po'},
+    {lbl:'Invoice',done:po.invoices.length>0,key:'inv'},
+    {lbl:'GRN',done:po.grns.length>0,key:'grn'},
+    {lbl:'BOL',done:po.bols.length>0,key:'bol'},
+    {lbl:'POD',done:po.pods.length>0,key:'pod'}
+  ];
+  // Match timeline
+  var tl='<div class="match-timeline">';
+  steps.forEach(function(st,i){
+    var nc=st.done?'node-done':(i<mw?'node-active':'node-miss');
+    tl+='<div class="mt-step"><div class="mt-node '+nc+'">'+(st.done?'✓':'○')+'</div><div class="mt-label">'+st.lbl+'</div></div>';
+    if(i<steps.length-1){
+      var lc=steps[i+1].done&&st.done?'line-done':i<mw-1?'line-active':'line-miss';
+      tl+='<div class="mt-line '+lc+'"></div>';
+    }
+  });
+  tl+='</div>';
+
+  // Invoices col
+  var invCol='<div class="detail-col"><div class="detail-col-title">'+
+    '<div class="doc-pill dp-inv" style="font-size:9px">Invoices</div>'+
+    '<span class="cnt" style="background:#eff6ff;color:#1e40af">'+po.invoices.length+'</span>'+
+    '<a class="di-link" style="margin-left:auto;font-size:10px" onclick="window.location.href=\'dokrunch-dashboard.html\'">View all ↗</a></div>';
+  if(po.invoices.length===0){invCol+='<div style="font-size:10.5px;color:var(--text-4);padding:8px 0;text-align:center">No invoices yet</div>';}
+  else{invCol+=po.invoices.map(function(inv){
+    var sc=inv.st==='Processed'?'#10b981':inv.st==='Pending'?'#f59e0b':'#ef4444';
+    return '<div class="di-row"><div><div class="di-link-doc" onclick="openDocModal(\'INV\',\''+inv.n+'\',\''+po.id+'\')">'+inv.n+'</div><div style="font-size:9px;color:var(--text-3)">'+inv.t+' · Due '+inv.due+'</div></div>'+
+      '<span class="di-status" style="background:'+sc+'20;color:'+sc+'">'+inv.st+'</span>'+
+      '<span class="di-amt">$'+inv.amt.toLocaleString()+'</span></div>';
+  }).join('');}
+  invCol+='</div>';
+
+  // GRN / BOL / POD col
+  var docsCol='<div class="detail-col"><div class="detail-col-title">Receipts &amp; Logistics</div>';
+  if(po.grns.length>0){po.grns.forEach(function(g){docsCol+='<div class="di-row"><span class="doc-pill dp-grn">GRN</span><span class="di-link-doc" onclick="openDocModal(\'GRN\',\''+g.n+'\',\''+po.id+'\')">' +g.n+'</span></div>';});}
+  else{docsCol+='<div class="di-row"><span class="doc-pill dp-miss">GRN</span><span style="font-size:10px;color:var(--text-4)">Not received</span></div>';}
+  if(po.bols.length>0){po.bols.forEach(function(b){docsCol+='<div class="di-row"><span class="doc-pill dp-bol">BOL</span><span class="di-link-doc" onclick="openDocModal(\'BOL\',\''+b.n+'\',\''+po.id+'\')">' +b.n+'</span></div>';});}
+  if(po.pods.length>0){po.pods.forEach(function(p){docsCol+='<div class="di-row"><span class="doc-pill dp-pod">POD</span><span class="di-link-doc" onclick="openDocModal(\'POD\',\''+p.n+'\',\''+po.id+'\')">' +p.n+'</span></div>';});}
+  if(po.edis.length>0){po.edis.forEach(function(e){docsCol+='<div class="di-row"><span class="doc-pill dp-edi">EDI</span><span class="di-link-doc" onclick="openDocModal(\'EDI\',\''+e.n+'\',\''+po.id+'\')">' +e.n+'</span></div>';});}
+  docsCol+='</div>';
+
+  // Matching status col
+  var mCol='<div class="detail-col"><div class="detail-col-title">Matching Status</div>'+tl+
+    '<div class="detail-foot" style="margin-top:10px">'+
+      '<div class="detail-kpi"><div class="dkpi-v">'+po.match+'</div><div class="dkpi-l">Match type</div></div>'+
+      '<div class="detail-kpi"><div class="dkpi-v" style="color:'+(po.fulfill>=90?'var(--green)':po.fulfill>=70?'var(--amber)':'var(--red)')+'">'+po.fulfill+'%</div><div class="dkpi-l">Fulfillment</div></div>'+
+      '<div class="detail-kpi"><div class="dkpi-v">'+po.age+'d</div><div class="dkpi-l">PO age</div></div>'+
+    '</div></div>';
+
+  return '<td colspan="14">'+
+    '<div class="detail-inner">'+
+      '<div class="detail-grid">'+invCol+docsCol+mCol+'</div>'+
+    '</div>'+
+  '</td>';
+}
+
+// ── MAIN RENDER ──
+function renderTable(){
+  var tbody=document.getElementById('po-tbody');
+  var filtered=POS.filter(passes);
+  document.getElementById('row-count').textContent=filtered.length;
+  tbody.innerHTML='';
+  filtered.forEach(function(po){
+    var mainTr=document.createElement('tr');
+    mainTr.id='tr-'+po.id.replace(/[^a-z0-9]/gi,'-');
+    if(expandedRows[po.id])mainTr.classList.add('expanded');
+    mainTr.innerHTML=
+      '<td><div class="tc tc-mid tc-c">'+
+        '<button class="expand-btn'+(expandedRows[po.id]?' open':'')+'" id="eb-'+po.id.replace(/[^a-z0-9]/gi,'-')+'" onclick="toggleRow(\''+po.id.replace(/'/g,'\\\'')+'\')" title="Expand">'+
+          '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>'+
+        '</button>'+
+      '</div></td>'+
+      '<td><div class="tc" style="flex-direction:column;justify-content:center;padding-top:12px">'+
+        '<span class="po-num po-num-link" onclick="openPOModal(\''+po.id.replace(/'/g,"\\'")+'\')" title="Drill down into '+po.id+'">'+po.id+'</span>'+
+        '<span style="font-size:9.5px;color:var(--text-3);margin-top:2px">Issued '+po.date+'</span>'+
+      '</div></td>'+
+      '<td><div class="tc tc-mid">'+
+        '<div class="vendor-av" style="background:'+po.vc+'">'+po.vid+'</div>'+
+        '<div><div class="po-vname">'+po.vendor+'</div></div>'+
+      '</div></td>'+
+      '<td><div class="tc tc-mid"><span style="font-size:11px;color:var(--text-2)">'+po.date+'</span></div></td>'+
+      '<td><div class="tc tc-r tc-mid"><span class="mono" style="font-weight:600;font-size:12px">$'+po.poVal.toLocaleString()+'</span></div></td>'+
+      '<td><div class="tc tc-mid" style="padding-right:10px;min-width:110px">'+progressBar(po.invoiced)+'</div></td>'+
+      '<td><div class="tc tc-mid" style="padding-right:10px;min-width:100px">'+grnBar(po.grn)+'</div></td>'+
+      '<td><div class="tc tc-mid tc-c">'+matchBadge(po.match)+'</div></td>'+
+      '<td><div class="tc tc-mid tc-c">'+docPills(po)+'</div></td>'+
+      '<td><div class="tc tc-mid tc-c"><div class="donut-wrap">'+miniDonut(po.fulfill)+'<span class="donut-pct" style="color:'+(po.fulfill>=90?'var(--green)':po.fulfill>=70?'var(--amber)':'var(--red)')+'">'+po.fulfill+'%</span></div></div></td>'+
+      '<td><div class="tc tc-mid tc-c">'+ageDot(po.age)+'</div></td>'+
+      '<td><div class="tc tc-mid tc-c">'+statusBadge(po.status)+'</div></td>'+
+      '<td><div class="tc tc-mid tc-c"><div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:center">'+srcBadges(po.src)+'</div></div></td>'+
+      '<td><div class="tc tc-mid tc-c">'+
+        '<div class="act-row">'+
+          '<button class="act-btn" title="View invoices" onclick="window.location.href=\'dokrunch-dashboard.html\'"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-width="1.5"/></svg></button>'+
+          '<button class="act-btn gold" title="Upload docs" onclick="alert(\'Upload documents for '+po.id+'\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-width="1.5"/></svg></button>'+
+          '<button class="act-btn grn" title="Run matching" onclick="alert(\'Run '+po.match+' matching for '+po.id+'\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-width="1.5"/></svg></button>'+
+          '<button class="act-btn red" title="Flag exception" onclick="alert(\'Flag exception for '+po.id+'\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01M5.07 19H19a2 2 0 001.75-2.96L13.75 4a2 2 0 00-3.5 0L3.25 16A2 2 0 005.07 19z" stroke-width="1.5"/></svg></button>'+
+        '</div>'+
+      '</div></td>';
+    tbody.appendChild(mainTr);
+
+    if(expandedRows[po.id]){
+      var detTr=document.createElement('tr');
+      detTr.className='detail-row';
+      detTr.id='det-'+po.id.replace(/[^a-z0-9]/gi,'-');
+      detTr.innerHTML=detailHTML(po);
+      tbody.appendChild(detTr);
+    }
+  });
+}
+
+function toggleRow(id){
+  expandedRows[id]=!expandedRows[id];
+  renderTable();
+}
+
+// ── CHART COLLAPSE ──
+function toggleChart(id){
+  var body=document.getElementById(id);
+  var btn=body.previousElementSibling.querySelector('.chart-collapse-btn');
+  body.classList.toggle('hidden');
+  btn.querySelector('svg').style.transform=body.classList.contains('hidden')?'rotate(-90deg)':'';
+}
+
+var chartsVisible=true;
+function toggleAllCharts(){
+  chartsVisible=!chartsVisible;
+  var grid=document.getElementById('chartsGrid');
+  var btn=document.getElementById('masterToggle');
+  grid.classList.toggle('collapsed',!chartsVisible);
+  btn.innerHTML=(chartsVisible?
+    '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>Hide charts':
+    '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" stroke-width="1.5" stroke-linecap="round"/></svg>Show charts');
+}
+
+// ── CHARTS ──
+function initCharts(){
+  var defs={responsive:true,plugins:{legend:{display:false}},animation:{duration:500}};
+
+  // Matching Coverage donut
+  new Chart(document.getElementById('matchChart').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:['2-Way','3-Way','4-Way'],
+      datasets:[{data:[18,21,8],backgroundColor:['#3b82f6','#10b981','#8b5cf6'],borderWidth:0,hoverOffset:4}]},
+    options:Object.assign({},defs,{cutout:'68%'})
+  });
+
+  // PO Status donut
+  new Chart(document.getElementById('statusChart').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:['Matched/Closed','Partial','Exception'],
+      datasets:[{data:[28,14,5],backgroundColor:['#10b981','#f59e0b','#ef4444'],borderWidth:0,hoverOffset:4}]},
+    options:Object.assign({},defs,{cutout:'68%'})
+  });
+
+  // Invoiced vs PO Value bar
+  new Chart(document.getElementById('invoicedChart').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:['CM','PL','HS','GF','AC','WC'],
+      datasets:[
+        {label:'PO Value',data:[0.847,1.125,0.235,0.457,0.892,0.179],backgroundColor:'rgba(6,28,57,.18)',borderRadius:3,borderWidth:0},
+        {label:'Invoiced',data:[0.681,0.962,0.142,0.457,0.750,0.133],backgroundColor:'rgba(255,192,0,.75)',borderRadius:3,borderWidth:0}
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:10}}},
+        y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:function(v){return '$'+v.toFixed(2)+'M';},font:{size:10}}}
+      },animation:{duration:500}}
+  });
+
+  // Aging bar
+  new Chart(document.getElementById('agingChart').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:['CM','PL','HS','GF','AC','WC'],
+      datasets:[
+        {label:'0–30d',data:[3,3,1,2,2,1],backgroundColor:'rgba(16,185,129,.7)',borderRadius:3,stack:'a'},
+        {label:'31–60d',data:[1,1,2,1,1,1],backgroundColor:'rgba(245,158,11,.7)',borderRadius:3,stack:'a'},
+        {label:'60d+',data:[1,0,0,1,0,1],backgroundColor:'rgba(239,68,68,.7)',borderRadius:3,stack:'a'}
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:10}}},
+        y:{stacked:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{stepSize:1,font:{size:10}}}
+      },animation:{duration:500}}
+  });
+}
+
+// ── INIT ──
+renderTable();
+initCharts();
+
+// ── NAV INIT (sidenav-bar.js + topnav-bar.js) ──
+DoKrunchNav.init({
+  active: "po-dashboard",
+});
+DoKrunchTopNav.init({
+  title: "Purchase Order Dashboard",
+  crumbs: [{label:"Invoice Dashboard",href:"dokrunch-dashboard.html"},{label:"PO Dashboard"}],
+  search: "Search POs, vendors, amounts…",
+  sorBar: {
+    rightText: "47 POs tracked",
+    rightHighlight: "All systems operational",
+    rightColor: "green",
+  },
+});
+
+
+/* ══ PO DETAIL MODAL ══ */
+/* ══ PO DETAIL MODAL LOGIC ══════════════════════════════════ */
+var _poModalId = null;
+var _poZoom    = 78;
+
+/* ── open/close ── */
+function openPOModal(id) {
+  _poModalId = id;
+  _poZoom    = 78;
+  buildPOModal();
+  document.getElementById('po-modal-ov').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closePOModal() {
+  document.getElementById('po-modal-ov').classList.remove('open');
+  document.body.style.overflow = '';
+  _poModalId = null;
+}
+function navPO(dir) {
+  var ids = POS.map(function(p) { return p.id; });
+  var idx = ids.indexOf(_poModalId);
+  var next = (idx + dir + ids.length) % ids.length;
+  _poModalId = ids[next];
+  _poZoom    = 78;
+  buildPOModal();
+}
+function zoomDoc(dir) {
+  _poZoom = Math.max(40, Math.min(140, _poZoom + dir * 12));
+  document.getElementById('pm-zoom').textContent = _poZoom + '%';
+  var wrap = document.getElementById('pm-paper-wrap');
+  if (wrap) wrap.style.transform = 'scale(' + (_poZoom/78) + ')';
+  wrap.style.transformOrigin = 'top center';
+}
+
+/* ── chip selector ── */
+function buildChipStrip() {
+  var strip = document.getElementById('po-sel-strip');
+  strip.innerHTML = POS.map(function(p) {
+    var cls = p.id === _poModalId ? ' active' : '';
+    return '<div class="po-sel-chip' + cls + '" onclick="switchModalPO(\'' + p.id.replace(/'/g,"\\'") + '\')">' +
+      p.id.replace('PO-SLX-2024-','') + '</div>';
+  }).join('');
+}
+function switchModalPO(id) { _poModalId = id; _poZoom = 78; buildPOModal(); }
+
+/* ── main build ── */
+function buildPOModal() {
+  var po = POS.find(function(p){ return p.id === _poModalId; });
+  if (!po) return;
+  buildChipStrip();
+  buildModalHeader(po);
+  buildDocumentPanel(po);
+  buildFieldsPanel(po);
+}
+
+/* ── HEADER ── */
+function buildModalHeader(po) {
+  document.getElementById('pm-num').textContent = po.id;
+  document.getElementById('pm-fh-num').textContent = po.id;
+  document.getElementById('pm-src-text').textContent = po.src.join(' · ');
+
+  var mb = document.getElementById('pm-match-badge');
+  var matchColors = {'2W':'background:#eff6ff;color:#1e40af','3W':'background:#ecfdf5;color:#065f46','4W':'background:#f5f3ff;color:#5b21b6'};
+  mb.style.cssText = (matchColors[po.match] || 'background:#f1f5f9;color:#64748b') + ';font-size:9px;font-weight:700;padding:2px 8px;border-radius:4px';
+  mb.textContent   = po.match;
+
+  var sb = document.getElementById('pm-status-badge');
+  var stColors = {open:'background:#f1f5f9;color:#64748b',partial:'background:#fffbeb;color:#92400e',matched:'background:#ecfdf5;color:#065f46',closed:'background:#f0fdf4;color:#166534',exception:'background:#fef2f2;color:#991b1b'};
+  sb.style.cssText = (stColors[po.status] || 'background:#f1f5f9;color:#64748b') + ';font-size:9px;font-weight:700;padding:2px 8px;border-radius:4px;text-transform:capitalize';
+  sb.textContent   = po.status.charAt(0).toUpperCase() + po.status.slice(1);
+
+  document.getElementById('pm-fh-total').textContent = '$' + po.poVal.toLocaleString() + '.00';
+
+  var ageColor = po.age > 60 ? 'var(--red)' : po.age > 30 ? 'var(--amber)' : 'var(--green)';
+  document.getElementById('pm-fh-meta').innerHTML =
+    '<span><strong style="color:' + po.vc + '">' + po.vendor + '</strong></span>' +
+    '<span>Issued <span class="hi">' + po.date + '</span></span>' +
+    '<span>Age: <span class="hi" style="color:' + ageColor + '">' + po.age + 'd</span></span>';
+}
+
+/* ── DOCUMENT PANEL ── */
+function buildDocumentPanel(po) {
+  var wrap = document.getElementById('pm-paper-wrap');
+  wrap.style.transform = 'scale(' + (_poZoom/78) + ')';
+  wrap.style.transformOrigin = 'top center';
+
+  var statusColor = po.status === 'matched' || po.status === 'closed' ? '#ecfdf5 #065f46'
+    : po.status === 'exception' ? '#fef2f2 #991b1b'
+    : po.status === 'partial'   ? '#fffbeb #92400e'
+    : '#f1f5f9 #64748b';
+  var sc = statusColor.split(' ');
+
+  // Build line items for the PO
+  var lines = [];
+  po.invoices.forEach(function(inv) {
+    lines.push({desc: inv.t + ' charges — ' + inv.n, qty: 1, unit: inv.amt, total: inv.amt});
+  });
+  if (!lines.length) {
+    lines.push({desc: 'Services per contract — ' + po.id, qty: 1, unit: po.poVal, total: po.poVal});
+  }
+  var linesHTML = lines.map(function(l) {
+    return '<tr><td>' + l.desc + '</td><td class="r">' + l.qty + '</td>' +
+      '<td class="r">$' + l.unit.toLocaleString() + '</td>' +
+      '<td class="r">$' + l.total.toLocaleString() + '</td></tr>';
+  }).join('');
+
+  var docHTML =
+    '<div class="po-paper">' +
+      '<div class="po-wm">PURCHASE ORDER</div>' +
+      /* logo row */
+      '<div class="po-p-logo-row">' +
+        '<div style="display:flex;align-items:center;gap:10px">' +
+          '<div class="po-p-logo" style="background:' + po.vc + '">' + po.vid + '</div>' +
+          '<div>' +
+            '<div class="po-p-company">' + po.vendor + '</div>' +
+            '<div class="po-p-addr">Purchase Order — Sealogix LLC<br>' + po.date + ', 2024</div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="text-align:right">' +
+          '<div style="font-size:20px;font-weight:700;color:#0f172a;letter-spacing:-.5px">PURCHASE ORDER</div>' +
+          '<div style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;display:inline-block;margin-top:3px;background:' + sc[0] + ';color:' + sc[1] + '">' +
+            po.status.toUpperCase() +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      /* transaction section */
+      '<div style="margin-bottom:12px"><div class="po-p-sec-title">Transaction Overview</div>' +
+      '<div class="po-p-grid">' +
+        '<div class="po-p-field"><div class="po-p-lbl">PO Number</div><div class="po-p-val">' + po.id + '</div></div>' +
+        '<div class="po-p-field"><div class="po-p-lbl">Issue Date</div><div class="po-p-val">' + po.date + ' 2024</div></div>' +
+        '<div class="po-p-field"><div class="po-p-lbl">Vendor</div><div class="po-p-val" style="font-size:9.5px;font-family:DM Sans,sans-serif">' + po.vendor + '</div></div>' +
+        '<div class="po-p-field"><div class="po-p-lbl">Match Type</div><div class="po-p-val">' + po.match + ' Match</div></div>' +
+        '<div class="po-p-field"><div class="po-p-lbl">PO Value</div><div class="po-p-val po-p-val-hl" style="font-weight:600">$' + po.poVal.toLocaleString() + '</div></div>' +
+        '<div class="po-p-field"><div class="po-p-lbl">Source</div><div class="po-p-val" style="font-size:10px;font-family:DM Sans,sans-serif">' + po.src.join(' / ') + '</div></div>' +
+        '<div class="po-p-field"><div class="po-p-lbl">Payment Terms</div><div class="po-p-val">Net 30</div></div>' +
+        '<div class="po-p-field"><div class="po-p-lbl">Invoiced %</div><div class="po-p-val" style="color:' + (po.invoiced >= 90 ? '#10b981' : po.invoiced >= 60 ? '#f59e0b' : '#ef4444') + '">' + po.invoiced + '%</div></div>' +
+      '</div></div>' +
+      /* line items */
+      '<div class="po-p-sec-title">Line Items</div>' +
+      '<table class="po-line-tbl">' +
+        '<thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Unit Price</th><th class="r">Total</th></tr></thead>' +
+        '<tbody>' + linesHTML + '</tbody>' +
+      '</table>' +
+      '<div class="po-total-row"><span class="po-total-lbl">PO Total</span><span class="po-total-val">$' + po.poVal.toLocaleString() + '.00</span></div>' +
+      /* linked docs summary */
+      (po.status === 'exception' ?
+        '<div style="background:#fef2f2;border-left:3px solid #ef4444;border-radius:0 4px 4px 0;padding:6px 10px;margin-top:10px;font-size:8.5px;color:#991b1b;line-height:1.5">' +
+          '&#9888; DoKrunch flagged: Exception detected on this PO. Review required before payment.' +
+        '</div>' :
+        '<div class="po-p-terms">This purchase order is governed by the terms of the Master Service Agreement between Sealogix LLC and ' + po.vendor + '. ' +
+          'All invoices must reference this PO number. GRN confirmation required for 3W/4W matching.' +
+        '</div>'
+      ) +
+    '</div>';
+
+  wrap.innerHTML = docHTML;
+  document.getElementById('pm-extract-badge').textContent = po.status === 'open' ? 'Pending docs' : 'AI Extracted';
+  document.getElementById('pm-extract-badge').style.background = po.status === 'open' ? 'rgba(245,158,11,.12)' : 'rgba(255,192,0,.12)';
+}
+
+/* ── FIELDS PANEL ── */
+function buildFieldsPanel(po) {
+  // Chain
+  var chainEl = document.getElementById('pm-chain');
+  var chainDefs = [
+    {lbl:'PO',   state:'po-anchor', icon:'PO', id:po.id},
+    {lbl:'INV',  state: po.invoices.length ? 'has' : 'miss',  icon: po.invoices.length ? '✓' : '—'},
+    {lbl:'GRN',  state: po.grns.length     ? 'has' : (po.grn>0 ? 'warn' : 'miss'), icon: po.grns.length ? '✓' : '—'},
+    {lbl:'BOL',  state: po.bols.length     ? 'has' : 'miss',  icon: po.bols.length ? '✓' : '—'},
+    {lbl:'POD',  state: po.pods.length     ? 'has' : 'miss',  icon: po.pods.length ? '✓' : '—'},
+  ];
+  chainEl.innerHTML = chainDefs.map(function(c, i) {
+    var line = i < chainDefs.length - 1
+      ? '<div class="po-chain-line ' + (c.state === 'has' || c.state === 'po-anchor' ? 'has' : 'miss') + '"></div>' : '';
+    return '<div class="po-cn">' +
+        '<div class="po-cn-dot ' + c.state + '" title="' + c.lbl + (c.id ? ': ' + c.id : '') + '">' + c.icon + '</div>' +
+        '<div class="po-cn-lbl">' + c.lbl + '</div>' +
+      '</div>' + line;
+  }).join('');
+
+  // Exception / info banners
+  var banners = '';
+  if (po.status === 'exception') {
+    banners += '<div class="po-exc-banner po-exc-warn">' +
+      '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01M5.07 19H19a2 2 0 001.75-2.96L13.75 4a2 2 0 00-3.5 0L3.25 16A2 2 0 005.07 19z" stroke-width="1.5"/></svg>' +
+      '<div><strong>Exception on this PO</strong> — requires HITL review before payment can proceed.' +
+        '<a onclick="location.href=\'dokrunch-exception-queue.html\'" style="color:var(--red-dk);text-decoration:underline;cursor:pointer;margin-left:6px">View ↗</a></div>' +
+    '</div>';
+  }
+  if (po.grns.length === 0 && po.match !== '2W') {
+    banners += '<div class="po-exc-banner po-exc-info">' +
+      '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.5"/></svg>' +
+      '<span>GRN pending — needed for ' + po.match + ' match to complete</span>' +
+    '</div>';
+  }
+
+  // Sections
+  var sections = [];
+
+  // PO Details
+  sections.push({
+    title: 'PO Details', open: true,
+    rows: [
+      {l:'PO Number',   v:po.id,    cls:''},
+      {l:'Issue Date',  v:po.date + ' 2024', cls:''},
+      {l:'PO Value',    v:'$' + po.poVal.toLocaleString(), cls:'ok'},
+      {l:'Payment Terms', v:'Net 30', cls:''},
+      {l:'Match Type',  v:po.match, cls:''},
+      {l:'PO Age',      v:po.age + ' days', cls: po.age > 60 ? 'bad' : po.age > 30 ? 'warn' : 'ok'},
+      {l:'Invoiced %',  v:po.invoiced + '%', cls: po.invoiced >= 90 ? 'ok' : po.invoiced >= 60 ? 'warn' : 'bad'},
+      {l:'GRN Received',v:po.grn === 0 ? 'Not received' : po.grn + '%', cls: po.grn >= 100 ? 'ok' : po.grn > 0 ? 'warn' : 'bad'},
+      {l:'Fulfillment', v:po.fulfill + '%', cls: po.fulfill >= 90 ? 'ok' : po.fulfill >= 70 ? 'warn' : 'bad'},
+      {l:'Source',      v:po.src.join(', '), cls:''},
+    ]
+  });
+
+  // Vendor Info
+  sections.push({
+    title: 'Vendor', open: true,
+    rows: [
+      {l:'Vendor Name',   v:po.vendor, cls:''},
+      {l:'Vendor ID',     v:'VND-' + po.vid + '-001', cls:''},
+      {l:'Vendor Code',   v:po.vid, cls:''},
+      {l:'Payment Terms', v:'Net 30', cls:''},
+    ]
+  });
+
+  // Invoices
+  var invHTML = '';
+  if (po.invoices.length === 0) {
+    invHTML = '<div style="font-size:10.5px;color:var(--text-4);padding:8px 0;text-align:center">No invoices yet</div>';
+  } else {
+    var invTypeColors = {
+      DEMURRAGE:'#fef2f2 #991b1b', DETENTION:'#fffbeb #92400e',
+      FREIGHT:'#ecfdf5 #065f46', THC:'#eff6ff #1e40af',
+      STORAGE:'#f5f3ff #5b21b6', 'PORT CHG':'#f0fdf4 #166534'
+    };
+    invHTML = po.invoices.map(function(inv) {
+      var ic = (invTypeColors[inv.t] || '#f1f5f9 #64748b').split(' ');
+      var sc2 = inv.st === 'Processed' ? '#ecfdf5 #065f46' : '#fffbeb #92400e';
+      var sc2p = sc2.split(' ');
+      return '<div class="po-inv-row">' +
+        '<span class="po-inv-type" style="background:' + ic[0] + ';color:' + ic[1] + '">' + inv.t + '</span>' +
+        '<span class="po-inv-link" onclick="location.href=\'dokrunch-invoice-detail.html\'" title="Open ' + inv.n + '">' + inv.n + '</span>' +
+        '<span class="po-inv-amt">$' + inv.amt.toLocaleString() + '</span>' +
+        '<span class="po-inv-st" style="background:' + sc2p[0] + ';color:' + sc2p[1] + '">' + inv.st + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  // Receipts & Logistics
+  var rcpHTML = '';
+  var rcpDefs = [
+    {type:'GRN', items:po.grns, cls:'dp-grn'},
+    {type:'BOL', items:po.bols, cls:'dp-bol'},
+    {type:'POD', items:po.pods, cls:'dp-pod'},
+    {type:'EDI', items:po.edis, cls:'dp-edi'},
+  ];
+  rcpDefs.forEach(function(r) {
+    if (r.items.length) {
+      r.items.forEach(function(it) {
+        rcpHTML += '<div class="po-inv-row">' +
+          '<span class="doc-pill ' + r.cls + '" style="font-size:8.5px">' + r.type + '</span>' +
+          '<span style="font-family:DM Mono,monospace;font-size:10px;color:var(--text-1);flex:1">' + it.n + '</span>' +
+          '<span style="font-size:9px;color:var(--green);font-weight:600">Received ✓</span>' +
+        '</div>';
+      });
+    } else {
+      rcpHTML += '<div class="po-inv-row">' +
+        '<span class="doc-pill dp-miss" style="font-size:8.5px">' + r.type + '</span>' +
+        '<span style="font-size:10px;color:var(--text-4)">Not received</span>' +
+      '</div>';
+    }
+  });
+
+  var secHTML = banners;
+
+  sections.forEach(function(sec) {
+    var rowsHTML = sec.rows ? sec.rows.map(function(r) {
+      var conf = r.cls === 'ok' ? '<span class="po-conf-tag ct-hi">99%</span>' :
+                 r.cls === 'warn' ? '<span class="po-conf-tag ct-lo">82%</span>' : '';
+      return '<div class="po-frow">' +
+        '<span class="po-frow-lbl">' + r.l + '</span>' +
+        '<span class="po-frow-val ' + r.cls + '">' + r.v + conf + '</span>' +
+      '</div>';
+    }).join('') : '';
+
+    secHTML += '<div class="po-sec">' +
+      '<div class="po-sec-hdr" onclick="togglePOSec(this)">' +
+        '<span class="po-sec-title">' + sec.title + '</span>' +
+        '<span class="po-sec-caret" style="transform:' + (sec.open ? '' : 'rotate(-90deg)') + '">' +
+          '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>' +
+        '</span>' +
+      '</div>' +
+      (sec.open ? '<div class="po-sec-body">' + rowsHTML + '</div>' : '') +
+    '</div>';
+  });
+
+  // Invoices section
+  secHTML += '<div class="po-sec">' +
+    '<div class="po-sec-hdr" onclick="togglePOSec(this)">' +
+      '<span class="po-sec-title">Linked Invoices <span style="font-weight:700;color:var(--blue);font-size:10px">(' + po.invoices.length + ')</span></span>' +
+      '<span class="po-sec-caret"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></span>' +
+    '</div>' +
+    '<div class="po-sec-body">' + invHTML + '</div>' +
+  '</div>';
+
+  // Receipts section
+  secHTML += '<div class="po-sec">' +
+    '<div class="po-sec-hdr" onclick="togglePOSec(this)">' +
+      '<span class="po-sec-title">Receipts &amp; Logistics</span>' +
+      '<span class="po-sec-caret"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></span>' +
+    '</div>' +
+    '<div class="po-sec-body">' + rcpHTML + '</div>' +
+  '</div>';
+
+  document.getElementById('pm-fields-scroll').innerHTML = secHTML;
+
+  // Footer actions
+  var isException = po.status === 'exception';
+  var canApprove  = po.status === 'partial' || po.status === 'matched';
+  document.getElementById('pm-footer').innerHTML =
+    (isException ?
+      '<button class="po-act-btn green" onclick="poAction(\'approve\')">' +
+        '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-width="1.5"/></svg>Approve</button>' +
+      '<button class="po-act-btn red" onclick="poAction(\'reject\')">' +
+        '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-width="1.5"/></svg>Reject</button>'
+      : (canApprove ?
+        '<button class="po-act-btn green" onclick="poAction(\'approve\')">' +
+          '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-width="1.5"/></svg>Approve to Payment</button>'
+        : '')
+    ) +
+    '<button class="po-act-btn" onclick="poAction(\'upload\')" title="Upload supporting doc">' +
+      '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-width="1.5"/></svg>Upload Doc</button>' +
+    '<button class="po-act-btn gold" onclick="poAction(\'match\')">' +
+      '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-width="1.5"/></svg>Run Matching</button>' +
+    (isException ? '' :
+      '<button class="po-act-btn red" onclick="poAction(\'flag\')">' +
+        '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01M5.07 19H19a2 2 0 001.75-2.96L13.75 4a2 2 0 00-3.5 0L3.25 16A2 2 0 005.07 19z" stroke-width="1.5"/></svg>Flag Exception</button>'
+    ) +
+    '<button class="po-act-btn navy" onclick="location.href=\'dokrunch-matching-center.html\'" style="margin-left:auto">' +
+      '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 7l5 5m0 0l-5 5m5-5H6" stroke-width="1.5"/></svg>Full Matching View</button>';
+}
+
+function togglePOSec(hdrEl) {
+  var body = hdrEl.nextElementSibling;
+  var caret = hdrEl.querySelector('.po-sec-caret');
+  if (body && body.classList.contains('po-sec-body')) {
+    var hidden = body.style.display === 'none';
+    body.style.display = hidden ? '' : 'none';
+    if (caret) caret.style.transform = hidden ? '' : 'rotate(-90deg)';
+  }
+}
+
+function poAction(type) {
+  var po = POS.find(function(p){ return p.id === _poModalId; });
+  if (!po) return;
+  var msgs = {
+    approve: 'PO ' + po.id + ' approved — forwarded to payment queue.',
+    reject:  'PO ' + po.id + ' rejected — credit memo requested.',
+    upload:  'Upload dialog for ' + po.id + ' (connect to Ingestion Workbench).',
+    match:   'Running ' + po.match + ' matching for ' + po.id + '…',
+    flag:    'Exception flagged for ' + po.id + ' — added to HITL queue.',
+  };
+  alert(msgs[type] || type);
+  if (type === 'approve' || type === 'reject') closePOModal();
+}
+
+/* ESC key closes modal */
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && _poModalId) closePOModal();
+});
+
+
+
+/* ══ LINKED DOCUMENT MODAL ══════════════════════════════════ */
+
+var _dm = { type:null, num:null, poId:null, zoom:100 };
+
+/* ── vendor template configs (vary look per vendor) ── */
+var VENDOR_TEMPLATES = {
+  CM: {
+    accent:'#185FA5', accentLight:'#EFF6FF', font:'DM Sans',
+    headerStyle:'left-stripe',   // thick left accent stripe
+    logoShape:'rounded-sq', logoRadius:'10px',
+    tableStyle:'ruled',          // horizontal lines only
+    paperBg:'#fff', headerBg:'#EFF6FF', borderColor:'#BFDBFE',
+  },
+  PL: {
+    accent:'#0F6E56', accentLight:'#ECFDF5', font:'DM Sans',
+    headerStyle:'top-band',      // full color header band
+    logoShape:'circle', logoRadius:'50%',
+    tableStyle:'striped',
+    paperBg:'#FAFFFE', headerBg:'#ECFDF5', borderColor:'#A7F3D0',
+  },
+  HS: {
+    accent:'#BA7517', accentLight:'#FFFBEB', font:'DM Sans',
+    headerStyle:'corner-accent', // gold corner decoration
+    logoShape:'rounded-sq', logoRadius:'8px',
+    tableStyle:'boxed',          // full borders
+    paperBg:'#FFFEF8', headerBg:'#FFFBEB', borderColor:'#FDE68A',
+  },
+  GF: {
+    accent:'#534AB7', accentLight:'#F5F3FF', font:'DM Sans',
+    headerStyle:'diagonal',      // angled header element
+    logoShape:'rounded-sq', logoRadius:'6px',
+    tableStyle:'minimal',        // no lines, just spacing
+    paperBg:'#fff', headerBg:'#F5F3FF', borderColor:'#DDD6FE',
+  },
+  AC: {
+    accent:'#065F46', accentLight:'#ECFDF5', font:'DM Sans',
+    headerStyle:'double-rule',   // double horizontal rule
+    logoShape:'rounded-sq', logoRadius:'12px',
+    tableStyle:'ruled',
+    paperBg:'#F9FFFC', headerBg:'#D1FAE5', borderColor:'#6EE7B7',
+  },
+  WC: {
+    accent:'#993C1D', accentLight:'#FFF5F1', font:'DM Mono',
+    headerStyle:'left-stripe',
+    logoShape:'rounded-sq', logoRadius:'4px',
+    tableStyle:'boxed',
+    paperBg:'#FFF9F6', headerBg:'#FEE2D6', borderColor:'#FDBA96',
+  },
+};
+
+/* ── doc type colour chips ── */
+var DOC_TYPE_META = {
+  INV: {label:'Invoice',    bg:'#ECFDF5', color:'#065F46', hdrBg:'#065F46'},
+  BOL: {label:'Bill of Lading', bg:'#FFFBEB', color:'#92400E', hdrBg:'#B45309'},
+  GRN: {label:'Goods Receipt',  bg:'#F5F3FF', color:'#5B21B6', hdrBg:'#6D28D9'},
+  POD: {label:'Proof of Delivery', bg:'#EFF6FF', color:'#1E40AF', hdrBg:'#1D4ED8'},
+  EDI: {label:'EDI Transaction',   bg:'#FFF8E1', color:'#92650A', hdrBg:'#B45309'},
+};
+
+/* ── helper: all docs across every PO ── */
+function allDocsOfType(type) {
+  var docs = [];
+  POS.forEach(function(po) {
+    var arr = type==='INV'?po.invoices : type==='GRN'?po.grns : type==='BOL'?po.bols : type==='POD'?po.pods : po.edis;
+    arr.forEach(function(d){ docs.push({num:d.n, poId:po.id, po:po, doc:d}); });
+  });
+  return docs;
+}
+
+/* ── open ── */
+function openDocModal(type, num, poId) {
+  _dm.type = type; _dm.num = num; _dm.poId = poId; _dm.zoom = 100;
+  buildDocModal();
+  document.getElementById('doc-modal-ov').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDocModal() {
+  document.getElementById('doc-modal-ov').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function navDoc(dir) {
+  var docs = allDocsOfType(_dm.type);
+  var idx  = docs.findIndex(function(d){ return d.num === _dm.num; });
+  if (idx < 0) return;
+  var next = (idx + dir + docs.length) % docs.length;
+  _dm.num  = docs[next].num;
+  _dm.poId = docs[next].poId;
+  _dm.zoom = 100;
+  buildDocModal();
+}
+function zoomDm(dir) {
+  _dm.zoom = Math.max(50, Math.min(150, _dm.zoom + dir*12));
+  document.getElementById('dm-zoom-txt').textContent = _dm.zoom + '%';
+  var w = document.getElementById('dm-paper-wrap');
+  if(w){ w.style.transform='scale('+(_dm.zoom/100)+')'; w.style.transformOrigin='top center'; }
+}
+
+/* ── main build ── */
+function buildDocModal() {
+  var po = POS.find(function(p){ return p.id === _dm.poId; });
+  if (!po) return;
+  var tmpl = VENDOR_TEMPLATES[po.vid] || VENDOR_TEMPLATES.CM;
+  var meta = DOC_TYPE_META[_dm.type] || DOC_TYPE_META.INV;
+
+  // header bar colour
+  var hdrEl = document.getElementById('dm-hdr');
+  hdrEl.style.background = meta.hdrBg;
+
+  document.getElementById('dm-num').textContent = _dm.num;
+  document.getElementById('dm-po-ref-text').textContent = 'Linked to ' + po.id;
+
+  var pill = document.getElementById('dm-type-pill');
+  pill.textContent = meta.label;
+  pill.style.cssText = 'background:rgba(255,255,255,.18);color:#fff;font-size:9px;font-weight:700;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.06em';
+
+  // build left doc + right fields
+  buildDocPaper(po, tmpl, meta);
+  buildDocFields(po, tmpl, meta);
+}
+
+/* ═══════════ DOCUMENT PAPER RENDERER ═══════════ */
+function buildDocPaper(po, tmpl, meta) {
+  var wrap = document.getElementById('dm-paper-wrap');
+  wrap.style.transform = 'scale('+(_dm.zoom/100)+')';
+  wrap.style.transformOrigin = 'top center';
+
+  var fn;
+  if      (_dm.type === 'INV') fn = renderInvoicePaper;
+  else if (_dm.type === 'BOL') fn = renderBOLPaper;
+  else if (_dm.type === 'GRN') fn = renderGRNPaper;
+  else if (_dm.type === 'POD') fn = renderPODPaper;
+  else                         fn = renderEDIPaper;
+
+  wrap.innerHTML = fn(po, tmpl, meta);
+}
+
+function paperShell(content, tmpl, watermark) {
+  var bg  = tmpl.paperBg || '#fff';
+  return '<div style="background:'+bg+';border-radius:4px;padding:28px 30px 30px;min-height:580px;position:relative;font-family:DM Sans,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.32)">' +
+    '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:50px;font-weight:700;color:rgba(180,180,180,.12);pointer-events:none;white-space:nowrap;letter-spacing:.08em">' + watermark + '</div>' +
+    content +
+  '</div>';
+}
+
+function vendorHeader(po, tmpl, docTitle, docNum, statusText, statusBg, statusFg) {
+  var isTopBand = tmpl.headerStyle === 'top-band';
+  var isStripe  = tmpl.headerStyle === 'left-stripe';
+  var isDiag    = tmpl.headerStyle === 'diagonal';
+  var isDouble  = tmpl.headerStyle === 'double-rule';
+  var isCorn    = tmpl.headerStyle === 'corner-accent';
+
+  var logoStyle = 'width:42px;height:42px;border-radius:'+tmpl.logoRadius+';background:'+tmpl.accent+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0';
+
+  var topAccent = '';
+  if (isTopBand)   topAccent = '<div style="height:6px;background:'+tmpl.accent+';margin:-28px -30px 16px;border-radius:4px 4px 0 0"></div>';
+  if (isDouble)    topAccent = '<div style="height:3px;background:'+tmpl.accent+';margin:-28px -30px 3px"></div><div style="height:1px;background:'+tmpl.accent+';margin:0 -30px 16px;opacity:.4"></div>';
+  if (isStripe)    topAccent = '<div style="position:absolute;left:0;top:0;bottom:0;width:5px;background:'+tmpl.accent+';border-radius:4px 0 0 4px"></div>';
+  if (isDiag)      topAccent = '<div style="position:absolute;top:0;right:0;width:120px;height:120px;overflow:hidden;pointer-events:none"><div style="width:170px;height:170px;background:'+tmpl.accentLight+';transform:rotate(45deg) translate(-60px,-120px)"></div></div>';
+  if (isCorn)      topAccent = '<div style="position:absolute;top:0;right:0;width:60px;height:60px;border-radius:0 4px 0 0;background:'+tmpl.accent+';opacity:.15"></div>';
+
+  return topAccent +
+    '<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;'+(isStripe?'padding-left:12px':'')+'">'+
+      '<div style="display:flex;align-items:center;gap:10px">'+
+        '<div style="'+logoStyle+'">'+po.vid+'</div>'+
+        '<div>'+
+          '<div style="font-size:12px;font-weight:600;color:#0f172a">'+po.vendor+'</div>'+
+          '<div style="font-size:8.5px;color:#94a3b8;margin-top:1px;line-height:1.5">Sealogix LLC · Attn: AP Dept<br>Sacramento, CA USA</div>'+
+        '</div>'+
+      '</div>'+
+      '<div style="text-align:right">'+
+        '<div style="font-size:19px;font-weight:700;color:#0f172a;letter-spacing:-.4px">'+docTitle+'</div>'+
+        '<div style="font-family:DM Mono,monospace;font-size:11px;font-weight:500;color:'+tmpl.accent+';margin-top:2px">'+docNum+'</div>'+
+        '<div style="font-size:9px;font-weight:600;padding:2px 7px;border-radius:4px;display:inline-block;margin-top:3px;background:'+statusBg+';color:'+statusFg+'">'+statusText+'</div>'+
+      '</div>'+
+    '</div>';
+}
+
+function sectionTitle(txt, tmpl) {
+  return '<div style="font-size:8px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:'+tmpl.accent+';margin-bottom:5px;padding-bottom:3px;border-bottom:1.5px solid '+tmpl.borderColor+'">'+txt+'</div>';
+}
+
+function fieldGrid(rows) {
+  return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:14px">' +
+    rows.map(function(r){
+      return '<div><div style="font-size:7.5px;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em">'+r[0]+'</div>'+
+             '<div style="font-family:DM Mono,monospace;font-size:10.5px;font-weight:500;color:#0f172a;'+(r[2]||'')+'">'+r[1]+'</div></div>';
+    }).join('') +
+  '</div>';
+}
+
+function lineTable(headers, rows, tmpl) {
+  var isBoxed   = tmpl.tableStyle === 'boxed';
+  var isStriped = tmpl.tableStyle === 'striped';
+  var isMinimal = tmpl.tableStyle === 'minimal';
+  var thStyle   = 'padding:5px 6px;font-size:7.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:'+(isBoxed?tmpl.accent:'#94a3b8')+';'+(isBoxed?'border:1px solid '+tmpl.borderColor+';background:'+tmpl.accentLight:'border-bottom:1px solid '+tmpl.borderColor)+';text-align:left';
+  var thStyleR  = thStyle+';text-align:right';
+  var thead = '<thead><tr>'+headers.map(function(h,i){ return '<th style="'+(i===headers.length-1?thStyleR:thStyle)+'">'+h+'</th>'; }).join('')+'</tr></thead>';
+  var tbody = '<tbody>'+rows.map(function(row, ri){
+    var rowBg = isStriped && ri%2===1 ? 'background:'+tmpl.accentLight+';' : '';
+    return '<tr>'+row.map(function(cell,ci){
+      var tdS = 'padding:5px 6px;font-family:DM Mono,monospace;font-size:10px;'+rowBg+(isBoxed?'border:1px solid '+tmpl.borderColor+';':'border-bottom:1px solid #f8fafc;')+(ci===row.length-1?'text-align:right':'');
+      return '<td style="'+tdS+'">'+cell+'</td>';
+    }).join('')+'</tr>';
+  }).join('')+'</tbody>';
+  return '<table style="width:100%;border-collapse:collapse;font-family:DM Sans,sans-serif;margin-bottom:10px">'+ thead+tbody+'</table>';
+}
+
+function totalRow(label, value, tmpl) {
+  return '<div style="display:flex;justify-content:flex-end;gap:16px;padding-top:8px;border-top:2px solid '+tmpl.accent+';margin-bottom:10px">'+
+    '<span style="font-size:11px;color:#475569">'+label+'</span>'+
+    '<span style="font-size:15px;font-weight:700;color:#0f172a;font-family:DM Mono,monospace">'+value+'</span>'+
+  '</div>';
+}
+
+/* ─── INVOICE paper ─── */
+function renderInvoicePaper(po, tmpl) {
+  var inv = po.invoices.find(function(i){ return i.n === _dm.num; }) || po.invoices[0];
+  if (!inv) return '<div style="padding:20px;color:#94a3b8;text-align:center">No invoice data</div>';
+
+  var stColor = inv.st === 'Processed' ? '#065f46 #ecfdf5' : '#92400e #fffbeb';
+  var stp = stColor.split(' ');
+  var typeColors = {DEMURRAGE:'#991b1b #fef2f2',DETENTION:'#92400e #fffbeb',FREIGHT:'#065f46 #ecfdf5',THC:'#1e40af #eff6ff',STORAGE:'#5b21b6 #f5f3ff','PORT CHG':'#166534 #f0fdf4'};
+  var tc = (typeColors[inv.t]||'#64748b #f1f5f9').split(' ');
+
+  var content =
+    vendorHeader(po, tmpl, 'INVOICE', inv.n, inv.st, '#'+stp[1].replace('#',''), stp[0]) +
+    sectionTitle('Invoice Details', tmpl) +
+    fieldGrid([
+      ['Invoice Number', inv.n],
+      ['Invoice Type',   inv.t],
+      ['Invoice Date',   'Dec 15, 2024'],
+      ['Due Date',       inv.due + ', 2025'],
+      ['PO Reference',   po.id],
+      ['Payment Terms',  'Net 30'],
+    ]) +
+    sectionTitle('Line Items', tmpl) +
+    lineTable(
+      ['Description', 'Qty', 'Unit Rate', 'Amount'],
+      [[inv.t + ' services — ' + po.id, '1', '$'+inv.amt.toLocaleString(), '$'+inv.amt.toLocaleString()]],
+      tmpl
+    ) +
+    totalRow('Total Due', '$'+inv.amt.toLocaleString()+'.00', tmpl) +
+    '<div style="background:'+tmpl.accentLight+';border-radius:5px;padding:7px 10px;font-size:8px;color:#64748b;line-height:1.6">'+
+      'Remit to: ' + po.vendor + ' · Bank: JPMorgan Chase · Account ending 4821 · Reference: ' + inv.n +
+    '</div>';
+
+  return paperShell(content, tmpl, 'INVOICE');
+}
+
+/* ─── BOL paper ─── */
+function renderBOLPaper(po, tmpl) {
+  var bol = po.bols.find(function(b){ return b.n === _dm.num; }) || po.bols[0];
+  if (!bol) return '<div style="padding:20px;color:#94a3b8;text-align:center">No BOL data</div>';
+
+  var containers = {CM:['TCNU494392','MSCU241891'],PL:['CAIU3821049','TGHU4291044'],HS:['HASU1029384'],GF:['GLDU4910234','OOLU2849201'],AC:['ACCU1920384'],WC:['WCTX8819234']};
+  var ctrs = (containers[po.vid]||['UNKN0000000']);
+  var vessels = {CM:'Pacific Horizon MV',PL:'Maersk Rotterdam',HS:'Evergreen Glory',GF:'MSC Flaminia',AC:'CMA CGM Bellini',WC:'Wan Hai 265'};
+  var ports = {CM:'USLAX',PL:'USLGB',HS:'USOAK',GF:'USLAX',AC:'USNYC',WC:'USLAX'};
+
+  var content =
+    vendorHeader(po, tmpl, 'BILL OF LADING', bol.n, 'RELEASED', tmpl.accentLight, tmpl.accent) +
+    sectionTitle('Shipment Information', tmpl) +
+    fieldGrid([
+      ['BOL Number',     bol.n],
+      ['Issue Date',     po.date + ', 2024'],
+      ['Vessel',         vessels[po.vid]||'Pacific Vessel'],
+      ['Voyage No.',     'V2024-' + bol.n.slice(-4)],
+      ['Port of Loading','CNSHA'],
+      ['Port of Discharge', ports[po.vid]||'USLAX'],
+      ['ETD',            po.date + ', 2024'],
+      ['ETA',            'Dec ' + (parseInt(po.date.split(' ')[1]||'10')+14) + ', 2024'],
+    ]) +
+    sectionTitle('Container / Cargo', tmpl) +
+    lineTable(
+      ['Container No.', 'Type', 'Seal', 'Pkg', 'Weight'],
+      ctrs.map(function(c){ return [c, '40HC', 'SL-'+c.slice(-6), '1 FCL', '18,400 kg']; }),
+      tmpl
+    ) +
+    sectionTitle('Parties', tmpl) +
+    fieldGrid([
+      ['Shipper',     po.vendor],
+      ['Consignee',   'Sealogix LLC'],
+      ['Notify Party','Sealogix AP Dept'],
+      ['PO Reference', po.id],
+    ]) +
+    '<div style="background:'+tmpl.accentLight+';border-radius:5px;padding:7px 10px;font-size:8px;color:#64748b;line-height:1.6">'+
+      'This Bill of Lading is subject to the terms and conditions of the carrier\'s tariff. ' +
+      'Freight charges: PREPAID. Carrier: '+vessels[po.vid]+'. SCAC: '+po.vid+'LG' +
+    '</div>';
+
+  return paperShell(content, tmpl, 'BILL OF LADING');
+}
+
+/* ─── GRN paper ─── */
+function renderGRNPaper(po, tmpl) {
+  var grn = po.grns.find(function(g){ return g.n === _dm.num; }) || po.grns[0];
+  if (!grn) return '<div style="padding:20px;color:#94a3b8;text-align:center">No GRN data</div>';
+
+  var inspectors = {CM:'J. Martinez',PL:'A. Rodriguez',HS:'T. Williams',GF:'P. Johnson',AC:'S. Chen',WC:'M. Davis'};
+  var warehouses  = {CM:'USLAX-W2',PL:'USLGB-W1',HS:'USOAK-W3',GF:'USLAX-W1',AC:'USNYC-W4',WC:'USLAX-W5'};
+  var grn_ref = grn.n.replace('GRN-2024-','');
+
+  var content =
+    vendorHeader(po, tmpl, 'GOODS RECEIPT', grn.n, 'CONFIRMED', tmpl.accentLight, tmpl.accent) +
+    sectionTitle('Receipt Details', tmpl) +
+    fieldGrid([
+      ['GRN Number',    grn.n],
+      ['Receipt Date',  'Dec ' + grn_ref.slice(-2) + ', 2024'],
+      ['Warehouse',     warehouses[po.vid]||'USLAX-W1'],
+      ['Received By',   inspectors[po.vid]||'J. Smith'],
+      ['PO Reference',  po.id],
+      ['Vendor',        po.vendor],
+      ['Condition',     'Good — No damage'],
+      ['Method',        'Full Container Load'],
+    ]) +
+    sectionTitle('Items Received', tmpl) +
+    lineTable(
+      ['Item', 'Description', 'Qty Ordered', 'Qty Received', 'Variance'],
+      [['001', 'Per PO ' + po.id, '1 FCL', '1 FCL', '0%'],
+       ['002', 'Documentation set', '1 set', '1 set', '0%']],
+      tmpl
+    ) +
+    sectionTitle('Inspection Sign-off', tmpl) +
+    fieldGrid([
+      ['Inspector',    inspectors[po.vid]||'J. Smith'],
+      ['Dept',         'Warehouse Ops'],
+      ['Sign Date',    'Dec ' + grn_ref.slice(-2) + ', 2024'],
+      ['Status',       '✓ Accepted'],
+    ]) +
+    '<div style="background:'+tmpl.accentLight+';border-radius:5px;padding:7px 10px;font-size:8px;color:#64748b;line-height:1.6">'+
+      'Goods received and inspected in accordance with PO '+po.id+'. ' +
+      'This GRN confirms physical receipt at '+warehouses[po.vid]+'. Linked to matching engine.' +
+    '</div>';
+
+  return paperShell(content, tmpl, 'GOODS RECEIPT');
+}
+
+/* ─── POD paper ─── */
+function renderPODPaper(po, tmpl) {
+  var pod = po.pods.find(function(p){ return p.n === _dm.num; }) || po.pods[0];
+  if (!pod) return '<div style="padding:20px;color:#94a3b8;text-align:center">No POD data</div>';
+
+  var signers = {CM:'M. Rodriguez',PL:'T. Anderson',HS:'J. Wilson',GF:'P. Kim',AC:'S. Patel',WC:'D. Torres'};
+  var locations = {CM:'Long Beach Warehouse, CA',PL:'Port of Long Beach, CA',HS:'Oakland Distribution Center',GF:'Los Angeles Container Yard',AC:'New York Port Terminal',WC:'Los Angeles Marine Terminal'};
+
+  var content =
+    vendorHeader(po, tmpl, 'PROOF OF DELIVERY', pod.n, 'SIGNED', '#dcfce7', '#166534') +
+    sectionTitle('Delivery Confirmation', tmpl) +
+    fieldGrid([
+      ['POD Number',    pod.n],
+      ['Delivery Date', 'Dec 14, 2024'],
+      ['Signed By',     signers[po.vid]||'T. Smith'],
+      ['Location',      locations[po.vid]||'Los Angeles, CA'],
+      ['PO Reference',  po.id],
+      ['Vendor',        po.vendor],
+      ['Items Delivered','Per BOL — Full'],
+      ['Condition',     'Good'],
+    ]) +
+    sectionTitle('Delivery Details', tmpl) +
+    lineTable(
+      ['Item Ref', 'Description', 'Units', 'Condition', 'Status'],
+      [['001', 'Full container per PO', '1 FCL', 'Undamaged', 'Delivered ✓']],
+      tmpl
+    ) +
+    '<div style="margin-top:14px;border-top:1px dashed '+tmpl.borderColor+';padding-top:14px">'+
+      '<div style="font-size:8px;color:#94a3b8;margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em">Recipient Signature</div>'+
+      '<div style="font-size:16px;font-family:Georgia,serif;color:#0f172a;font-style:italic;border-bottom:1px solid #0f172a;display:inline-block;padding-bottom:2px;min-width:140px">'+ (signers[po.vid]||'T. Smith') +'</div>'+
+      '<div style="font-size:8px;color:#94a3b8;margin-top:3px">'+ locations[po.vid] +' · Dec 14, 2024</div>'+
+    '</div>';
+
+  return paperShell(content, tmpl, 'PROOF OF DELIVERY');
+}
+
+/* ─── EDI paper ─── */
+function renderEDIPaper(po, tmpl) {
+  var edi = po.edis.find(function(e){ return e.n === _dm.num; }) || po.edis[0];
+  if (!edi) return '<div style="padding:20px;color:#94a3b8;text-align:center">No EDI data</div>';
+
+  var txType = edi.n.includes('810') ? 'EDI 810' : edi.n.includes('856') ? 'EDI 856' : 'EDI 850';
+  var txDesc = {EDI_850:'Purchase Order','EDI 810':'Invoice','EDI 856':'Advanced Ship Notice','EDI 850':'Purchase Order'}[txType]||'Transaction';
+  var isa = edi.n.replace(/[^0-9]/g,'').slice(-9).padStart(9,'0');
+  var duns = {CM:'182904412',PL:'441892234',HS:'334810029',GF:'229810443',AC:'441829002',WC:'889241334'}[po.vid]||'000000000';
+
+  var segments = [
+    'ISA*00*          *00*          *ZZ*'+duns+'     *ZZ*SEALOGIX-01    *241218*0941*^*00501*'+isa+'*0*P*>',
+    'GS*'+txType.slice(-2)+'*'+po.vid+'01*SEA01*20241218*0941*1*X*005010',
+    'ST*'+txType.replace('EDI ','')+'*0001',
+    'BEG*00*SA*'+po.id+'**20241218',
+    'CUR*BY*USD',
+    'REF*VR*VND-'+po.vid+'-001',
+    'N1*SE*'+po.vendor+'*1*'+duns,
+    'N1*BY*Sealogix LLC*1*SEALOGIX01',
+    'PO1*1*1*EA*'+po.poVal+'**BP*SVC-001',
+    'PID*F****Services per '+po.id,
+    'CTT*1',
+    'AMT*TT*'+po.poVal,
+    'SE*14*0001',
+    'GE*1*1',
+    'IEA*1*'+isa,
+  ];
+
+  // For EDI we render a terminal-style document instead of a paper doc
+  var segHTML = segments.map(function(s,i){
+    var parts = s.split('*');
+    var seg   = parts[0];
+    var rest  = parts.slice(1).join('*');
+    return '<div style="margin-bottom:1px"><span style="color:#fbbf24;font-weight:700">'+seg+'</span><span style="color:rgba(255,255,255,.25)">*</span><span style="color:#86efac">'+rest+'</span></div>';
+  }).join('');
+
+  var content =
+    '<div style="background:#0f172a;border-radius:8px;padding:12px 14px;font-family:DM Mono,monospace;font-size:9.5px;line-height:1.7;overflow-x:auto;margin-bottom:12px">'+
+      '<div style="color:rgba(255,192,0,.7);font-size:8.5px;margin-bottom:8px;text-transform:uppercase;letter-spacing:.1em">&gt; '+txType+' Segment Viewer — ISA Control '+isa+'</div>'+
+      segHTML+
+      '<div style="color:#475569;font-size:8px;margin-top:8px;font-style:italic">&nbsp; — DoKrunch mapped: po_number='+po.id+', vendor_id=VND-'+po.vid+'-001, gross_amount='+po.poVal+'</div>'+
+    '</div>' +
+    fieldGrid([
+      ['Transaction Type', txType+' – '+txDesc],
+      ['ISA Control',      isa],
+      ['Sender DUNS',      duns],
+      ['PO Reference',     po.id],
+      ['Gross Amount',     '$'+po.poVal.toLocaleString()],
+      ['Protocol',         'AS2'],
+    ]);
+
+  var shell_bg  = '#07213d';
+  var wm_style  = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:50px;font-weight:700;color:rgba(255,192,0,.06);pointer-events:none;white-space:nowrap;letter-spacing:.08em;font-family:DM Mono,monospace';
+
+  return '<div style="background:'+shell_bg+';border-radius:4px;padding:22px 22px 22px;min-height:500px;position:relative;color:rgba(255,255,255,.85);box-shadow:0 4px 20px rgba(0,0,0,.32)">' +
+    '<div style="'+wm_style+'">EDI TRANSACTION</div>' +
+    vendorHeader(po, {
+      ...tmpl, accent:'#FFC000', accentLight:'rgba(255,192,0,.12)',
+      borderColor:'rgba(255,192,0,.25)', logoRadius:tmpl.logoRadius,
+      headerStyle:'left-stripe', tableStyle:'ruled', paperBg:shell_bg,
+    }, txType, edi.n, 'ACKNOWLEDGED', 'rgba(16,185,129,.2)', '#34d399') +
+    content +
+  '</div>';
+}
+
+/* ═══════════ FIELDS PANEL RENDERER ═══════════ */
+function buildDocFields(po, tmpl, meta) {
+  // Header
+  var hdr = document.getElementById('dm-fields-hdr');
+  var inv = _dm.type==='INV' ? (po.invoices.find(function(i){return i.n===_dm.num;})||po.invoices[0]) : null;
+  var mainAmt = inv ? '$'+inv.amt.toLocaleString()+'.00' : '$'+po.poVal.toLocaleString()+'.00';
+
+  hdr.innerHTML =
+    '<div class="dm-fh-type" style="background:'+meta.bg+';color:'+meta.color+'">'+meta.label+'</div>' +
+    '<div class="dm-fh-num">'+_dm.num+'</div>' +
+    '<div class="dm-fh-vendor">'+po.vendor+'</div>' +
+    '<div class="dm-fh-meta">' +
+      '<span>PO: <b>'+po.id+'</b></span>' +
+      '<span>Value: <b>'+mainAmt+'</b></span>' +
+      '<span style="color:'+(po.age>60?'var(--red)':po.age>30?'var(--amber)':'var(--green)')+'"><b>'+po.age+'d</b> age</span>' +
+    '</div>';
+
+  // Sections per doc type
+  var sections = getDocFieldSections(po, tmpl);
+  var secHTML = sections.map(function(sec) {
+    var rows = sec.rows.map(function(r) {
+      return '<div class="dm-frow">' +
+        '<span class="dm-frow-lbl">'+r[0]+'</span>' +
+        '<span class="dm-frow-val '+(r[2]||'')+'">' +r[1]+
+          (r[3]?'<span class="dm-conf">'+r[3]+'</span>':'') +
+        '</span>' +
+      '</div>';
+    }).join('');
+    return '<div class="dm-sec">' +
+      '<div class="dm-sec-hdr" onclick="toggleDmSec(this)">' +
+        '<span class="dm-sec-title">'+sec.title+'</span>' +
+        '<svg width="11" height="11" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="flex-shrink:0;transition:transform .2s;color:var(--text-4)"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>' +
+      '</div>' +
+      '<div class="dm-sec-body">'+rows+'</div>' +
+    '</div>';
+  }).join('');
+
+  document.getElementById('dm-fields-scroll').innerHTML = secHTML;
+
+  // Footer actions
+  var acts = '<button class="dm-act" title="Download"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="1.5"/></svg>Download</button>';
+  if (_dm.type === 'INV') {
+    acts += '<button class="dm-act" onclick="location.href=\'dokrunch-invoice-detail.html\'"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-width="1.5"/></svg>Full Invoice View</button>';
+  }
+  acts += '<button class="dm-act navy" onclick="closeDocModal();openPOModal(\''+po.id.replace(/'/g,"\\'")+'\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" stroke-width="1.5"/></svg>View PO ↗</button>';
+  document.getElementById('dm-footer').innerHTML = acts;
+}
+
+function getDocFieldSections(po, tmpl) {
+  var containers = {CM:'TCNU494392',PL:'CAIU3821049',HS:'HASU1029384',GF:'GLDU4910234',AC:'ACCU1920384',WC:'WCTX8819234'};
+  var vessels    = {CM:'Pacific Horizon MV',PL:'Maersk Rotterdam',HS:'Evergreen Glory',GF:'MSC Flaminia',AC:'CMA CGM Bellini',WC:'Wan Hai 265'};
+  var inspectors = {CM:'J. Martinez',PL:'A. Rodriguez',HS:'T. Williams',GF:'P. Johnson',AC:'S. Chen',WC:'M. Davis'};
+  var signers    = {CM:'M. Rodriguez',PL:'T. Anderson',HS:'J. Wilson',GF:'P. Kim',AC:'S. Patel',WC:'D. Torres'};
+  var inv = _dm.type==='INV' ? (po.invoices.find(function(i){return i.n===_dm.num;})||po.invoices[0]) : null;
+  var edi = _dm.type==='EDI' ? (po.edis.find(function(e){return e.n===_dm.num;})||po.edis[0]) : null;
+
+  var common = [['PO Number',po.id,'','99%'],['Vendor',po.vendor,'','99%'],['Source',po.src.join(', '),'',''],['Match Type',po.match,'','']];
+
+  if (_dm.type === 'INV') return [
+    {title:'Invoice Fields', rows:[
+      ['Invoice No.',  inv?inv.n:_dm.num, '', '99%'],
+      ['Type',         inv?inv.t:'—', '', '98%'],
+      ['Amount',       inv?'$'+inv.amt.toLocaleString():'—', 'ok', '99%'],
+      ['Status',       inv?inv.st:'—', inv&&inv.st==='Processed'?'ok':'warn', ''],
+      ['Due Date',     inv?inv.due+', 2025':'—', '', '97%'],
+      ['PO Value',     '$'+po.poVal.toLocaleString(), '', '99%'],
+    ]},
+    {title:'Vendor', rows:[
+      ['Vendor Name', po.vendor, '', '99%'],
+      ['Vendor ID',   'VND-'+po.vid+'-001', '', '99%'],
+      ['Terms',       'Net 30', '', ''],
+    ]},
+    {title:'Matching Context', rows:[
+      ['Match Type',  po.match, '', ''],
+      ['Fulfillment', po.fulfill+'%', po.fulfill>=90?'ok':po.fulfill>=70?'warn':'bad', ''],
+      ['GRN Status',  po.grn===0?'Not received':po.grn+'%', po.grn>=100?'ok':po.grn>0?'warn':'bad', ''],
+      ['Invoiced %',  po.invoiced+'%', po.invoiced>=90?'ok':'warn', ''],
+    ]},
+  ];
+
+  if (_dm.type === 'BOL') return [
+    {title:'Shipment', rows:[
+      ['BOL Number',  _dm.num, '', '98%'],
+      ['Vessel',      vessels[po.vid]||'Pacific Vessel', '', '97%'],
+      ['Port of Load','CNSHA', '', '99%'],
+      ['Port of Disc.', {CM:'USLAX',PL:'USLGB',HS:'USOAK',GF:'USLAX',AC:'USNYC',WC:'USLAX'}[po.vid]||'USLAX', 'ok', '99%'],
+      ['Container',   containers[po.vid]||'UNKN000', '', '97%'],
+      ['PO Reference',po.id, '', '99%'],
+    ]},
+    {title:'Parties', rows:[
+      ['Shipper',     po.vendor, '', '99%'],
+      ['Consignee',   'Sealogix LLC', '', '99%'],
+      ['Notify Party','Sealogix AP Dept', '', ''],
+      ['SCAC Code',   po.vid+'LG', '', ''],
+    ]},
+    {title:'Cargo', rows:[
+      ['Type',        '40HC Full Container', '', ''],
+      ['Weight',      '18,400 kg', '', '95%'],
+      ['Freight',     'PREPAID', 'ok', ''],
+      ['Seal No.',    'SL-'+containers[po.vid].slice(-6)||'SL-000000', '', ''],
+    ]},
+  ];
+
+  if (_dm.type === 'GRN') return [
+    {title:'Receipt', rows:[
+      ['GRN Number',  _dm.num, '', '99%'],
+      ['Received By', inspectors[po.vid]||'J. Smith', '', '98%'],
+      ['Warehouse',   {CM:'USLAX-W2',PL:'USLGB-W1',HS:'USOAK-W3',GF:'USLAX-W1',AC:'USNYC-W4',WC:'USLAX-W5'}[po.vid]||'USLAX-W1', '', '99%'],
+      ['Condition',   'Good — No damage', 'ok', '97%'],
+      ['PO Reference',po.id, '', '99%'],
+      ['Vendor',      po.vendor, '', '99%'],
+    ]},
+    {title:'Items', rows:[
+      ['Qty Ordered', '1 FCL', '', ''],
+      ['Qty Received','1 FCL', 'ok', ''],
+      ['Variance',    '0%', 'ok', ''],
+      ['Status',      '✓ Fully received', 'ok', ''],
+    ]},
+    {title:'Matching Impact', rows:[
+      ['Triggers',    po.match+' match check', '', ''],
+      ['GRN Coverage',po.grn+'%', po.grn>=100?'ok':po.grn>0?'warn':'bad', ''],
+      ['Fulfillment', po.fulfill+'%', po.fulfill>=90?'ok':'warn', ''],
+    ]},
+  ];
+
+  if (_dm.type === 'POD') return [
+    {title:'Delivery', rows:[
+      ['POD Number',  _dm.num, '', '99%'],
+      ['Signed By',   signers[po.vid]||'T. Smith', '', '98%'],
+      ['Sign Date',   'Dec 14, 2024', '', '97%'],
+      ['Location',    {CM:'Long Beach, CA',PL:'Port of LGB',HS:'Oakland DC',GF:'LA Container Yard',AC:'NY Port Terminal',WC:'LA Marine Terminal'}[po.vid]||'USLAX', '', '97%'],
+      ['Condition',   'Undamaged ✓', 'ok', ''],
+      ['PO Reference',po.id, '', '99%'],
+    ]},
+    {title:'Matching Impact', rows:[
+      ['Closes',      '4W match chain', 'ok', ''],
+      ['BOL Matched', po.bols.length>0?'Yes ✓':'No', po.bols.length>0?'ok':'bad', ''],
+      ['GRN Matched', po.grns.length>0?'Yes ✓':'No', po.grns.length>0?'ok':'warn', ''],
+    ]},
+  ];
+
+  // EDI
+  var txType = edi&&edi.n.includes('810')?'EDI 810':edi&&edi.n.includes('856')?'EDI 856':'EDI 850';
+  var duns = {CM:'182904412',PL:'441892234',HS:'334810029',GF:'229810443',AC:'441829002',WC:'889241334'}[po.vid]||'000000000';
+  return [
+    {title:'Transaction', rows:[
+      ['TX Type',     txType, '', '99%'],
+      ['ISA Control', _dm.num.replace(/[^0-9]/g,'').slice(-9).padStart(9,'0'), '', '99%'],
+      ['Sender DUNS', duns, '', '99%'],
+      ['Protocol',    'AS2 / X12', '', ''],
+      ['Ack Status',  '997 ACK Received', 'ok', ''],
+    ]},
+    {title:'Mapped Fields', rows:[
+      ['po_number',   po.id, 'ok', '99%'],
+      ['vendor_id',   'VND-'+po.vid+'-001', 'ok', '99%'],
+      ['gross_amount','$'+po.poVal.toLocaleString(), 'ok', '99%'],
+      ['tx_date',     po.date+', 2024', 'ok', '97%'],
+    ]},
+  ];
+}
+
+function toggleDmSec(hdrEl) {
+  var body  = hdrEl.nextElementSibling;
+  var caret = hdrEl.querySelector('svg');
+  var hidden = body.style.display === 'none';
+  body.style.display = hidden ? '' : 'none';
+  if (caret) caret.style.transform = hidden ? '' : 'rotate(-90deg)';
+}
+
+/* ESC closes doc modal too */
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    if (document.getElementById('doc-modal-ov').classList.contains('open')) closeDocModal();
+  }
+});
+</script>
+
+<!-- PO DETAIL MODAL -->
+<div class="po-modal-ov" id="po-modal-ov" onclick="if(event.target===this)closePOModal()">
+  <div class="po-modal-box">
+    <div class="po-mhdr" id="po-mhdr">
+      <div class="po-mhdr-num" id="pm-num">PO-SLX-2024-XXXX</div>
+      <span class="po-mhdr-badge" id="pm-match-badge">4W</span>
+      <span class="po-mhdr-badge" id="pm-status-badge">Matched</span>
+      <div class="po-mhdr-src" id="pm-src">
+        <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-width="1.5"/></svg>
+        <span id="pm-src-text">Oracle</span>
+      </div>
+      <div class="po-mhdr-nav">
+        <button onclick="navPO(-1)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-width="1.5" stroke-linecap="round"/></svg>Prev
+        </button>
+        <button onclick="navPO(1)">Next
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <button class="po-mhdr-close" onclick="closePOModal()">&#x2715;</button>
+    </div>
+
+    <!-- PO chip selector -->
+    <div class="po-sel-strip" id="po-sel-strip"></div>
+
+    <!-- SPLIT BODY -->
+    <div class="po-msplit">
+      <!-- LEFT: DOCUMENT -->
+      <div class="po-doc-pane">
+        <div class="po-doc-toolbar">
+          <button class="po-tb-btn" onclick="zoomDoc(-1)" title="Zoom out"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 12H4" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          <span class="po-tb-text" id="pm-zoom">78%</span>
+          <button class="po-tb-btn" onclick="zoomDoc(1)" title="Zoom in"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          <span class="po-tb-text" style="margin-left:6px">1 / 1</span>
+          <button class="po-tb-btn" title="Download" style="margin-left:8px"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="1.5"/></svg></button>
+          <button class="po-tb-btn" title="Open full screen"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-width="1.5"/></svg></button>
+          <span class="po-tb-badge" id="pm-extract-badge">AI Extracted</span>
+        </div>
+        <div class="po-doc-scroll" id="pm-doc-scroll">
+          <div id="pm-paper-wrap" style="width:100%;max-width:500px">
+            <!-- populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: FIELDS -->
+      <div class="po-fields-pane">
+        <div class="po-fields-header">
+          <div class="po-fh-top">
+            <span class="po-fh-num" id="pm-fh-num">PO-SLX-2024-XXXX</span>
+          </div>
+          <div class="po-fh-total" id="pm-fh-total">$0.00</div>
+          <div class="po-fh-meta" id="pm-fh-meta"></div>
+        </div>
+        <div class="po-chain" id="pm-chain"></div>
+        <div class="po-fields-scroll" id="pm-fields-scroll">
+          <!-- sections populated by JS -->
+        </div>
+        <div class="po-mfooter" id="pm-footer">
+          <!-- actions populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- LINKED DOCUMENT MODAL -->
+<div class="doc-modal-ov" id="doc-modal-ov" onclick="if(event.target===this)closeDocModal()">
+  <div class="doc-modal-box">
+    <div class="dm-hdr" id="dm-hdr">
+      <span class="dm-hdr-num" id="dm-num">—</span>
+      <span class="dm-hdr-pill" id="dm-type-pill">—</span>
+      <div class="dm-po-ref">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" stroke-width="1.5"/></svg>
+        <span id="dm-po-ref-text">—</span>
+      </div>
+      <div class="dm-nav">
+        <button onclick="navDoc(-1)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-width="1.5" stroke-linecap="round"/></svg>Prev</button>
+        <button onclick="navDoc(1)">Next<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+      </div>
+      <button class="dm-close" onclick="closeDocModal()">&#x2715;</button>
+    </div>
+    <div class="dm-split">
+      <div class="dm-doc-pane">
+        <div class="dm-toolbar">
+          <button class="dm-tb-btn" onclick="zoomDm(-1)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 12H4" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          <span class="dm-tb-txt" id="dm-zoom-txt">100%</span>
+          <button class="dm-tb-btn" onclick="zoomDm(1)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          <span class="dm-tb-txt" style="margin-left:6px">1 / 1</span>
+          <button class="dm-tb-btn" title="Download" style="margin-left:6px"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="1.5"/></svg></button>
+          <span class="dm-tb-badge" id="dm-ai-badge" style="background:rgba(255,192,0,.12);border:1px solid rgba(255,192,0,.28);color:#FFC000">AI Extracted</span>
+        </div>
+        <div class="dm-doc-scroll">
+          <div id="dm-paper-wrap" style="width:100%;max-width:480px"></div>
+        </div>
+      </div>
+      <div class="dm-fields-pane">
+        <div class="dm-fields-hdr" id="dm-fields-hdr"></div>
+        <div class="dm-fields-scroll" id="dm-fields-scroll"></div>
+        <div class="dm-footer" id="dm-footer"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

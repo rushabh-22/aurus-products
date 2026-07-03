@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — EDI Gateway</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="sidenav-bar.js"></script>
+<script src="topnav-bar.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold-pale:#fff8e1;--gold-dim:#e6ac00;--green-bg:#ecfdf5;--green-dk:#065f46;--red-bg:#fef2f2;--red-dk:#991b1b;--amber-bg:#fffbeb;--amber-dk:#92400e;--blue-bg:#eff6ff;--blue-dk:#1e40af;--purple-bg:#f5f3ff;--purple-dk:#5b21b6;}
+
+/* EDI HERO BANNER */
+.edi-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);border-radius:12px;padding:20px 24px;margin-bottom:16px;display:flex;align-items:center;gap:20px;position:relative;overflow:hidden}
+.edi-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:160px;height:160px;border-radius:50%;background:rgba(255,192,0,.08)}
+.edi-hero::after{content:'';position:absolute;bottom:-20px;right:80px;width:80px;height:80px;border-radius:50%;background:rgba(255,192,0,.05)}
+.edi-hero-icon{width:52px;height:52px;border-radius:12px;background:rgba(255,192,0,.15);border:1px solid rgba(255,192,0,.3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.edi-hero-icon svg{width:26px;height:26px;color:var(--gold)}
+.edi-hero-title{font-size:18px;font-weight:600;color:#fff;letter-spacing:-.3px}
+.edi-hero-sub{font-size:11px;color:rgba(255,255,255,.55);margin-top:3px;line-height:1.5}
+.edi-hero-stats{display:flex;gap:20px;margin-left:auto}
+.edi-stat{text-align:right}
+.edi-stat-v{font-size:22px;font-weight:600;color:var(--gold);font-family:'DM Mono',monospace;letter-spacing:-.5px}
+.edi-stat-l{font-size:9.5px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.van-replace-badge{background:rgba(255,192,0,.12);border:1px solid rgba(255,192,0,.25);border-radius:8px;padding:5px 12px;font-size:10.5px;color:var(--gold);font-weight:500;white-space:nowrap;flex-shrink:0}
+
+/* KPI */
+.kpi-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;background:var(--ka,var(--border))}
+.kpi-l{font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:5px}
+.kpi-v{font-size:20px;font-weight:600;letter-spacing:-.5px;color:var(--kc,var(--text-1))}
+.kpi-d{font-size:10px;margin-top:4px}.kpi-s{font-size:9.5px;color:var(--text-3);margin-top:2px}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--text-3)}
+
+/* LAYOUT */
+.edi-layout{display:grid;grid-template-columns:1fr 300px;gap:14px;margin-bottom:14px}
+.panel{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.panel-hdr{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.panel-title{font-size:12.5px;font-weight:600;color:var(--text-1)}
+.panel-sub{font-size:10px;color:var(--text-3);margin-top:1px}
+.collapse-btn{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);margin-left:auto}
+.collapse-btn svg{width:11px;height:11px;transition:transform .25s}
+.collapse-btn.open svg{transform:rotate(-90deg)}
+.collapsible{transition:max-height .3s ease,opacity .25s ease;max-height:800px;overflow:hidden;opacity:1}
+.collapsible.collapsed{max-height:0;opacity:0}
+
+/* TRADING PARTNER CARDS */
+.tp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.tp-card{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:box-shadow .15s}
+.tp-card:hover{box-shadow:0 3px 14px rgba(6,28,57,.07)}
+.tp-card-top{padding:14px 16px;border-bottom:1px solid var(--border)}
+.tp-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tp-av{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.tp-name{font-size:13px;font-weight:600;color:var(--text-1)}
+.tp-duns{font-size:9.5px;color:var(--text-3);font-family:'DM Mono',monospace}
+.tp-status{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:500;margin-bottom:8px}
+.tp-dot{width:6px;height:6px;border-radius:50%}
+.tp-tx-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:3px 0}
+.tp-tx-key{color:var(--text-3)}
+.tp-tx-val{font-family:'DM Mono',monospace;font-weight:500;color:var(--text-1)}
+.tx-pill{font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px;font-family:'DM Mono',monospace;border:1px solid}
+.tx-850{background:var(--blue-bg);color:var(--blue-dk);border-color:#bfdbfe}
+.tx-810{background:var(--green-bg);color:var(--green-dk);border-color:#a7f3d0}
+.tx-856{background:var(--purple-bg);color:var(--purple-dk);border-color:#ddd6fe}
+.tx-214{background:var(--gold-pale);color:#92650a;border-color:#fde68a}
+.tp-card-foot{padding:8px 16px;display:flex;align-items:center;gap:6px;background:var(--surface)}
+.toggle{width:28px;height:16px;border-radius:8px;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s;display:inline-block}
+.toggle.on{background:var(--green)}.toggle.off{background:var(--border)}
+.toggle::after{content:'';position:absolute;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.on::after{left:14px}.toggle.off::after{left:2px}
+.add-tp-card{background:rgba(6,28,57,.03);border:1.5px dashed var(--border-dark);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;cursor:pointer;transition:all .15s;min-height:180px}
+.add-tp-card:hover{border-color:var(--navy);background:#f0f4ff}
+
+/* TRANSACTION LOG */
+.tx-table{width:100%;border-collapse:collapse}
+.tx-table th{padding:7px 12px;font-size:9px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);border-bottom:1px solid var(--border);background:#f8fafd;text-align:left;white-space:nowrap}
+.tx-table th.r{text-align:right}.tx-table th.c{text-align:center}
+.tx-table td{padding:8px 12px;border-bottom:1px solid var(--border);font-size:11.5px;vertical-align:middle}
+.tx-table tr:last-child td{border-bottom:none}
+.tx-table tr:hover td{background:#fafcff}
+.mono{font-family:'DM Mono',monospace}
+.tx-status-ok{font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--green-bg);color:var(--green-dk)}
+.tx-status-err{font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--red-bg);color:var(--red-dk)}
+.tx-status-warn{font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--amber-bg);color:var(--amber-dk)}
+
+/* STATS */
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--border);font-size:11.5px}
+.stat-row:last-child{border-bottom:none}
+.stat-key{color:var(--text-2)}.stat-val{font-weight:600;font-family:'DM Mono',monospace}
+
+/* SEGMENT VIEWER */
+.seg-viewer{background:#0f172a;border-radius:8px;padding:12px 14px;font-family:'DM Mono',monospace;font-size:10.5px;line-height:1.8;overflow-x:auto;margin-top:10px}
+.seg-line{display:block;color:#94a3b8}
+.seg-key{color:#fbbf24}.seg-val{color:#86efac}.seg-comment{color:#475569;font-style:italic}
+
+.btn-sm{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:all .15s}
+.btn-sm svg{width:11px;height:11px}.btn-navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}.btn-navy:hover{background:var(--navy-2)}
+.btn-gold{background:var(--gold-pale);color:#92650a;border-color:rgba(255,192,0,.4)}
+
+.content{flex:1;overflow-y:auto;padding:18px 22px 24px}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:10px}
+</style>
+</head>
+<body>
+<aside id="sidenav-root"></aside>
+<div class="main">
+  <div id="topnav-root"></div>
+  <div id="sorbar-root"></div>
+
+  <div class="content">
+
+    <!-- EDI HERO -->
+    <div class="edi-hero">
+      <div class="edi-hero-icon">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-width="1.5"/></svg>
+      </div>
+      <div>
+        <div class="edi-hero-title">EDI Gateway — Replacing Legacy VANs</div>
+        <div class="edi-hero-sub">DoKrunch ingests EDI 850 / 810 / 856 / 214 directly via AS2 and SFTP.<br>No VAN subscriptions. No per-transaction fees. Full document intelligence on every EDI file.</div>
+      </div>
+      <div class="van-replace-badge">↓ Replacing legacy VANs</div>
+      <div class="edi-hero-stats">
+        <div class="edi-stat"><div class="edi-stat-v">3</div><div class="edi-stat-l">Trading partners</div></div>
+        <div class="edi-stat"><div class="edi-stat-v">41</div><div class="edi-stat-l">Txns today</div></div>
+        <div class="edi-stat"><div class="edi-stat-v">99.4%</div><div class="edi-stat-l">Ack rate</div></div>
+      </div>
+    </div>
+
+    <!-- KPI STRIP -->
+    <div class="kpi-strip">
+      <div class="kpi" style="--ka:var(--navy)">
+        <div class="kpi-l">Total EDI Txns</div><div class="kpi-v">284</div>
+        <div class="kpi-d up">↑ 41 today</div><div class="kpi-s">All transaction types</div>
+      </div>
+      <div class="kpi" style="--ka:var(--blue);--kc:var(--blue)">
+        <div class="kpi-l">EDI 850 (PO)</div><div class="kpi-v">98</div>
+        <div class="kpi-d up">↑ 11 this week</div><div class="kpi-s">Purchase Orders received</div>
+      </div>
+      <div class="kpi" style="--ka:var(--green);--kc:var(--green)">
+        <div class="kpi-l">EDI 810 (Invoice)</div><div class="kpi-v">112</div>
+        <div class="kpi-d up">↑ 18 this week</div><div class="kpi-s">Invoices received</div>
+      </div>
+      <div class="kpi" style="--ka:var(--purple)">
+        <div class="kpi-l">EDI 856 / 214</div><div class="kpi-v">74</div>
+        <div class="kpi-d neu">ASN + Ship notices</div><div class="kpi-s">Advance shipment</div>
+      </div>
+      <div class="kpi" style="--ka:var(--red);--kc:var(--red)">
+        <div class="kpi-l">Exceptions</div><div class="kpi-v">3</div>
+        <div class="kpi-d dn">↑ +1 today</div><div class="kpi-s">997 NACK / disputes</div>
+      </div>
+    </div>
+
+    <!-- TRADING PARTNER CARDS -->
+    <div style="font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px">Trading Partners</div>
+    <div class="tp-cards">
+      <!-- WCT -->
+      <div class="tp-card">
+        <div class="tp-card-top">
+          <div class="tp-header">
+            <div class="tp-av" style="background:#993C1D">WC</div>
+            <div><div class="tp-name">West Coast Terminal Ops.</div><div class="tp-duns">DUNS: 889241334 · ISA: WCT-01</div></div>
+          </div>
+          <div class="tp-status"><span class="tp-dot dk-pulse" style="background:var(--green)"></span>Live · AS2 · Last txn 14 min ago</div>
+          <div class="tp-tx-row"><span class="tp-tx-key">Transactions today</span><span class="tp-tx-val">9</span></div>
+          <div class="tp-tx-row"><span class="tp-tx-key">Supported types</span><div style="display:flex;gap:3px"><span class="tx-pill tx-850">850</span><span class="tx-pill tx-810">810</span><span class="tx-pill tx-856">856</span></div></div>
+          <div class="tp-tx-row"><span class="tp-tx-key">Ack rate (997)</span><span class="tp-tx-val" style="color:var(--green)">100%</span></div>
+          <div class="tp-tx-row"><span class="tp-tx-key">Protocol</span><span class="tp-tx-val">AS2</span></div>
+        </div>
+        <div class="tp-card-foot">
+          <span style="font-size:10.5px;color:var(--text-2);flex:1">Enabled</span>
+          <div class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div>
+          <button class="btn-sm" style="font-size:10px;padding:3px 8px" onclick="showSegment()">View EDI ↗</button>
+        </div>
+      </div>
+
+      <!-- Apex -->
+      <div class="tp-card">
+        <div class="tp-card-top">
+          <div class="tp-header">
+            <div class="tp-av" style="background:#065f46">AC</div>
+            <div><div class="tp-name">Apex Container Services</div><div class="tp-duns">DUNS: 441829002 · ISA: ACS-01</div></div>
+          </div>
+          <div class="tp-status"><span class="tp-dot dk-pulse" style="background:var(--green)"></span>Live · SFTP · Last txn 22 min ago</div>
+          <div class="tp-tx-row"><span class="tp-tx-key">Transactions today</span><span class="tp-tx-val">6</span></div>
+          <div class="tp-tx-row"><span class="tp-tx-key">Supported types</span><div style="display:flex;gap:3px"><span class="tx-pill tx-850">850</span><span class="tx-pill tx-810">810</span></div></div>
+          <div class="tp-tx-row"><span class="tp-tx-key">Ack rate (997)</span><span class="tp-tx-val" style="color:var(--green)">100%</span></div>
+          <div class="tp-tx-row"><span class="tp-tx-key">Protocol</span><span class="tp-tx-val">SFTP</span></div>
+        </div>
+        <div class="tp-card-foot">
+          <span style="font-size:10.5px;color:var(--text-2);flex:1">Enabled</span>
+          <div class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div>
+          <button class="btn-sm" style="font-size:10px;padding:3px 8px">View EDI ↗</button>
+        </div>
+      </div>
+
+      <!-- GFS -->
+      <div class="tp-card">
+        <div class="tp-card-top">
+          <div class="tp-header">
+            <div class="tp-av" style="background:#534AB7">GF</div>
+            <div><div class="tp-name">Global Freight Solutions</div><div class="tp-duns">DUNS: 330218841 · ISA: GFS-01</div></div>
+          </div>
+          <div class="tp-status"><span class="tp-dot" style="background:var(--amber)"></span>Intermittent · AS2 · Last txn 4h ago</div>
+          <div class="tp-tx-row"><span class="tp-tx-key">Transactions today</span><span class="tp-tx-val">2</span></div>
+          <div class="tp-tx-row"><span class="tp-tx-key">Supported types</span><div style="display:flex;gap:3px"><span class="tx-pill tx-214">214</span></div></div>
+          <div class="tp-tx-row"><span class="tp-tx-key">Ack rate (997)</span><span class="tp-tx-val" style="color:var(--amber)">89%</span></div>
+          <div class="tp-tx-row"><span class="tp-tx-key">Protocol</span><span class="tp-tx-val">AS2</span></div>
+        </div>
+        <div class="tp-card-foot">
+          <span style="font-size:10.5px;color:var(--text-2);flex:1">Enabled</span>
+          <div class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div>
+          <button class="btn-sm" style="font-size:10px;padding:3px 8px">View EDI ↗</button>
+        </div>
+      </div>
+
+      <!-- Add -->
+      <div class="add-tp-card" onclick="alert('Add Trading Partner wizard')">
+        <div style="width:36px;height:36px;background:var(--navy);border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;color:var(--gold)"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <div style="font-size:12px;font-weight:600;color:var(--navy)">Add Trading Partner</div>
+        <div style="font-size:10px;color:var(--text-3);margin-top:4px;text-align:center">Configure AS2 / SFTP endpoint,<br>map EDI segments to DoKrunch schema</div>
+      </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="edi-layout">
+      <!-- TRANSACTION LOG -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div><div class="panel-title">Transaction Log</div><div class="panel-sub">All EDI transactions · real-time</div></div>
+          <div style="display:flex;gap:6px;margin-left:auto">
+            <button class="btn-sm"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-width="1.5"/></svg>Refresh</button>
+            <button class="btn-sm btn-navy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="1.5"/></svg>Export</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th style="min-width:80px">ISA Control</th>
+                <th style="min-width:60px;text-align:center">Type</th>
+                <th style="min-width:160px">Trading Partner</th>
+                <th style="min-width:130px">DoKrunch Doc</th>
+                <th class="r" style="min-width:90px">Amount</th>
+                <th class="c" style="min-width:80px">Direction</th>
+                <th class="c" style="min-width:80px">Status</th>
+                <th class="c" style="min-width:90px">Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="tx-tbody"></tbody>
+          </table>
+        </div>
+        <div style="padding:9px 14px;border-top:1px solid var(--border);background:#f8fafd;font-size:11px;color:var(--text-3)">
+          Showing last 24 hours · <span style="color:var(--green);font-weight:600">41</span> successful · <span style="color:var(--red);font-weight:600">3</span> exceptions
+        </div>
+      </div>
+
+      <!-- SIDE PANELS -->
+      <div style="display:flex;flex-direction:column;gap:10px">
+
+        <!-- Volume chart -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Txn Volume — 7 Days</div>
+            <button class="collapse-btn" id="vc-cb" onclick="togglePanel('vc-body','vc-cb')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="collapsible" id="vc-body" style="padding:10px 14px">
+            <canvas id="volChart" height="110"></canvas>
+          </div>
+        </div>
+
+        <!-- Segment Viewer -->
+        <div class="panel" id="seg-panel" style="display:none">
+          <div class="panel-hdr">
+            <div class="panel-title">EDI Segment Viewer</div>
+            <button class="btn-sm" style="margin-left:auto;font-size:10px;padding:3px 8px" onclick="document.getElementById('seg-panel').style.display='none'">Close</button>
+          </div>
+          <div style="padding:12px">
+            <div style="font-size:10px;color:var(--text-3);margin-bottom:6px">ISA-0000000445 · EDI 850 · West Coast Terminal Ops.</div>
+            <div class="seg-viewer">
+              <span class="seg-line"><span class="seg-key">ISA</span>*00*          *00*          *ZZ*<span class="seg-val">WCT-DUNS-889241</span>*ZZ*<span class="seg-val">SEALOGIX-01</span>*241218*0941*^*00501*<span class="seg-val">000000445</span>*0*P*&gt;</span>
+              <span class="seg-line"><span class="seg-key">GS</span>*PO*<span class="seg-val">WCT01</span>*<span class="seg-val">SEA01</span>*<span class="seg-val">20241218</span>*0941*1*X*005010</span>
+              <span class="seg-line"><span class="seg-key">ST</span>*850*0001</span>
+              <span class="seg-line"><span class="seg-key">BEG</span>*00*SA*<span class="seg-val">PO-SLX-2024-1249</span>**<span class="seg-val">20241218</span></span>
+              <span class="seg-line"><span class="seg-key">CUR</span>*BY*USD</span>
+              <span class="seg-line"><span class="seg-key">REF</span>*VR*<span class="seg-val">VND-000892</span></span>
+              <span class="seg-line"><span class="seg-key">N1</span>*SE*<span class="seg-val">West Coast Terminal Operations</span>*1*<span class="seg-val">889241334</span></span>
+              <span class="seg-line"><span class="seg-key">PO1</span>*1*1*EA*<span class="seg-val">24800.00</span>**BP*<span class="seg-val">DEMURRAGE-001</span></span>
+              <span class="seg-line"><span class="seg-key">PID</span>*F****<span class="seg-val">Demurrage Charges - TCNU containers</span></span>
+              <span class="seg-line"><span class="seg-key">CTT</span>*1</span>
+              <span class="seg-line"><span class="seg-key">AMT</span>*TT*<span class="seg-val">24800.00</span></span>
+              <span class="seg-line"><span class="seg-key">SE</span>*14*0001</span>
+              <span class="seg-line"><span class="seg-key">GE</span>*1*1</span>
+              <span class="seg-line"><span class="seg-key">IEA</span>*1*<span class="seg-val">000000445</span></span>
+              <span class="seg-line seg-comment">&nbsp;</span>
+              <span class="seg-line seg-comment">  ↑ DoKrunch mapped: po_number=PO-SLX-2024-1249, vendor_id=VND-000892, gross_amount=24800</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- EDI vs VAN Savings -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">VAN Cost Savings</div>
+            <button class="collapse-btn" id="vs-cb" onclick="togglePanel('vs-body','vs-cb')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="collapsible" id="vs-body">
+            <div class="stat-row"><span class="stat-key">Txns this month</span><span class="stat-val">284</span></div>
+            <div class="stat-row"><span class="stat-key">VAN cost avoided</span><span class="stat-val" style="color:var(--green)">$1,136</span></div>
+            <div class="stat-row"><span class="stat-key">Avg VAN rate</span><span class="stat-val">~$4.00 / txn</span></div>
+            <div class="stat-row"><span class="stat-key">DoKrunch cost</span><span class="stat-val" style="color:var(--green)">Included</span></div>
+            <div class="stat-row"><span class="stat-key">Annual projection</span><span class="stat-val" style="color:var(--green)">~$13,600</span></div>
+            <div class="stat-row"><span class="stat-key">Trading partners</span><span class="stat-val">3 active</span></div>
+          </div>
+        </div>
+
+        <!-- Segment mapping -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Segment → Field Map</div>
+            <button class="collapse-btn" id="sm-cb" onclick="togglePanel('sm-body','sm-cb')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="collapsible" id="sm-body">
+            <div class="stat-row"><span class="stat-key" style="font-family:DM Mono,monospace;font-size:10px">BEG03</span><span class="stat-val" style="font-size:10px">po_number</span></div>
+            <div class="stat-row"><span class="stat-key" style="font-family:DM Mono,monospace;font-size:10px">N1*SE</span><span class="stat-val" style="font-size:10px">vendor_name</span></div>
+            <div class="stat-row"><span class="stat-key" style="font-family:DM Mono,monospace;font-size:10px">DTM*004</span><span class="stat-val" style="font-size:10px">po_date</span></div>
+            <div class="stat-row"><span class="stat-key" style="font-family:DM Mono,monospace;font-size:10px">TDS01</span><span class="stat-val" style="font-size:10px">gross_amount</span></div>
+            <div class="stat-row"><span class="stat-key" style="font-family:DM Mono,monospace;font-size:10px">BIG02</span><span class="stat-val" style="font-size:10px">invoice_number</span></div>
+            <div class="stat-row"><span class="stat-key" style="font-family:DM Mono,monospace;font-size:10px">REF*VR</span><span class="stat-val" style="font-size:10px">vendor_id</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var TX=[
+  {isa:'0000000445',type:'850',tp:'West Coast Terminal',tpvc:'#993C1D',tpvid:'WC',doc:'PO-SLX-2024-1249',amt:24800,dir:'Inbound',status:'ok',time:'09:41'},
+  {isa:'0000000891',type:'810',tp:'West Coast Terminal',tpvc:'#993C1D',tpvid:'WC',doc:'WCT-2024-0891',amt:31200,dir:'Inbound',status:'warn',time:'09:39'},
+  {isa:'0000000441',type:'850',tp:'Apex Container Svcs',tpvc:'#065f46',tpvid:'AC',doc:'PO-SLX-2024-1246',amt:94800,dir:'Inbound',status:'ok',time:'09:22'},
+  {isa:'0000000438',type:'810',tp:'Apex Container Svcs',tpvc:'#065f46',tpvid:'AC',doc:'ACS-2024-2188',amt:102400,dir:'Inbound',status:'ok',time:'08:55'},
+  {isa:'0000000436',type:'850',tp:'West Coast Terminal',tpvc:'#993C1D',tpvid:'WC',doc:'PO-SLX-2024-1236',amt:42100,dir:'Inbound',status:'ok',time:'08:31'},
+  {isa:'0000000419',type:'856',tp:'Apex Container Svcs',tpvc:'#065f46',tpvid:'AC',doc:'ASN-2024-0419',amt:null,dir:'Inbound',status:'ok',time:'Dec 19 16:10'},
+  {isa:'0000000411',type:'850',tp:'West Coast Terminal',tpvc:'#993C1D',tpvid:'WC',doc:'PO-SLX-2024-1218',amt:58200,dir:'Inbound',status:'ok',time:'Dec 19 14:28'},
+  {isa:'0000000402',type:'214',tp:'Global Freight Sols.',tpvc:'#534AB7',tpvid:'GF',doc:'SHIP-2024-0402',amt:null,dir:'Inbound',status:'ok',time:'Dec 19 11:44'},
+  {isa:'0000000399',type:'997',tp:'West Coast Terminal',tpvc:'#993C1D',tpvid:'WC',doc:'ACK-0000000398',amt:null,dir:'Outbound',status:'ok',time:'Dec 19 09:20'},
+  {isa:'0000000391',type:'850',tp:'Global Freight Sols.',tpvc:'#534AB7',tpvid:'GF',doc:'—',amt:null,dir:'Inbound',status:'err',time:'Dec 18 15:30'},
+];
+
+var TX_PILL_CLS={850:'tx-850','810':'tx-810','856':'tx-856','214':'tx-214','997':'tx-214'};
+
+function renderTxLog(){
+  document.getElementById('tx-tbody').innerHTML=TX.map(function(t){
+    var stCls=t.status==='ok'?'tx-status-ok':t.status==='warn'?'tx-status-warn':'tx-status-err';
+    var stTxt=t.status==='ok'?'✓ ACK':t.status==='warn'?'⚠ Variance':'✗ NACK';
+    var amtStr=t.amt!=null?'$'+t.amt.toLocaleString():'—';
+    return '<tr>'+
+      '<td><span class="mono" style="font-size:10px">'+t.isa+'</span></td>'+
+      '<td style="text-align:center"><span class="tx-pill '+(TX_PILL_CLS[t.type]||'tx-850')+'">'+t.type+'</span></td>'+
+      '<td><div style="display:flex;align-items:center;gap:7px"><div style="width:22px;height:22px;border-radius:6px;background:'+t.tpvc+';color:#fff;font-size:9px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+t.tpvid+'</div>'+t.tp+'</div></td>'+
+      '<td><span class="mono" style="font-size:10px;color:var(--blue);cursor:pointer">'+t.doc+'</span></td>'+
+      '<td style="text-align:right"><span class="mono">'+amtStr+'</span></td>'+
+      '<td style="text-align:center"><span style="font-size:10px;font-weight:500;color:'+(t.dir==='Inbound'?'var(--blue)':'var(--text-3)')+'">'+t.dir+'</span></td>'+
+      '<td style="text-align:center"><span class="'+stCls+'">'+stTxt+'</span></td>'+
+      '<td style="text-align:center;font-size:10px;font-family:DM Mono,monospace;color:var(--text-3)">'+t.time+'</td>'+
+    '</tr>';
+  }).join('');
+}
+
+function showSegment(){document.getElementById('seg-panel').style.display='block';}
+function togglePanel(id,btnId){var b=document.getElementById(id),btn=document.getElementById(btnId);var c=b.classList.toggle('collapsed');if(btn)btn.classList.toggle('open',c);}
+
+window.addEventListener('load',function(){
+  new Chart(document.getElementById('volChart').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:['Dec 14','Dec 15','Dec 16','Dec 17','Dec 18','Dec 19','Dec 20'],
+      datasets:[
+        {label:'850',data:[12,14,8,11,9,14,11],backgroundColor:'rgba(59,130,246,.7)',borderRadius:3,stack:'a'},
+        {label:'810',data:[10,12,6,9,8,12,9],backgroundColor:'rgba(16,185,129,.6)',borderRadius:3,stack:'a'},
+        {label:'856/214',data:[4,6,3,5,4,7,4],backgroundColor:'rgba(139,92,246,.55)',borderRadius:3,stack:'a'},
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:9}}},y:{stacked:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:9},stepSize:10}}},animation:{duration:500}}
+  });
+  renderTxLog();
+});
+
+DoKrunchNav.init({active:'edi-gateway'});
+DoKrunchTopNav.init({
+  title:'EDI Gateway',
+  crumbs:[{label:'Dashboard',href:'dokrunch-dashboard.html'},{label:'EDI Gateway'}],
+  search:'Search transactions, partners…',
+  sorBar:{
+    items:[
+      {label:'AS2 Endpoint',status:'live'},{label:'SFTP Listener',status:'live'},
+      {divider:true},
+      {label:'WCT Partner',status:'live',edi:true},{label:'ACS Partner',status:'live',edi:true},{label:'GFS Partner',status:'warn',edi:true},
+    ],
+    rightText:'284 txns this month',rightHighlight:'$1,136 VAN cost avoided',rightColor:'green'
+  },
+});
+</script>
+</body>
+</html>

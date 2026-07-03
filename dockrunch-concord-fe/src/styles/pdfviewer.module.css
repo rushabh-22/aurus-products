@@ -1,0 +1,106 @@
+.pdfContainer {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.pdfControls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background-color: #fff;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.pageControls,
+.zoomControls,
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pageControls button,
+.zoomControls button,
+.actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f0f0f0;
+    border: none;
+    border-radius: 4px;
+    height: 36px;
+    width: 36px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.pageControls button:hover,
+.zoomControls button:hover,
+.actions button:hover {
+    background-color: #e0e0e0;
+}
+
+.pageControls button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.documentContainer {
+    flex: 1;
+    overflow: auto;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    padding: 20px;
+}
+
+.page {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    margin: 0 auto;
+}
+
+.loading,
+.error {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.loading {
+    background-color: rgba(255, 255, 255, 0.8);
+    font-size: 1.2rem;
+    color: #666;
+}
+
+.error {
+    color: #d32f2f;
+    font-size: 1rem;
+    text-align: center;
+    padding: 20px;
+}
+
+/* React-PDF overrides */
+/* :global(.react-pdf__Page__textContent) {
+    top: 0 !important;
+    left: 0 !important;
+    transform: none !important;
+    user-select: text;
+}
+
+:global(.react-pdf__Page__annotations) {
+    top: 0 !important;
+    left: 0 !important;
+    transform: none !important;
+} */

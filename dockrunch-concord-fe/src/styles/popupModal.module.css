@@ -1,0 +1,475 @@
+/* Draggable Modal Styles */
+
+.modalBackdrop {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #00000080 !important;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.processingBackdrop
+{
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #00000080 !important;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+
+.modal
+{
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: var(--bg-primary);
+    border-radius: 0.5rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    width: 90%;
+    max-width: none;
+    max-height: none;
+    resize: none;
+    overflow: visible;
+    z-index: 50;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    padding: 0;              /* ✅ IMPORTANT */
+    -webkit-border-radius: 0.5rem;
+    -moz-border-radius: 0.5rem;
+    -ms-border-radius: 0.5rem;
+    -o-border-radius: 0.5rem;
+    -webkit-transform: translate(-50%, -50%);
+    -moz-transform: translate(-50%, -50%);
+    -ms-transform: translate(-50%, -50%);
+    -o-transform: translate(-50%, -50%);
+}
+
+/* .uploadHeader
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--primary);
+} */
+
+.uploadHeader
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem;
+    background-color: var(--newPBg);
+    color: var(--text-primary);
+    cursor: move;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    height: 40px;
+    position: sticky;
+    z-index: 1;
+    width: 100%;
+    box-sizing: border-box;
+    top: 0; 
+     left: 0;       
+    right: 0; 
+}
+
+.uploadTitle
+{
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--bg-primary);
+}
+
+.uploadClose
+{
+    width: 1.7rem;
+    height: 1.7rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--light);
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    -ms-border-radius: 4px;
+    -o-border-radius: 4px;
+    -webkit-transition: all 0.2s;
+    -moz-transition: all 0.2s;
+    -ms-transition: all 0.2s;
+    -o-transition: all 0.2s;
+}
+
+.uploadClose:hover
+{
+    color: var(--light);
+    background-color: var(--danger);
+}
+
+.draggableHeader
+{
+    cursor: grab;
+    user-select: none;
+}
+
+.draggableHeader:active
+{
+    cursor: grabbing;
+}
+
+/* Resize Handles - Increased size and improved visuals for better UX */
+.resizeHandles
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.resizeHandle
+{
+    position: absolute;
+    pointer-events: auto;
+}
+
+/* Corner handles with a larger, more accessible hit area */
+.resizeHandle.nw
+{
+    top: -8px;
+    left: -8px;
+    width: 16px;
+    height: 16px;
+    cursor: nwse-resize;
+}
+
+.resizeHandle.ne
+{
+    top: -8px;
+    right: -8px;
+    width: 16px;
+    height: 16px;
+    cursor: nesw-resize;
+}
+
+.resizeHandle.sw
+{
+    bottom: -8px;
+    left: -8px;
+    width: 16px;
+    height: 16px;
+    cursor: nesw-resize;
+}
+
+.resizeHandle.se
+{
+    bottom: -8px;
+    right: -8px;
+    width: 16px;
+    height: 16px;
+    cursor: nwse-resize;
+}
+
+/* Edge handles with a larger, more accessible hit area */
+.resizeHandle.n
+{
+    top: -8px;
+    left: 16px;
+    right: 16px;
+    height: 16px;
+    cursor: ns-resize;
+}
+
+.resizeHandle.s
+{
+    bottom: -8px;
+    left: 16px;
+    right: 16px;
+    height: 16px;
+    cursor: ns-resize;
+}
+
+.resizeHandle.w
+{
+    left: -8px;
+    top: 16px;
+    bottom: 16px;
+    width: 16px;
+    cursor: ew-resize;
+}
+
+.resizeHandle.e
+{
+    right: -8px;
+    top: 16px;
+    bottom: 16px;
+    width: 16px;
+    cursor: ew-resize;
+}
+
+/* Visual resize handles that appear on modal hover */
+.resizeHandle::before
+{
+    content: '';
+    position: absolute;
+    background: var(--primary);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.draggableModal:hover .resizeHandle::before
+{
+    opacity: 0.5;
+}
+
+/* Thicker corner grips for a better visual cue */
+.resizeHandle.nw::before,
+.resizeHandle.ne::before,
+.resizeHandle.sw::before,
+.resizeHandle.se::before
+{
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--primary);
+    background-color: var(--bg-secondary);
+}
+
+.resizeHandle.nw::before
+{
+    top: 0;
+    left: 0;
+}
+
+.resizeHandle.ne::before
+{
+    top: 0;
+    right: 0;
+}
+
+.resizeHandle.sw::before
+{
+    bottom: 0;
+    left: 0;
+}
+
+.resizeHandle.se::before
+{
+    bottom: 0;
+    right: 0;
+}
+
+/* Thin edge indicators */
+.resizeHandle.n::before
+{
+    top: 4px;
+    left: 0;
+    right: 0;
+    height: 4px;
+}
+
+.resizeHandle.s::before
+{
+    bottom: 4px;
+    left: 0;
+    right: 0;
+    height: 4px;
+}
+
+.resizeHandle.w::before
+{
+    left: 4px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+}
+
+.resizeHandle.e::before
+{
+    right: 4px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+}
+
+/* Draggable modal content adjustments */
+.draggableModal .uploadContent
+{
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+/* Prevent text selection during drag */
+.dragging
+{
+    user-select: none !important;
+}
+
+.dragging *
+{
+    user-select: none !important;
+}
+
+.controlButton
+{
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0 5px;
+}
+
+/* Processing Modal */
+.processingModal
+{
+    background: white;
+    border-radius: 8px;
+    /* text-color: black; */
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    max-width: 600px;
+    text-align: center;
+    padding: 40px 30px;
+    position: relative;
+    overflow: hidden;
+}
+
+.processingModal>svg {
+    font-size: 48px;
+    color: #4285f4;
+    margin-bottom: 20px;
+}
+
+.processingModal h3 {
+    font-size: 20px;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.processingModal p {
+    color: #666;
+    margin-bottom: 12px;
+}
+
+.processingProgress {
+    margin-top: 20px;
+}
+
+.progressBar {
+    width: 100%;
+    height: 6px;
+    background-color: #f0f0f0;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progressFill {
+    height: 100%;
+    background-color: #4285f4;
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+.processing-progress>span {
+    font-size: 14px;
+    color: #666;
+}
+
+.processingMessage
+{
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 22px;
+    animation: fadePulse 3.2s ease-in-out;
+    animation-fill-mode: both;
+    will-change: opacity, transform;
+}
+
+@keyframes fadePulse
+{
+    0% { opacity: 0; transform: translateY(8px); }
+    18% { opacity: 1; transform: translateY(0); }
+    82% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-6px); }
+}
+
+.processingBrand
+{
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+    border-radius: 12px;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.processingBrandGlow
+{
+    position: absolute;
+    inset: -35%;
+    background: radial-gradient(circle at 30% 30%, rgba(37, 99, 235, 0.14), transparent 50%),
+                radial-gradient(circle at 70% 70%, rgba(14, 165, 233, 0.16), transparent 55%);
+    filter: blur(16px);
+    opacity: 0.7;
+}
+
+.processingBrandLogo
+{
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    z-index: 1;
+}
+
+.processingBrandText
+{
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    font-size: 12px;
+    color: #475569;
+    text-align: left;
+    z-index: 1;
+}
+
+.processingBrandText strong
+{
+    font-size: 14px;
+    color: #0f172a;
+    letter-spacing: 0.01em;
+}

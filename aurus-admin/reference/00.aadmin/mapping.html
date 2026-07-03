@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Role x menu — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'mapping', crumbs: [{ label: 'Role \u00d7 menu' }] });
+  const I = Shell.icon, esc = Shell.esc, S = Store;
+
+  function render() {
+    const p = Shell.productObj();
+    const roles = S.roles(p.id);
+    const menus = S.menus(p.id);
+    // order menus: parents then their children
+    const ordered = []; menus.filter(function (m) { return !m.parentId; }).forEach(function (m) { ordered.push(m); menus.filter(function (k) { return k.parentId === m.id; }).forEach(function (k) { ordered.push(k); }); });
+    menus.forEach(function (m) { if (ordered.indexOf(m) < 0) ordered.push(m); });
+
+    const head = '<tr><th class="mx-corner">Menu \\ Role</th>' + roles.map(function (r) { return '<th class="mx-rolehd"><span>' + esc(r.label) + '</span></th>'; }).join('') + '</tr>';
+    const rows = ordered.map(function (m) {
+      return '<tr><td class="mx-menuhd">' + (m.parentId ? '<span style="color:var(--text-3)">↳ </span>' : '') + esc(m.name) + ' <code style="font-family:var(--mono);font-size:10px;color:var(--text-3)">' + esc(m.url) + '</code></td>' +
+        roles.map(function (r) {
+          const on = S.isMapped(r.id, m.id);
+          return '<td class="mx-cell"><button class="mx-tog' + (on ? ' on' : '') + '" data-r="' + r.id + '" data-m="' + m.id + '">' + (on ? I('check', 14) : '') + '</button></td>';
+        }).join('') + '</tr>';
+    }).join('');
+
+    wrap.innerHTML =
+      Shell.pageHead({ eyebrow: p.name + ' · access matrix', title: 'Role \u00d7 menu',
+        sub: 'Grant menus to roles. A role’s navigation is the union of everything it is granted — toggle a cell to add or remove access.' }) +
+      '<div class="adm-card" style="overflow:auto"><table class="mx-table"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="adm-note" style="margin-top:14px">' + roles.length + ' roles · ' + menus.length + ' menus · ' + S.all().mappings.filter(function (x) { return roles.some(function (r) { return r.id === x.roleId; }); }).length + ' grants in ' + esc(p.name) + '. Parent menus are pulled in automatically when a child is granted (see Nav preview).</div>';
+
+    wrap.querySelectorAll('.mx-tog').forEach(function (b) {
+      b.addEventListener('click', function () { S.toggleMapping(b.getAttribute('data-r'), b.getAttribute('data-m')); render(); });
+    });
+  }
+  render();
+})();
+</script></body></html>

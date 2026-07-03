@@ -1,0 +1,305 @@
+name: aurus-platform
+
+x-common-services-env: &common-services-env
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+  DEBUG: ${DEBUG}
+  ENVIRONMENT: ${ENVIRONMENT}
+  ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+  CORS_ALLOW_ALL_ORIGINS: ${CORS_ALLOW_ALL_ORIGINS}
+  CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+  CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS}
+  DATABASE_URL: ${DATABASE_URL}
+  CELERY_BROKER_URL: ${REDIS_URL}
+  CELERY_RESULT_BACKEND: ${REDIS_URL}
+  CHANNEL_LAYERS_REDIS_URL: ${CHANNEL_LAYERS_REDIS_URL}
+  DOCUMENT_STORAGE_PROVIDER: ${DOCUMENT_STORAGE_PROVIDER}
+  TIME_ZONE: ${TIME_ZONE}
+  PLATFORM_APP_ORIGIN: ${PLATFORM_APP_ORIGIN}
+  DOKRUNCH_BACKEND_URL: ${DOKRUNCH_BACKEND_URL}
+  REF_BASE_URL: ${REF_BASE_URL}
+  FRONTEND_HOST_PORT: ${FRONTEND_HOST_PORT}
+  NEXT_PUBLIC_APP_ORIGIN: ${NEXT_PUBLIC_APP_ORIGIN}
+  NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+  INTERNAL_API_URL: ${INTERNAL_API_URL}
+  COMMON_SERVICES_MULTI_RECORD_PRODUCT_SLUGS: ${COMMON_SERVICES_MULTI_RECORD_PRODUCT_SLUGS}
+  COMMON_SERVICES_GOOGLE_DRIVE_DEFAULT_PRODUCT_SLUG: ${COMMON_SERVICES_GOOGLE_DRIVE_DEFAULT_PRODUCT_SLUG}
+  COMMON_SERVICES_GOOGLE_DRIVE_ALLOWED_PRODUCT_SLUGS: ${COMMON_SERVICES_GOOGLE_DRIVE_ALLOWED_PRODUCT_SLUGS}
+  COMMON_SERVICES_DEFAULT_DOCUMENT_TYPES_BY_PRODUCT: ${COMMON_SERVICES_DEFAULT_DOCUMENT_TYPES_BY_PRODUCT}
+  OPENAI_API_KEY: ${OPENAI_API_KEY}
+  AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT: ${AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT}
+  AZURE_DOCUMENT_INTELLIGENCE_KEY: ${AZURE_DOCUMENT_INTELLIGENCE_KEY}
+  AZURE_FORM_RECOGNIZER_ENDPOINT: ${AZURE_FORM_RECOGNIZER_ENDPOINT}
+  AZURE_FORM_RECOGNIZER_KEY: ${AZURE_FORM_RECOGNIZER_KEY}
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+  STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY}
+  STRIPE_DEMO_CURRENCY: ${STRIPE_DEMO_CURRENCY}
+  GOOGLE_DRIVE_CLIENT_ID: ${GOOGLE_DRIVE_CLIENT_ID}
+  GOOGLE_DRIVE_CLIENT_SECRET: ${GOOGLE_DRIVE_CLIENT_SECRET}
+  DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME}
+  DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL}
+  DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD}
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aurus} -d ${POSTGRES_DB:-aurus_platform}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - aurus-net
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - aurus-net
+
+  common-services-be:
+    image: aurus-platform-common-services-be:latest
+    build:
+      context: ./common-services-be
+    environment:
+      <<: *common-services-env
+      PORT: "8000"
+      USE_ASGI: "true"
+      RUN_PLATFORM_BOOTSTRAP: ${RUN_PLATFORM_BOOTSTRAP:-true}
+      FASTAPI_SERVICE_URL: http://document-processing-service:8001/api/v1/documents
+      FASTAPI_AUTH_TOKEN: ${FASTAPI_SHARED_TOKEN}
+    ports:
+      - "${COMMON_SERVICES_HOST_PORT:-8020}:8000"
+    volumes:
+      - common_services_media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=5).read()",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - aurus-net
+
+  common-services-celery:
+    image: aurus-platform-common-services-celery:latest
+    build:
+      context: ./common-services-be
+    command: ["celery", "-A", "dokrunch_platform", "worker", "--loglevel=info"]
+    environment:
+      <<: *common-services-env
+      RUN_PLATFORM_BOOTSTRAP: "false"
+      FASTAPI_SERVICE_URL: http://document-processing-service:8001/api/v1/documents
+      FASTAPI_AUTH_TOKEN: ${FASTAPI_SHARED_TOKEN}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      common-services-be:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - aurus-net
+
+  document-processing-service:
+    image: aurus-platform-document-processing-service:latest
+    build:
+      context: ./common-services-be/document-processing-service
+    environment:
+      PORT: "8001"
+      WEB_CONCURRENCY: ${DOCUMENT_PROCESSING_WEB_CONCURRENCY:-1}
+      DATABASE_URL: ${DOC_DATABASE_URL}
+      DOKRUNCH_BACKEND_URL: http://common-services-be:8000
+      DOKRUNCH_PLATFORM_BACKEND_URL: http://common-services-be:8000
+      API_KEY: ${FASTAPI_SHARED_TOKEN}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT: ${AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT}
+      AZURE_DOCUMENT_INTELLIGENCE_KEY: ${AZURE_DOCUMENT_INTELLIGENCE_KEY}
+      AZURE_FORM_RECOGNIZER_ENDPOINT: ${AZURE_FORM_RECOGNIZER_ENDPOINT}
+      AZURE_FORM_RECOGNIZER_KEY: ${AZURE_FORM_RECOGNIZER_KEY}
+      MAX_CONCURRENT_DOC_TASKS: ${MAX_CONCURRENT_DOC_TASKS:-5}
+      DOC_TASK_SLOT_WAIT_SECONDS: ${DOC_TASK_SLOT_WAIT_SECONDS:-1}
+      CLASSIFIER_MAX_PAGES: ${CLASSIFIER_MAX_PAGES:-4}
+    ports:
+      - "${DOCUMENT_PROCESSING_HOST_PORT:-8021}:8001"
+    depends_on:
+      db:
+        condition: service_healthy
+      common-services-be:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=5).read()",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - aurus-net
+
+  aurus-admin:
+    image: aurus-platform-aurus-admin:latest
+    build:
+      context: ./aurus-admin
+      args:
+        VITE_COMMON_SERVICES_API: ${COMMON_SERVICES_PUBLIC_API_URL}
+        VITE_API_BASE_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
+        VITE_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
+        VITE_DEFAULT_PRODUCT: ${AURUS_ADMIN_DEFAULT_PRODUCT:-loan}
+        VITE_CONCORD_COMMON_SERVICES_API: ${COMMON_SERVICES_PUBLIC_API_URL}
+        VITE_NEXUS_COMMON_SERVICES_API: ${COMMON_SERVICES_PUBLIC_API_URL}
+        VITE_PROVENZA_COMMON_SERVICES_API: ${COMMON_SERVICES_PUBLIC_API_URL}
+        VITE_PRODUCT_API_URLS: ${AURUS_ADMIN_PRODUCT_API_URLS:-}
+        VITE_CONCORD_APP_URL: ${CONCORD_APP_URL}
+        VITE_NEXUS_APP_URL: ${NEXUS_APP_URL}
+        VITE_PROVENZA_APP_URL: ${PROVENZA_APP_URL}
+    environment:
+      VITE_COMMON_SERVICES_API: ${COMMON_SERVICES_PUBLIC_API_URL}
+      VITE_API_BASE_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
+      VITE_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
+      VITE_DEFAULT_PRODUCT: ${AURUS_ADMIN_DEFAULT_PRODUCT:-loan}
+      VITE_CONCORD_COMMON_SERVICES_API: ${COMMON_SERVICES_PUBLIC_API_URL}
+      VITE_NEXUS_COMMON_SERVICES_API: ${COMMON_SERVICES_PUBLIC_API_URL}
+      VITE_PROVENZA_COMMON_SERVICES_API: ${COMMON_SERVICES_PUBLIC_API_URL}
+      VITE_PRODUCT_API_URLS: ${AURUS_ADMIN_PRODUCT_API_URLS:-}
+      VITE_CONCORD_APP_URL: ${CONCORD_APP_URL}
+      VITE_NEXUS_APP_URL: ${NEXUS_APP_URL}
+      VITE_PROVENZA_APP_URL: ${PROVENZA_APP_URL}
+      COMMON_SERVICES_UPSTREAM: http://common-services-be:8000
+    ports:
+      - "${AURUS_ADMIN_FRONTEND_HOST_PORT:-3021}:80"
+    depends_on:
+      common-services-be:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - aurus-net
+
+  dockrunch-concord-fe:
+    image: aurus-platform-dockrunch-concord-fe:latest
+    build:
+      context: ./dockrunch-concord-fe
+      args:
+        NEXT_PUBLIC_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
+        NEXT_PUBLIC_PRODUCT_SLUG: loan
+        NEXT_PUBLIC_COMMON_SERVICES_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
+        NEXT_PUBLIC_AUTH_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}/api/legacy-auth
+        NEXT_PUBLIC_PRICING_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
+        NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY:-}
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:-}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID:-}
+    env_file:
+      - ./dockrunch-concord-fe/.env.local
+    environment:
+      NEXT_PUBLIC_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
+      NEXT_PUBLIC_PRODUCT_SLUG: loan
+      NEXT_PUBLIC_COMMON_SERVICES_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
+      NEXT_PUBLIC_AUTH_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}/api/legacy-auth
+      NEXT_PUBLIC_PRICING_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
+    ports:
+      - "${CONCORD_FRONTEND_HOST_PORT:-3000}:8080"
+    depends_on:
+      common-services-be:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - aurus-net
+
+  dockrunch-provenza-fe:
+    image: aurus-platform-dockrunch-provenza-fe:latest
+    build:
+      context: ./dockrunch-provenza-fe
+      args:
+        VITE_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_DRIVE_CLIENT_ID}
+    environment:
+      VITE_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
+      VITE_GOOGLE_CLIENT_ID: ${GOOGLE_DRIVE_CLIENT_ID}
+    ports:
+      - "${PROVENZA_FRONTEND_HOST_PORT:-3020}:80"
+    depends_on:
+      common-services-be:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - aurus-net
+
+  dockrunch-nexus-fe:
+    image: aurus-platform-dockrunch-nexus-fe:latest
+    build:
+      context: ./dockrunch-nexus-fe
+      args:
+        NEXUS_COMMON_SERVICES_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
+        NEXUS_GOOGLE_CLIENT_ID: ${GOOGLE_DRIVE_CLIENT_ID}
+    environment:
+      NEXUS_COMMON_SERVICES_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
+      NEXUS_GOOGLE_CLIENT_ID: ${GOOGLE_DRIVE_CLIENT_ID}
+    ports:
+      - "${NEXUS_FRONTEND_HOST_PORT:-3022}:80"
+    depends_on:
+      common-services-be:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - aurus-net
+
+volumes:
+  postgres_data:
+  redis_data:
+  common_services_media:
+
+networks:
+  aurus-net:
+    driver: bridge

@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solution catalog — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'catalog', crumbs: [{ label: 'Solution catalog' }] });
+  const I = Shell.icon, esc = Shell.esc, money = Shell.money, S = Store;
+  wrap.innerHTML =
+    Shell.pageHead({ eyebrow: 'Platform', title: 'Solution catalog',
+      sub: 'The Aurus product line as offered to prospects — the same spine that drives provisioning, with starting prices per product.' }) +
+    '<div class="adm-pkg-grid">' + S.products().map(function (p) {
+      const pkgs = S.packages(p.id); const pro = pkgs.find(function (k) { return k.tier === 'pro'; });
+      return '<div class="adm-pkg"><div class="adm-pkg-hd" style="display:flex;align-items:center;gap:10px">' +
+        '<span style="width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:' + p.color + '1a;color:' + p.color + '">' + I(p.icon, 19) + '</span>' +
+        '<div><div class="adm-pkg-name" style="font-size:17px">' + esc(p.name) + '</div><div class="adm-muted">' + esc(p.tagline) + '</div></div></div>' +
+        '<div class="adm-pkg-price"><div class="adm-muted">from</div><div class="adm-pkg-amt">' + (pro ? money(pro.priceMonthly) : '—') + '<small>/mo</small></div></div>' +
+        '<div class="adm-pkg-feats">' + pkgs.map(function (k) { return '<div class="adm-pkg-feat">' + I('package', 13) + esc(k.name) + ' — ' + (k.priceMonthly ? money(k.priceMonthly) + '/mo' : 'free trial') + '</div>'; }).join('') +
+        '<div style="margin-top:10px"><button class="dk-btn" data-p="' + p.id + '" style="width:100%">View packages</button></div></div></div>';
+    }).join('') + '</div>';
+  wrap.querySelectorAll('[data-p]').forEach(function (b) { b.addEventListener('click', function () { Shell.setProduct(b.getAttribute('data-p')); location.href = 'packages.html'; }); });
+})();
+</script></body></html>

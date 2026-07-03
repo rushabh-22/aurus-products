@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage and credits — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'usage', crumbs: [{ label: 'Usage & credits' }] });
+  const I = Shell.icon, esc = Shell.esc, S = Store;
+  function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  function bar(label, used, limit) {
+    const pct = Math.min(100, Math.round(used / limit * 100));
+    const cls = pct >= 90 ? 'over' : pct >= 70 ? 'warn' : '';
+    return '<div class="adm-usagerow"><div class="adm-usage-top"><span class="l">' + label + '</span><span class="r">' + used.toLocaleString() + ' / ' + limit.toLocaleString() + ' (' + pct + '%)</span></div><div class="adm-bar"><span class="' + cls + '" style="width:' + pct + '%"></span></div></div>';
+  }
+  const active = S.clients().filter(function (c) { return c.entitlements.some(function (e) { return e.enabled && e.packageId; }); });
+  wrap.innerHTML =
+    Shell.pageHead({ eyebrow: 'Platform', title: 'Usage & credits',
+      sub: 'Consumption against package limits for provisioned clients. Approaching-limit accounts are flagged for upsell or top-up.' }) +
+    (active.length ? active.map(function (c) {
+      const e = c.entitlements.find(function (x) { return x.enabled && x.packageId; }); const k = S.package(e.packageId); const seed = hash(c.id);
+      const usedSeats = 1 + seed % k.seats; const usedDocs = Math.round((0.35 + (seed % 60) / 100) * k.docCredits); const usedApi = Math.round((0.25 + (seed % 70) / 100) * k.apiCalls);
+      return Shell.card(c.orgName + ' · ' + S.product(e.productId).name + ' (' + k.name + ')',
+        bar('Seats', usedSeats, k.seats) + bar('Document credits', usedDocs, k.docCredits) + bar('API calls', usedApi, k.apiCalls),
+        c.trial.active ? '<span class="adm-life L-trial">trial · ' + c.trial.hoursLeft + 'h</span>' : Shell.lifecycle(c.status));
+    }).join('') : Shell.empty('gauge', 'No usage yet', 'Provision a client to start tracking consumption.'));
+})();
+</script></body></html>

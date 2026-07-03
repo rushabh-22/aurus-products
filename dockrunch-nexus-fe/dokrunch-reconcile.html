@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — Reconciliation Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="sidenav-bar.js"></script>
+<script src="topnav-bar.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold-pale:#fff8e1;--gold-dim:#e6ac00;--green-bg:#ecfdf5;--green-dk:#065f46;--red-bg:#fef2f2;--red-dk:#991b1b;--amber-bg:#fffbeb;--amber-dk:#92400e;--blue-bg:#eff6ff;--blue-dk:#1e40af;--purple-bg:#f5f3ff;--purple-dk:#5b21b6;--teal:#0d9488;--teal-bg:#f0fdfa;}
+
+/* PIPELINE INDICATOR */
+.pipeline{display:flex;align-items:center;gap:0;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 18px;margin-bottom:16px;overflow-x:auto}
+.pipe-step{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;min-width:90px}
+.pipe-node{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid;flex-shrink:0;font-family:'DM Mono',monospace}
+.pipe-node-done{background:var(--green-bg);border-color:var(--green);color:var(--green-dk)}
+.pipe-node-active{background:#eff6ff;border-color:var(--blue);color:var(--blue-dk)}
+.pipe-node-pending{background:var(--surface);border-color:var(--border);color:var(--text-4)}
+.pipe-node-hitl{background:var(--purple-bg);border-color:var(--purple);color:var(--purple-dk)}
+.pipe-label{font-size:10px;font-weight:600;color:var(--text-2);text-align:center;white-space:nowrap}
+.pipe-sub{font-size:8.5px;color:var(--text-3);text-align:center}
+.pipe-conn{flex:1;height:2px;margin-bottom:22px;min-width:20px}
+.pipe-conn-done{background:var(--green)}
+.pipe-conn-pending{background:var(--border)}
+.hitl-gate{background:rgba(139,92,246,.1);border:1px solid #ddd6fe;border-radius:4px;padding:1px 5px;font-size:7.5px;font-weight:700;color:var(--purple-dk);text-transform:uppercase;letter-spacing:.05em}
+
+/* KPI */
+.kpi-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;background:var(--ka,var(--border))}
+.kpi-l{font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:5px}
+.kpi-v{font-size:20px;font-weight:600;letter-spacing:-.5px;color:var(--kc,var(--text-1))}
+.kpi-d{font-size:10px;margin-top:4px}.kpi-s{font-size:9.5px;color:var(--text-3);margin-top:2px}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--text-3)}
+
+/* TWO-COL */
+.two-col{display:grid;grid-template-columns:1fr 300px;gap:14px;margin-bottom:14px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+
+/* PANELS */
+.panel{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.panel-hdr{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.panel-title{font-size:12.5px;font-weight:600;color:var(--text-1)}
+.panel-sub{font-size:10px;color:var(--text-3);margin-top:1px}
+.collapse-btn{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);margin-left:auto}
+.collapse-btn svg{width:11px;height:11px;transition:transform .25s}
+.collapse-btn.open svg{transform:rotate(-90deg)}
+.collapsible{transition:max-height .3s ease,opacity .25s ease;max-height:800px;overflow:hidden;opacity:1}
+.collapsible.collapsed{max-height:0;opacity:0}
+
+/* SOT VENDOR TABLE */
+.sot-table{width:100%;border-collapse:collapse}
+.sot-table th{padding:7px 12px;font-size:9px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);border-bottom:1px solid var(--border);background:#f8fafd;text-align:left;white-space:nowrap}
+.sot-table th.r{text-align:right}.sot-table th.c{text-align:center}
+.sot-table td{padding:9px 12px;border-bottom:1px solid var(--border);font-size:11.5px;vertical-align:middle}
+.sot-table tr:last-child td{border-bottom:none}
+.sot-table tr:hover td{background:#fafcff}
+.mono{font-family:'DM Mono',monospace}
+
+/* SOT completeness ring */
+.sot-ring{display:inline-flex;align-items:center;gap:5px}
+.completeness-bar{width:60px;height:5px;border-radius:3px;background:var(--border);overflow:hidden}
+.completeness-fill{height:100%;border-radius:3px}
+
+/* SOR push badges */
+.push-badges{display:flex;gap:3px;flex-wrap:wrap}
+.push-badge{font-size:8.5px;padding:1px 5px;border-radius:3px;font-weight:600;font-family:'DM Mono',monospace;border:1px solid;display:flex;align-items:center;gap:3px}
+.pb-ok{background:var(--green-bg);color:var(--green-dk);border-color:#a7f3d0}
+.pb-pend{background:var(--amber-bg);color:var(--amber-dk);border-color:#fde68a}
+.pb-dot{width:4px;height:4px;border-radius:50%}
+
+/* HITL QUEUE */
+.hitl-row{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);font-size:11.5px}
+.hitl-row:last-child{border-bottom:none}
+.hitl-type{font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.hitl-actions{display:flex;gap:5px;flex-shrink:0}
+.btn-approve{padding:4px 12px;border-radius:6px;background:var(--green-bg);border:1px solid var(--green);color:var(--green-dk);font-size:10.5px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn-approve:hover{background:var(--green);color:#fff}
+.btn-hold{padding:4px 10px;border-radius:6px;background:#fff;border:1px solid var(--border);color:var(--text-2);font-size:10.5px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn-hold:hover{border-color:var(--amber);color:var(--amber-dk);background:var(--amber-bg)}
+
+/* AUDIT LOG */
+.audit-row{display:flex;align-items:flex-start;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);font-size:11px}
+.audit-row:last-child{border-bottom:none}
+.audit-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.audit-body{flex:1;color:var(--text-2);line-height:1.5}
+.audit-time{font-size:9.5px;color:var(--text-3);font-family:'DM Mono',monospace;flex:0 0 90px;text-align:right;white-space:nowrap}
+.audit-actor{font-size:9px;color:var(--text-3);font-weight:500}
+
+/* SOT STATUS BADGE */
+.sot-badge{font-size:9.5px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.sot-live{background:var(--green-bg);color:var(--green-dk);border:1px solid #a7f3d0}
+.sot-pending{background:var(--amber-bg);color:var(--amber-dk);border:1px solid #fde68a}
+.sot-blocked{background:var(--red-bg);color:var(--red-dk);border:1px solid #fecaca}
+
+/* RULE ENGINE */
+.rule-row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);font-size:11px}
+.rule-row:last-child{border-bottom:none}
+.rule-name{flex:1;font-weight:500;color:var(--text-1)}
+.rule-desc{font-size:10px;color:var(--text-3);margin-top:1px}
+.rule-hits{font-family:'DM Mono',monospace;font-size:11px;font-weight:600;color:var(--text-2)}
+.toggle{width:28px;height:16px;border-radius:8px;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s;display:inline-block}
+.toggle.on{background:var(--green)}.toggle.off{background:var(--border)}
+.toggle::after{content:'';position:absolute;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.on::after{left:14px}.toggle.off::after{left:2px}
+
+/* STATS */
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--border);font-size:11.5px}
+.stat-row:last-child{border-bottom:none}
+.stat-key{color:var(--text-2)}.stat-val{font-weight:600;font-family:'DM Mono',monospace}
+
+.btn-sm{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:all .15s}
+.btn-sm svg{width:11px;height:11px}.btn-navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}.btn-navy:hover{background:var(--navy-2)}
+
+.content{flex:1;overflow-y:auto;padding:18px 22px 24px}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:10px}
+</style>
+</head>
+<body>
+<aside id="sidenav-root"></aside>
+<div class="main">
+  <div id="topnav-root"></div>
+  <div id="sorbar-root"></div>
+
+  <div class="content">
+
+    <!-- PIPELINE STAGES -->
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div class="pipe-node pipe-node-done">1</div>
+        <div class="pipe-label">Ingest</div>
+        <div class="pipe-sub">342 docs · 5 SORs</div>
+      </div>
+      <div class="pipe-conn pipe-conn-done"></div>
+      <div class="pipe-step">
+        <div class="pipe-node pipe-node-done">2</div>
+        <div class="pipe-label">Normalize</div>
+        <div class="pipe-sub">318 extracted · 91.3%</div>
+      </div>
+      <div class="pipe-conn pipe-conn-done"></div>
+      <div class="pipe-step">
+        <div class="pipe-node pipe-node-done">3</div>
+        <div class="pipe-label">Resolve</div>
+        <div class="pipe-sub">24 auto · 7 HITL</div>
+        <div class="hitl-gate">HITL Gate 1</div>
+      </div>
+      <div class="pipe-conn pipe-conn-done"></div>
+      <div class="pipe-step">
+        <div class="pipe-node pipe-node-done">4</div>
+        <div class="pipe-label">Match</div>
+        <div class="pipe-sub">83.4% match rate</div>
+      </div>
+      <div class="pipe-conn pipe-conn-done"></div>
+      <div class="pipe-step">
+        <div class="pipe-node pipe-node-active">5</div>
+        <div class="pipe-label">Reconcile</div>
+        <div class="pipe-sub">5 HITL pending</div>
+        <div class="hitl-gate">HITL Gate 2</div>
+      </div>
+      <div class="pipe-conn pipe-conn-pending"></div>
+      <div class="pipe-step">
+        <div class="pipe-node pipe-node-pending">6</div>
+        <div class="pipe-label">Publish SOT</div>
+        <div class="pipe-sub">Blocked · 5 pending</div>
+      </div>
+    </div>
+
+    <!-- KPI STRIP -->
+    <div class="kpi-strip">
+      <div class="kpi" style="--ka:var(--navy)">
+        <div class="kpi-l">Total Transactions</div><div class="kpi-v">127</div>
+        <div class="kpi-d neu">Invoices in flight</div><div class="kpi-s">$2.4M total value</div>
+      </div>
+      <div class="kpi" style="--ka:var(--green);--kc:var(--green)">
+        <div class="kpi-l">Auto-Reconciled</div><div class="kpi-v">112</div>
+        <div class="kpi-d up">88.2% auto rate</div><div class="kpi-s">Rule engine cleared</div>
+      </div>
+      <div class="kpi" style="--ka:var(--purple);--kc:var(--purple)">
+        <div class="kpi-l">HITL Queue</div><div class="kpi-v">5</div>
+        <div class="kpi-d neu">Avg age: 2.6 days</div><div class="kpi-s">Blocking SOT publish</div>
+      </div>
+      <div class="kpi" style="--ka:var(--green)">
+        <div class="kpi-l">SOT Published</div><div class="kpi-v">26</div>
+        <div class="kpi-d up">↑ 4 today</div><div class="kpi-s">Canonical vendor records</div>
+      </div>
+      <div class="kpi" style="--ka:var(--amber);--kc:var(--amber)">
+        <div class="kpi-l">SOR Sync Pending</div><div class="kpi-v">5</div>
+        <div class="kpi-d neu">Waiting for HITL</div><div class="kpi-s">Oracle · SAP · Coupa</div>
+      </div>
+      <div class="kpi" style="--ka:var(--navy)">
+        <div class="kpi-l">Audit Entries</div><div class="kpi-v">342</div>
+        <div class="kpi-d up">Full lineage</div><div class="kpi-s">Immutable trail</div>
+      </div>
+    </div>
+
+    <!-- ROW 1: HITL Queue + Charts -->
+    <div class="two-col">
+      <!-- HITL QUEUE -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div><div class="panel-title">HITL Reconciliation Queue</div><div class="panel-sub">Human review required before SOT publish</div></div>
+          <span style="font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--purple-bg);color:var(--purple-dk);border:1px solid #ddd6fe;margin-left:auto">5 blocking</span>
+        </div>
+        <div id="hitl-list"></div>
+        <div style="padding:10px 16px;border-top:1px solid var(--border);background:#f8fafd;font-size:10.5px;color:var(--text-3);display:flex;align-items:center;gap:10px">
+          <span>SOT publish is <strong style="color:var(--red-dk)">blocked</strong> until all 5 items are reviewed</span>
+          <button class="btn-sm btn-navy" style="margin-left:auto" onclick="clearAll()">Approve all remaining ↗</button>
+        </div>
+      </div>
+
+      <!-- SIDE: Reconcile stats + chart -->
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Reconciliation Rate</div>
+            <button class="collapse-btn" id="rr-cb" onclick="togglePanel('rr-body','rr-cb')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="collapsible" id="rr-body" style="padding:10px 14px">
+            <canvas id="reconChart" height="110"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Auto-Reconcile Rules</div>
+            <button class="collapse-btn" id="ar-cb" onclick="togglePanel('ar-body','ar-cb')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="collapsible" id="ar-body">
+            <div class="rule-row"><div><div class="rule-name">R-001 · Exact match</div><div class="rule-desc">All fields match within tolerance</div></div><span class="rule-hits">82 hits</span><div class="toggle on"></div></div>
+            <div class="rule-row"><div><div class="rule-name">R-002 · Price tolerance ≤ 2%</div><div class="rule-desc">Auto-approve small variances</div></div><span class="rule-hits">14 hits</span><div class="toggle on"></div></div>
+            <div class="rule-row"><div><div class="rule-name">R-003 · Duplicate detection</div><div class="rule-desc">Flag same invoice number + amount</div></div><span class="rule-hits">3 hits</span><div class="toggle on"></div></div>
+            <div class="rule-row"><div><div class="rule-name">R-004 · Qty tolerance ≤ 1%</div><div class="rule-desc">Auto-approve minor qty delta</div></div><span class="rule-hits">9 hits</span><div class="toggle on"></div></div>
+            <div class="rule-row"><div><div class="rule-name">R-005 · Missing GRN block</div><div class="rule-desc">Require GRN before 3W match</div></div><span class="rule-hits">—</span><div class="toggle off"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 2: SOT Status table + Audit Log -->
+    <div class="two-col">
+      <!-- SOT VENDOR TABLE -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div><div class="panel-title">SOT — Golden Record Status</div><div class="panel-sub">Canonical vendor records · pushed back to all connected SORs</div></div>
+          <button class="btn-sm btn-navy" style="margin-left:auto" onclick="alert('Publish SOT — 5 records pending HITL approval')">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-width="1.5"/></svg>
+            Publish SOT
+          </button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="sot-table" id="sot-table"></table>
+        </div>
+      </div>
+
+      <!-- AUDIT LOG -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div><div class="panel-title">Audit Trail</div><div class="panel-sub">Immutable lineage log</div></div>
+          <button class="collapse-btn" id="at-cb" onclick="togglePanel('at-body','at-cb')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="collapsible" id="at-body">
+          <div class="audit-row"><div class="audit-dot" style="background:var(--green)"></div><div class="audit-body">SOT published for <strong>Global Freight Solutions</strong> — pushed to Oracle, SAP<div class="audit-actor">Auto · Rule R-001</div></div><div class="audit-time">Dec 20 09:44</div></div>
+          <div class="audit-row"><div class="audit-dot" style="background:var(--green)"></div><div class="audit-body">Invoice CMS-2024-8823 reconciled — 3W match confirmed<div class="audit-actor">Auto · Rule R-002</div></div><div class="audit-time">Dec 20 09:38</div></div>
+          <div class="audit-row"><div class="audit-dot" style="background:var(--purple)"></div><div class="audit-body">EXC-002 entered HITL queue — duplicate invoice suspected<div class="audit-actor">System · flagged</div></div><div class="audit-time">Dec 20 09:22</div></div>
+          <div class="audit-row"><div class="audit-dot" style="background:var(--blue)"></div><div class="audit-body">Vendor cluster CLU-001 confirmed by Sarah Gray<div class="audit-actor">Sarah Gray · manual</div></div><div class="audit-time">Dec 20 09:14</div></div>
+          <div class="audit-row"><div class="audit-dot" style="background:var(--green)"></div><div class="audit-body">SOT published for <strong>Pacific Logistics Inc.</strong> — pushed to Oracle, Coupa<div class="audit-actor">Auto · Rule R-001</div></div><div class="audit-time">Dec 20 08:55</div></div>
+          <div class="audit-row"><div class="audit-dot" style="background:var(--amber)"></div><div class="audit-body">NetSuite sync degraded — last SOT push for Harbor Services delayed<div class="audit-actor">System · warning</div></div><div class="audit-time">Dec 20 08:41</div></div>
+          <div class="audit-row"><div class="audit-dot" style="background:var(--green)"></div><div class="audit-body">EXC-A01 auto-resolved — qty variance 0.7% within R-004 tolerance<div class="audit-actor">Auto · Rule R-004</div></div><div class="audit-time">Dec 20 08:30</div></div>
+          <div class="audit-row"><div class="audit-dot" style="background:var(--green)"></div><div class="audit-body">Full Oracle ERP sync completed — 34 new records ingested<div class="audit-actor">System · scheduled</div></div><div class="audit-time">Dec 20 07:44</div></div>
+        </div>
+        <div style="padding:8px 14px;border-top:1px solid var(--border);font-size:10px;color:var(--text-3)">342 total entries · immutable · every field change logged with actor + source</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var SOT_VENDORS=[
+  {id:'CM',name:'Coastal Marine Supply Co.',vc:'#185FA5',recs:18,completeness:92,sors:['Oracle','SAP'],status:'pending',lastPush:'Pending HITL'},
+  {id:'PL',name:'Pacific Logistics Inc.',vc:'#0F6E56',recs:24,completeness:100,sors:['Oracle','Coupa'],status:'live',lastPush:'Dec 20 09:44'},
+  {id:'HS',name:'Harbor Services Ltd.',vc:'#BA7517',recs:15,completeness:78,sors:['NetSuite'],status:'blocked',lastPush:'Delayed — NetSuite degraded'},
+  {id:'GF',name:'Global Freight Solutions',vc:'#534AB7',recs:12,completeness:100,sors:['Oracle','SAP'],status:'live',lastPush:'Dec 20 09:44'},
+  {id:'AC',name:'Apex Container Services',vc:'#065f46',recs:21,completeness:97,sors:['Coupa','EDI'],status:'live',lastPush:'Dec 19 18:22'},
+  {id:'WC',name:'West Coast Terminal Ops.',vc:'#993C1D',recs:9,completeness:83,sors:['EDI'],status:'pending',lastPush:'Pending HITL'},
+  {id:'MB',name:'Maritime Bridge Co.',vc:'#185FA5',recs:7,completeness:71,sors:['SAP'],status:'blocked',lastPush:'Pending vendor resolution'},
+];
+
+var HITL=[
+  {id:'REC-001',type:'Price Variance',typeColor:'var(--red-bg) var(--red-dk)',vendor:'Coastal Marine Supply Co.',amt:2340,desc:'Invoice CMS-2024-8847 exceeds PO by $2,340 (4.5%). Approve to clear.',resolved:false},
+  {id:'REC-002',type:'Duplicate Invoice',typeColor:'var(--amber-bg) var(--amber-dk)',vendor:'Coastal Marine Supply Co.',amt:18900,desc:'Invoice CMS-2024-8801 matches prior invoice same period.',resolved:false},
+  {id:'REC-003',type:'Missing GRN',typeColor:'var(--blue-bg) var(--blue-dk)',vendor:'Harbor Services Ltd.',amt:5200,desc:'No goods receipt for PO-SLX-2024-1244. Approve to proceed as 2W.',resolved:false},
+  {id:'REC-004',type:'Missing GRN',typeColor:'var(--blue-bg) var(--blue-dk)',vendor:'Harbor Services Ltd.',amt:21100,desc:'GRN outstanding for PO-SLX-2024-1219. Invoice already received.',resolved:false},
+  {id:'REC-005',type:'EDI Dispute',typeColor:'var(--gold-pale) #92650a',vendor:'West Coast Terminal Ops.',amt:3100,desc:'EDI 810 amount ($31,200) does not reconcile with EDI 850 PO ($28,100).',resolved:false},
+];
+
+var resolvedHitl={};
+
+function renderHITL(){
+  document.getElementById('hitl-list').innerHTML=HITL.map(function(h){
+    var resolved=resolvedHitl[h.id];
+    var tc=h.typeColor.split(' ');
+    return '<div class="hitl-row">'+
+      '<span class="hitl-type" style="background:'+tc[0]+';color:'+tc[1]+'">'+h.type+'</span>'+
+      '<div style="flex:1;min-width:0">'+
+        '<div style="font-size:12px;font-weight:500;color:var(--text-1)">'+h.vendor+'</div>'+
+        '<div style="font-size:10px;color:var(--text-3);margin-top:1px">'+h.desc+'</div>'+
+      '</div>'+
+      '<span style="font-family:DM Mono,monospace;font-size:12px;font-weight:600;color:var(--amber);flex-shrink:0">$'+h.amt.toLocaleString()+'</span>'+
+      (resolved
+        ? '<span style="font-size:10px;color:var(--green-dk);font-weight:600;background:var(--green-bg);padding:3px 8px;border-radius:4px;flex-shrink:0">✓ Resolved</span>'
+        : '<div class="hitl-actions"><button class="btn-approve" onclick="doResolve(\''+h.id+'\')">Approve</button><button class="btn-hold" onclick="alert(\'Put on hold: '+h.id+'\')">Hold</button></div>'
+      )+
+    '</div>';
+  }).join('');
+  var pending=HITL.filter(function(h){return !resolvedHitl[h.id];}).length;
+  document.querySelector('.pipe-node-active').textContent=pending>0?'5':'✓';
+  if(pending===0){
+    document.querySelector('.pipe-conn-pending').classList.remove('pipe-conn-pending');
+    document.querySelector('.pipe-conn-pending')||null;
+    document.querySelector('.pipe-node-pending').classList.remove('pipe-node-pending');
+    document.querySelector('.pipe-node-pending') && document.querySelector('.pipe-node-pending').classList.add('pipe-node-done');
+  }
+}
+
+function doResolve(id){resolvedHitl[id]=true;renderHITL();}
+function clearAll(){HITL.forEach(function(h){resolvedHitl[h.id]=true;});renderHITL();alert('All 5 items approved. SOT publish initiated — pushing to Oracle, SAP, Coupa, NetSuite, EDI.');}
+
+function renderSOTTable(){
+  var sorColors={Oracle:'#fdf2f0 #b91c0c #fecaca',SAP:'#fef9c3 #92650a #fde68a',Coupa:'#ecfdf5 #065f46 #a7f3d0',NetSuite:'#eff6ff #1d4ed8 #bfdbfe',EDI:'#fff8e1 #92650a #fde68a'};
+  document.getElementById('sot-table').innerHTML=
+    '<thead><tr><th>Vendor</th><th class="c">Records</th><th style="min-width:120px">Completeness</th><th>Pushed to SORs</th><th class="c">Status</th><th>Last Push</th></tr></thead>'+
+    '<tbody>'+
+    SOT_VENDORS.map(function(v){
+      var stBadge=v.status==='live'?'sot-live ✓ Live':v.status==='pending'?'sot-pending ⏳ Pending':'sot-blocked ✗ Blocked';
+      var sp=stBadge.split(' ');
+      var fc=v.completeness>=95?'var(--green)':v.completeness>=80?'var(--amber)':'var(--red)';
+      var pushBadges=v.sors.map(function(s){var c=(sorColors[s]||'#f1efeb #888780 #d3d1c7').split(' ');var pushed=v.status==='live';return '<span class="push-badge '+(pushed?'pb-ok':'pb-pend')+'"><span class="pb-dot" style="background:'+(pushed?'var(--green)':'var(--amber)')+'"></span>'+s+'</span>';}).join('');
+      return '<tr>'+
+        '<td><div style="display:flex;align-items:center;gap:8px"><div style="width:24px;height:24px;border-radius:6px;background:'+v.vc+';color:#fff;font-size:9px;font-weight:600;display:flex;align-items:center;justify-content:center">'+v.id+'</div>'+v.name+'</div></td>'+
+        '<td style="text-align:center"><span class="mono">'+v.recs+'</span></td>'+
+        '<td><div style="display:flex;align-items:center;gap:6px"><div class="completeness-bar"><div class="completeness-fill" style="width:'+v.completeness+'%;background:'+fc+'"></div></div><span style="font-family:DM Mono,monospace;font-size:10.5px;font-weight:600;color:'+fc+'">'+v.completeness+'%</span></div></td>'+
+        '<td><div class="push-badges">'+pushBadges+'</div></td>'+
+        '<td style="text-align:center"><span class="sot-badge '+sp[0]+'">'+sp.slice(1).join(' ')+'</span></td>'+
+        '<td><span style="font-size:10px;color:var(--text-3);font-family:DM Mono,monospace">'+v.lastPush+'</span></td>'+
+      '</tr>';
+    }).join('')+'</tbody>';
+}
+
+function togglePanel(id,btnId){var b=document.getElementById(id),btn=document.getElementById(btnId);var c=b.classList.toggle('collapsed');if(btn)btn.classList.toggle('open',c);}
+
+window.addEventListener('load',function(){
+  new Chart(document.getElementById('reconChart').getContext('2d'),{
+    type:'doughnut',
+    data:{
+      labels:['Auto-reconciled','HITL resolved','Pending HITL'],
+      datasets:[{data:[112,10,5],backgroundColor:['#10b981','#3b82f6','#8b5cf6'],borderWidth:0,hoverOffset:4}]
+    },
+    options:{cutout:'68%',plugins:{legend:{display:false}},animation:{duration:500}}
+  });
+  renderHITL();
+  renderSOTTable();
+});
+
+DoKrunchNav.init({active:'reconcile'});
+DoKrunchTopNav.init({
+  title:'Reconciliation Center',
+  crumbs:[{label:'PO Dashboard',href:'dokrunch-po-dashboard.html'},{label:'Invoice Dashboard',href:'dokrunch-dashboard.html'},{label:'Reconcile'}],
+  search:'Search transactions, vendors…',
+  sorBar:{rightText:'112 auto-reconciled · 5 HITL pending',rightHighlight:'SOT publish blocked',rightColor:'amber'},
+});
+</script>
+</body>
+</html>

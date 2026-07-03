@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — Exception Queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#061C39;--navy-2:#0a2a52;
+  --gold:#FFC000;--gold-dim:#e6ac00;--gold-pale:#fff8e1;
+  --surface:#f2f5fa;--white:#ffffff;
+  --border:#e2e8f0;--border-dark:#cbd5e1;
+  --text-1:#0f172a;--text-2:#475569;--text-3:#94a3b8;--text-4:#cbd5e1;
+  --green:#10b981;--green-bg:#ecfdf5;--green-dk:#065f46;
+  --red:#ef4444;--red-bg:#fef2f2;--red-dk:#991b1b;
+  --amber:#f59e0b;--amber-bg:#fffbeb;--amber-dk:#92400e;
+  --blue:#3b82f6;--blue-bg:#eff6ff;--blue-dk:#1e40af;
+  --purple:#8b5cf6;--purple-bg:#f5f3ff;--purple-dk:#5b21b6;
+  --teal:#0d9488;--teal-bg:#f0fdfa;
+  --sidebar-w:220px;--hdr-h:60px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-1);display:flex;height:100vh;overflow:hidden;font-size:13px}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--navy);display:flex;flex-direction:column;height:100vh;flex-shrink:0;z-index:10}
+.logo-wrap{padding:0 18px;height:var(--hdr-h);display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.logo-mark{width:32px;height:32px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:var(--navy);flex-shrink:0}
+.logo-name{font-size:15px;font-weight:600;color:#fff;letter-spacing:-.3px}
+.nav-section{padding:16px 0 4px}
+.nav-label{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:0 18px 8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;color:rgba(255,255,255,.6);cursor:pointer;transition:all .15s;font-size:12.5px;border-left:2px solid transparent}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.9)}
+.nav-item.active{background:rgba(255,192,0,.12);color:var(--gold);border-left-color:var(--gold);font-weight:500}
+.nav-item.active svg{opacity:1}
+.nb{margin-left:auto;font-size:9px;font-weight:600;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center}
+.nb-red{background:var(--red);color:#fff}
+.nb-gold{background:var(--gold);color:var(--navy)}
+.nb-blue{background:var(--blue);color:#fff}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.pulse{animation:pulse 2s infinite}
+.edi-pill{margin:auto 12px 14px;background:rgba(255,192,0,.1);border:1px solid rgba(255,192,0,.22);border-radius:8px;padding:9px 12px}
+.edi-label{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.edi-text{font-size:10px;color:rgba(255,255,255,.5);line-height:1.5}
+.user-strip{padding:11px 18px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:9px;flex-shrink:0}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--navy);flex-shrink:0}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.header{height:var(--hdr-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:14px;flex-shrink:0}
+.page-title{font-size:16px;font-weight:600;letter-spacing:-.3px}
+.crumb{font-size:10.5px;color:var(--text-3);margin-top:2px;display:flex;align-items:center;gap:4px}
+.crumb a{color:var(--blue);text-decoration:none;cursor:pointer}
+.crumb a:hover{text-decoration:underline}
+.hdr-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
+.hdr-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);position:relative}
+.hdr-btn svg{width:15px;height:15px}
+.notif-dot{position:absolute;top:6px;right:6px;width:6px;height:6px;background:var(--red);border-radius:50%;border:1.5px solid #fff}
+.cortus-btn{padding:0 14px;height:34px;background:var(--navy);color:var(--gold);border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px}
+
+/* SOR BAR */
+.sor-bar{background:var(--white);border-bottom:1px solid var(--border);padding:0 22px;display:flex;align-items:center;gap:5px;height:36px;flex-shrink:0}
+.sor-lbl{font-size:9.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);margin-right:4px}
+.sor-chip{display:flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);font-size:10px;font-weight:500;color:var(--text-2)}
+.s-dot{width:5px;height:5px;border-radius:50%}
+.sl{background:var(--green)}.sw{background:var(--amber)}
+.sor-chip.edi-chip{border-color:rgba(255,192,0,.35);background:var(--gold-pale);color:#92650a}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:18px 22px 24px}
+
+/* KPI */
+.kpi-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden;cursor:pointer;transition:box-shadow .15s}
+.kpi:hover{box-shadow:0 3px 14px rgba(6,28,57,.07)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;background:var(--ka,var(--border))}
+.kpi.selected::after{content:'';position:absolute;inset:0;border:2px solid var(--ka,var(--border));border-radius:10px;pointer-events:none}
+.kpi-l{font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:5px}
+.kpi-v{font-size:20px;font-weight:600;letter-spacing:-.5px;color:var(--kc,var(--text-1))}
+.kpi-d{font-size:10px;margin-top:4px}
+.kpi-s{font-size:9.5px;color:var(--text-3);margin-top:2px}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--text-3)}
+
+/* TWO-COL LAYOUT */
+.two-col{display:grid;grid-template-columns:1fr 300px;gap:16px;margin-bottom:16px}
+
+/* CHART PANEL */
+.panel{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.panel-hdr{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.panel-title{font-size:13px;font-weight:600;color:var(--text-1)}
+.panel-sub{font-size:10px;color:var(--text-3);margin-top:1px}
+.chart-body{padding:12px 16px 10px;transition:max-height .3s ease,opacity .25s ease,padding .3s ease;max-height:300px;overflow:hidden;opacity:1}
+.chart-body.collapsed{max-height:0;opacity:0;padding:0}
+.collapse-btn{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);margin-left:auto;transition:all .15s}
+.collapse-btn svg{width:11px;height:11px;transition:transform .25s}
+.collapse-btn.open svg{transform:rotate(-90deg)}
+.leg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-2)}
+.leg-dot{width:7px;height:7px;border-radius:2px}
+
+/* FILTER BAR */
+.filter-bar{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:9px 14px;margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fb-lbl{font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);white-space:nowrap}
+.fchip{padding:3px 10px;border-radius:20px;border:1px solid var(--border);font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;transition:all .15s;background:#fff;white-space:nowrap}
+.fchip:hover{border-color:var(--navy);color:var(--navy)}
+.fchip.active{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.fb-div{width:1px;height:18px;background:var(--border)}
+.fb-search{flex:1;min-width:140px;max-width:200px;position:relative}
+.fb-search input{width:100%;padding:5px 8px 5px 26px;border:1px solid var(--border);border-radius:6px;font-size:11px;color:var(--text-2);outline:none;font-family:'DM Sans',sans-serif;background:var(--surface)}
+.fb-search input:focus{border-color:var(--navy);background:#fff}
+.fb-search svg{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:11px;height:11px;color:var(--text-3)}
+.btn-sm{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:all .15s;white-space:nowrap}
+.btn-sm:hover{background:var(--surface)}
+.btn-sm svg{width:11px;height:11px}
+.btn-navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.btn-navy:hover{background:var(--navy-2)}
+
+/* EXCEPTION TABLE */
+.exc-table-panel{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.exc-table{width:100%;border-collapse:collapse}
+.exc-table th{padding:8px 12px;font-size:9px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);border-bottom:1px solid var(--border);text-align:left;background:#f8fafd;white-space:nowrap;position:sticky;top:0;z-index:2}
+.exc-table th.r{text-align:right}
+.exc-table th.c{text-align:center}
+.exc-table td{padding:0;vertical-align:top;border-bottom:1px solid var(--border)}
+.exc-table tr:last-child>td{border-bottom:none}
+.exc-table tr.exp-row>td{background:#fef9f0}
+.exc-table tr:hover>td{background:#fafcff}
+.exc-table tr.exp-row:hover>td{background:#fef5e4}
+.tc{padding:10px 12px;display:flex;align-items:flex-start;min-height:46px}
+.tc-c{justify-content:center;align-items:center}
+.tc-r{justify-content:flex-end;align-items:center}
+.tc-mid{align-items:center}
+.mono{font-family:'DM Mono',monospace}
+
+/* Risk score */
+.risk-wrap{display:flex;flex-direction:column;align-items:center;gap:3px}
+.risk-score{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:'DM Mono',monospace;border:2px solid}
+.risk-high{background:var(--red-bg);color:var(--red-dk);border-color:var(--red)}
+.risk-med{background:var(--amber-bg);color:var(--amber-dk);border-color:var(--amber)}
+.risk-low{background:var(--green-bg);color:var(--green-dk);border-color:var(--green)}
+.risk-label{font-size:8.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+
+/* Exception type badge */
+.exc-type{font-size:9.5px;font-weight:600;padding:2px 8px;border-radius:4px;white-space:nowrap;display:inline-flex;align-items:center}
+
+/* Age badge */
+.age-badge{font-family:'DM Mono',monospace;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:3px}
+.age-badge .age-bar{height:3px;border-radius:2px;margin-top:3px;display:block}
+
+/* SLA badge */
+.sla-ok{color:var(--green);font-size:10px;font-weight:600}
+.sla-warn{color:var(--amber);font-size:10px;font-weight:600}
+.sla-breach{color:var(--red);font-size:10px;font-weight:600;animation:pulse 1.5s infinite}
+
+/* Expand button */
+.expand-btn{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);flex-shrink:0;transition:all .15s}
+.expand-btn:hover{background:var(--surface);color:var(--navy)}
+.expand-btn svg{width:11px;height:11px;transition:transform .2s}
+.expand-btn.open svg{transform:rotate(180deg)}
+
+/* Actions */
+.act-row{display:flex;gap:3px}
+.act-btn{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);transition:all .15s}
+.act-btn:hover{border-color:var(--navy);color:var(--navy);background:#f0f4ff}
+.act-btn.green:hover{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+.act-btn.red:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+.act-btn.gold:hover{border-color:var(--gold-dim);color:var(--gold-dim);background:var(--gold-pale)}
+.act-btn svg{width:11px;height:11px}
+
+/* DETAIL PANEL */
+.detail-row td{padding:0;border-bottom:1px solid var(--border)}
+.detail-inner{background:#fef9f0;padding:14px 14px 16px 48px;border-top:1px dashed var(--border-dark)}
+.det-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.det-col{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.det-col-title{font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:8px}
+.det-row{display:flex;align-items:flex-start;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);gap:8px;font-size:11px}
+.det-row:last-child{border-bottom:none}
+.det-key{color:var(--text-3);flex-shrink:0}
+.det-val{font-weight:500;color:var(--text-1);text-align:right;font-family:'DM Mono',monospace;font-size:10.5px}
+.det-val.mismatch{color:var(--red)}
+.det-val.match{color:var(--green)}
+
+/* Inline review action area */
+.review-bar{margin-top:12px;background:rgba(255,192,0,.06);border:1px solid rgba(255,192,0,.25);border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.review-label{font-size:11.5px;font-weight:500;color:var(--text-1);flex:1}
+.review-hint{font-size:10px;color:var(--text-3)}
+.btn-approve{padding:6px 16px;border-radius:7px;background:var(--green-bg);border:1px solid var(--green);color:var(--green-dk);font-size:11.5px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn-approve:hover{background:var(--green);color:#fff}
+.btn-reject{padding:6px 16px;border-radius:7px;background:#fff;border:1px solid var(--border);color:var(--text-2);font-size:11.5px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn-reject:hover{border-color:var(--red);color:var(--red-dk);background:var(--red-bg)}
+.btn-escalate{padding:6px 16px;border-radius:7px;background:var(--purple-bg);border:1px solid #ddd6fe;color:var(--purple-dk);font-size:11.5px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn-escalate:hover{background:var(--purple);color:#fff}
+
+/* SIDE PANEL: Aging chart */
+.aging-item{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border)}
+.aging-item:last-child{border-bottom:none}
+.aging-vendor{font-size:11.5px;font-weight:500;color:var(--text-1);flex:1}
+.aging-meta{font-size:10px;color:var(--text-3)}
+.aging-bar-wrap{width:80px}
+.aging-bar{height:6px;border-radius:3px;background:var(--border)}
+.aging-fill{height:100%;border-radius:3px}
+.aging-days{font-size:10px;font-family:'DM Mono',monospace;font-weight:600;min-width:28px;text-align:right}
+
+/* TABLE FOOT */
+.table-foot{padding:9px 14px;border-top:1px solid var(--border);background:#f8fafd;display:flex;align-items:center;gap:10px}
+.tf-count{font-size:11px;color:var(--text-3)}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:10px}
+</style>
+  <script src="sidenav-bar.js"></script>
+  <script src="topnav-bar.js"></script>
+</head>
+<body>
+
+<aside id="sidenav-root"></aside>
+
+<div class="main">
+  <div id="topnav-root"></div>
+
+  <div id="sorbar-root"></div>
+
+    <div class="content">
+
+    <!-- KPI STRIP -->
+    <div class="kpi-strip">
+      <div class="kpi" style="--ka:var(--red);--kc:var(--red)" onclick="filterByKpi('open')" id="kpi-open">
+        <div class="kpi-l">Open Exceptions</div>
+        <div class="kpi-v">14</div>
+        <div class="kpi-d dn">↑ +3 this week</div>
+        <div class="kpi-s">Across 6 vendors</div>
+      </div>
+      <div class="kpi" style="--ka:var(--amber);--kc:var(--amber)" onclick="filterByKpi('hitl')" id="kpi-hitl">
+        <div class="kpi-l">HITL Required</div>
+        <div class="kpi-v">5</div>
+        <div class="kpi-d neu">Human review needed</div>
+        <div class="kpi-s">Avg age: 2.6 days</div>
+      </div>
+      <div class="kpi" style="--ka:var(--green);--kc:var(--green)" onclick="filterByKpi('auto')" id="kpi-auto">
+        <div class="kpi-l">Auto-Resolved</div>
+        <div class="kpi-v">9</div>
+        <div class="kpi-d up">This week</div>
+        <div class="kpi-s">Rule engine cleared</div>
+      </div>
+      <div class="kpi" style="--ka:var(--purple);--kc:var(--red)">
+        <div class="kpi-l">At Risk ($)</div>
+        <div class="kpi-v" style="font-size:18px">$124K</div>
+        <div class="kpi-d dn">Across 5 exceptions</div>
+        <div class="kpi-s">Unresolved open value</div>
+      </div>
+      <div class="kpi" style="--ka:var(--navy)">
+        <div class="kpi-l">Avg Resolution</div>
+        <div class="kpi-v">4.2h</div>
+        <div class="kpi-d up">↓ improved -1.1h</div>
+        <div class="kpi-s">SLA target: 8h</div>
+      </div>
+      <div class="kpi" style="--ka:var(--red)">
+        <div class="kpi-l">SLA Breaches</div>
+        <div class="kpi-v" style="color:var(--red)">2</div>
+        <div class="kpi-d dn">Past 5-day limit</div>
+        <div class="kpi-s">Immediate action needed</div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="two-col" style="margin-bottom:12px">
+      <div class="panel">
+        <div class="panel-hdr">
+          <div><div class="panel-title">Exception Volume — 6 Month Trend</div><div class="panel-sub">Open vs auto-resolved vs HITL</div></div>
+          <button class="collapse-btn" id="cb1" onclick="toggleChart('chart-body-1','cb1')">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="chart-body" id="chart-body-1">
+          <canvas id="trendChart" height="100"></canvas>
+          <div class="leg">
+            <div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>Open</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>Auto-resolved</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>HITL</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-hdr">
+          <div><div class="panel-title">By Exception Type</div></div>
+          <button class="collapse-btn" id="cb2" onclick="toggleChart('chart-body-2','cb2')">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="chart-body" id="chart-body-2">
+          <canvas id="typeChart" height="100"></canvas>
+          <div class="leg" style="margin-top:6px">
+            <div class="leg-item"><div class="leg-dot" style="background:#ef4444"></div>Price Var. (4)</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#f59e0b"></div>Dup. Inv. (3)</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#3b82f6"></div>Missing GRN (4)</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#8b5cf6"></div>EDI (2)</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#10b981"></div>Qty (1)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <span class="fb-lbl">Type</span>
+      <div class="fchip active" data-filter="type" data-val="all" onclick="setFilter(this)">All</div>
+      <div class="fchip" data-filter="type" data-val="Price Variance" onclick="setFilter(this)">Price Var.</div>
+      <div class="fchip" data-filter="type" data-val="Duplicate Invoice" onclick="setFilter(this)">Duplicate</div>
+      <div class="fchip" data-filter="type" data-val="Missing GRN" onclick="setFilter(this)">Missing GRN</div>
+      <div class="fchip" data-filter="type" data-val="EDI Dispute" onclick="setFilter(this)">EDI</div>
+      <div class="fchip" data-filter="type" data-val="Qty Mismatch" onclick="setFilter(this)">Qty</div>
+      <div class="fb-div"></div>
+      <span class="fb-lbl">Status</span>
+      <div class="fchip active" data-filter="status" data-val="all" onclick="setFilter(this)">All</div>
+      <div class="fchip" data-filter="status" data-val="open" onclick="setFilter(this)">Open</div>
+      <div class="fchip" data-filter="status" data-val="auto" onclick="setFilter(this)">Auto-Resolved</div>
+      <div class="fb-div"></div>
+      <div class="fb-search">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke-width="1.5"/></svg>
+        <input type="text" placeholder="Search…" oninput="renderTable()">
+      </div>
+      <div style="margin-left:auto;display:flex;gap:6px">
+        <button class="btn-sm"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="1.5"/></svg>Export</button>
+        <button class="btn-sm btn-navy" onclick="location.href='dokrunch-vendor-resolution.html'">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" stroke-width="1.5"/></svg>
+          Vendor Resolution ↗
+        </button>
+      </div>
+    </div>
+
+    <!-- EXCEPTION TABLE -->
+    <div class="exc-table-panel">
+      <div style="padding:11px 14px 9px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+        <div style="font-size:13px;font-weight:600">Exception Register</div>
+        <div style="font-size:10px;color:var(--text-3)">PO is the anchor — every exception traces back to a PO line</div>
+        <div style="margin-left:auto;font-size:10.5px;color:var(--text-3)">
+          <span style="color:var(--red);font-weight:600">$124K</span> open &nbsp;·&nbsp;
+          <span style="color:var(--green);font-weight:600">9</span> auto-resolved &nbsp;·&nbsp;
+          <span style="color:var(--amber);font-weight:600">5</span> HITL pending
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="exc-table">
+          <thead>
+            <tr>
+              <th style="width:24px"></th>
+              <th style="min-width:100px">Exc. ID</th>
+              <th style="min-width:130px">Exception Type</th>
+              <th style="min-width:180px">Vendor</th>
+              <th style="min-width:120px">PO / Invoice</th>
+              <th class="r" style="min-width:90px">Amount</th>
+              <th class="c" style="min-width:90px">Risk</th>
+              <th class="c" style="min-width:80px">Age / SLA</th>
+              <th class="c" style="min-width:80px">Status</th>
+              <th class="c" style="min-width:100px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="exc-tbody"></tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <span class="tf-count">Showing <strong id="exc-count">0</strong> exceptions</span>
+        <div style="margin-left:auto;font-size:10.5px;color:var(--text-3)">Click any row to expand inline review</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var EXCEPTIONS=[
+  {id:'EXC-001',type:'Price Variance',vc:'#185FA5',vid:'CM',vendor:'Coastal Marine Supply Co.',po:'PO-SLX-2024-1203',inv:'CMS-2024-8847',
+   amt:2340,risk:88,age:4,sla:5,status:'open',
+   detail:{
+     poAmt:52400,invAmt:54740,variance:2340,varPct:'4.5%',
+     poDate:'Dec 01',invDate:'Dec 15',dueDate:'Jan 14',terms:'Net 30',
+     poLine:'Demurrage/Detention – TCNU494392',
+     notes:'Invoice unit price $204/day vs PO rate $189/day. 12-day overage.',
+     po:'PO-SLX-2024-1203',inv:'CMS-2024-8847',sor:'Oracle'
+   }},
+  {id:'EXC-002',type:'Duplicate Invoice',vc:'#185FA5',vid:'CM',vendor:'Coastal Marine Supply Co.',po:'PO-SLX-2024-1187',inv:'CMS-2024-8801',
+   amt:18900,risk:95,age:3,sla:5,status:'open',
+   detail:{
+     poAmt:22600,invAmt:18900,variance:0,varPct:'0%',
+     poDate:'Nov 08',invDate:'Dec 03',dueDate:'Jan 02',terms:'Net 30',
+     poLine:'Storage charge – TCNU494392',
+     notes:'Invoice CMS-2024-8801 appears to duplicate CMS-2024-8788 (same amount, same period).',
+     po:'PO-SLX-2024-1187',inv:'CMS-2024-8801',sor:'SAP'
+   }},
+  {id:'EXC-003',type:'Missing GRN',vc:'#BA7517',vid:'HS',vendor:'Harbor Services Ltd.',po:'PO-SLX-2024-1244',inv:'—',
+   amt:5200,risk:62,age:2,sla:5,status:'open',
+   detail:{
+     poAmt:28400,invAmt:0,variance:5200,varPct:'18.3%',
+     poDate:'Dec 12',invDate:'—',dueDate:'—',terms:'Net 30',
+     poLine:'Freight services – multiple containers',
+     notes:'No GRN received against PO-SLX-2024-1244. Partial receipt expected by Dec 26.',
+     po:'PO-SLX-2024-1244',inv:'—',sor:'NetSuite'
+   }},
+  {id:'EXC-004',type:'Missing GRN',vc:'#BA7517',vid:'HS',vendor:'Harbor Services Ltd.',po:'PO-SLX-2024-1219',inv:'HS-2024-1104',
+   amt:21100,risk:71,age:6,sla:5,status:'open',
+   detail:{
+     poAmt:52800,invAmt:21100,variance:21100,varPct:'40%',
+     poDate:'Nov 22',invDate:'Dec 08',dueDate:'Jan 06',terms:'Net 30',
+     poLine:'Storage – HARU1291034',
+     notes:'Invoice received but GRN still pending. Possible receipt at alternate warehouse.',
+     po:'PO-SLX-2024-1219',inv:'HS-2024-1104',sor:'NetSuite'
+   }},
+  {id:'EXC-005',type:'EDI Dispute',vc:'#993C1D',vid:'WC',vendor:'West Coast Terminal Operations',po:'PO-SLX-2024-1236',inv:'WCT-2024-0891',
+   amt:3100,risk:55,age:1,sla:5,status:'open',
+   detail:{
+     poAmt:42100,invAmt:31200,variance:3100,varPct:'9.9%',
+     poDate:'Dec 05',invDate:'Dec 19',dueDate:'Jan 19',terms:'Net 30',
+     poLine:'Demurrage – EDI 810 receipt',
+     notes:'EDI 810 transaction amount ($31,200) does not reconcile with EDI 850 PO ($28,100). Trading partner to confirm.',
+     po:'PO-SLX-2024-1236',inv:'WCT-2024-0891',sor:'EDI'
+   }},
+  // AUTO-RESOLVED
+  {id:'EXC-A01',type:'Qty Mismatch',vc:'#0F6E56',vid:'PL',vendor:'Pacific Logistics Inc.',po:'PO-SLX-2024-1229',inv:'PLI-2024-0877',
+   amt:890,risk:22,age:1,sla:5,status:'auto',
+   detail:{poAmt:124600,invAmt:98400,variance:890,varPct:'0.7%',poDate:'Nov 28',invDate:'Dec 12',dueDate:'Jan 02',terms:'Net 30',poLine:'Demurrage – PCIU3821901',notes:'Qty variance within 1% tolerance band — auto-approved by rule R-004.',po:'PO-SLX-2024-1229',inv:'PLI-2024-0877',sor:'Oracle'}},
+  {id:'EXC-A02',type:'Price Variance',vc:'#534AB7',vid:'GF',vendor:'Global Freight Solutions',po:'PO-SLX-2024-1238',inv:'GFS-2024-1102',
+   amt:670,risk:18,age:1,sla:5,status:'auto',
+   detail:{poAmt:68200,invAmt:68870,variance:670,varPct:'1.0%',poDate:'Dec 08',invDate:'Dec 14',dueDate:'Jan 07',terms:'Net 30',poLine:'Freight – MSCU7823412',notes:'Price variance $670 — within $1,000 tolerance. Auto-approved by rule R-002.',po:'PO-SLX-2024-1238',inv:'GFS-2024-1102',sor:'Oracle'}},
+];
+
+var expanded={};
+var activeFilters={type:'all',status:'all'};
+var resolvedRows={};
+
+function riskClass(r){return r>=80?'risk-high':r>=55?'risk-med':'risk-low';}
+function ageColor(a,sla){return a>sla?'var(--red)':a>=sla-1?'var(--amber)':'var(--text-2)';}
+function slaStatus(a,sla){
+  if(a>sla) return '<span class="sla-breach">⚠ SLA breach +'+( a-sla)+'d</span>';
+  if(a>=sla-1) return '<span class="sla-warn">⚡ Due today</span>';
+  return '<span class="sla-ok">'+(sla-a)+'d left</span>';
+}
+function statusBadge(s,resolved){
+  if(resolved) return '<span style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--green-bg);color:var(--green-dk)">✓ Resolved</span>';
+  if(s==='auto') return '<span style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--blue-bg);color:var(--blue-dk)">⚡ Auto</span>';
+  return '<span style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--amber-bg);color:var(--amber-dk)">⏳ Open</span>';
+}
+function typeColor(t){
+  return {
+    'Price Variance':'background:var(--red-bg);color:var(--red-dk)',
+    'Duplicate Invoice':'background:var(--amber-bg);color:var(--amber-dk)',
+    'Missing GRN':'background:var(--blue-bg);color:var(--blue-dk)',
+    'EDI Dispute':'background:var(--gold-pale);color:#92650a',
+    'Qty Mismatch':'background:var(--green-bg);color:var(--green-dk)',
+  }[t]||'background:var(--surface);color:var(--text-2)';
+}
+
+function detailHTML(e){
+  var d=e.detail;
+  var resolved=resolvedRows[e.id];
+  var varColor=d.variance>0?'var(--red)':'var(--green)';
+  return '<td colspan="10"><div class="detail-inner">'+
+    '<div class="det-grid">'+
+      '<div class="det-col">'+
+        '<div class="det-col-title">PO Details</div>'+
+        '<div class="det-row"><span class="det-key">PO Number</span><span class="det-val">'+d.po+'</span></div>'+
+        '<div class="det-row"><span class="det-key">PO Value</span><span class="det-val">$'+d.poAmt.toLocaleString()+'</span></div>'+
+        '<div class="det-row"><span class="det-key">Issued</span><span class="det-val">'+d.poDate+'</span></div>'+
+        '<div class="det-row"><span class="det-key">Terms</span><span class="det-val">'+d.terms+'</span></div>'+
+        '<div class="det-row"><span class="det-key">SOR</span><span class="det-val">'+d.sor+'</span></div>'+
+        '<div class="det-row"><span class="det-key">PO Line</span><span class="det-val" style="font-size:9.5px;max-width:160px;text-align:right">'+d.poLine+'</span></div>'+
+      '</div>'+
+      '<div class="det-col">'+
+        '<div class="det-col-title">Invoice vs PO Comparison</div>'+
+        '<div class="det-row"><span class="det-key">Invoice</span><span class="det-val">'+d.inv+'</span></div>'+
+        '<div class="det-row"><span class="det-key">Invoice Amount</span><span class="det-val">$'+d.invAmt.toLocaleString()+'</span></div>'+
+        '<div class="det-row"><span class="det-key">PO Amount</span><span class="det-val">$'+d.poAmt.toLocaleString()+'</span></div>'+
+        '<div class="det-row"><span class="det-key">Variance</span><span class="det-val mismatch"'+(d.variance===0?' class="match"':'')+'>'+
+          (d.variance>0?'+':'')+d.variance.toLocaleString()+' ('+d.varPct+')</span></div>'+
+        '<div class="det-row"><span class="det-key">Due Date</span><span class="det-val">'+d.dueDate+'</span></div>'+
+        '<div class="det-row" style="border:none;padding-top:6px"><span style="font-size:10px;color:var(--text-3);line-height:1.5">'+d.notes+'</span></div>'+
+      '</div>'+
+      '<div class="det-col">'+
+        '<div class="det-col-title">Document Chain</div>'+
+        '<a class="det-row" style="cursor:pointer;text-decoration:none" onclick="location.href=\'dokrunch-po-dashboard.html\'">'+
+          '<span class="det-key">↑ View PO</span><span class="det-val" style="color:var(--blue)">'+d.po+' ↗</span></a>'+
+        '<a class="det-row" style="cursor:pointer;text-decoration:none" onclick="location.href=\'dokrunch-dashboard.html\'">'+
+          '<span class="det-key">↑ Invoices</span><span class="det-val" style="color:var(--blue)">'+d.inv+' ↗</span></a>'+
+        '<div class="det-row"><span class="det-key">Match Type</span><span class="det-val">2W (no GRN)</span></div>'+
+        '<div class="det-row"><span class="det-key">Vendor</span><span class="det-val" style="max-width:140px;text-align:right;font-size:9.5px">'+e.vendor+'</span></div>'+
+      '</div>'+
+    '</div>'+
+    (!resolved&&e.status!=='auto'?
+      '<div class="review-bar">'+
+        '<div><div class="review-label">Review exception '+e.id+' — '+e.type+'</div><div class="review-hint">Approve to clear and mark resolved · Reject to dispute · Escalate to send to manager</div></div>'+
+        '<button class="btn-approve" onclick="doApprove(\''+e.id+'\')">✓ Approve &amp; clear</button>'+
+        '<button class="btn-reject" onclick="doReject(\''+e.id+'\')">✗ Reject / dispute</button>'+
+        '<button class="btn-escalate" onclick="doEscalate(\''+e.id+'\')">↑ Escalate</button>'+
+      '</div>':
+      '<div style="padding:10px 14px;background:var(--green-bg);border:1px solid var(--green);border-radius:8px;font-size:11.5px;color:var(--green-dk);font-weight:500;margin-top:12px">'+
+        (e.status==='auto'?'⚡ Auto-resolved by rule engine — no action required.':'✓ Resolved by Sarah Gray.')+
+      '</div>'
+    )+
+  '</div></td>';
+}
+
+function renderTable(){
+  var q=(document.querySelector('.fb-search input')||{value:''}).value.toLowerCase();
+  var filtered=EXCEPTIONS.filter(function(e){
+    if(q&&!(e.id.toLowerCase().includes(q)||e.vendor.toLowerCase().includes(q)||e.type.toLowerCase().includes(q)))return false;
+    if(activeFilters.type!=='all'&&e.type!==activeFilters.type)return false;
+    if(activeFilters.status!=='all'&&e.status!==activeFilters.status)return false;
+    return true;
+  });
+  document.getElementById('exc-count').textContent=filtered.length;
+  var tbody=document.getElementById('exc-tbody');
+  tbody.innerHTML='';
+  filtered.forEach(function(e){
+    var isExp=expanded[e.id];
+    var resolved=resolvedRows[e.id];
+    var rc=riskClass(e.risk);
+    var tr=document.createElement('tr');
+    if(isExp) tr.classList.add('exp-row');
+    tr.innerHTML=
+      '<td><div class="tc tc-c tc-mid">'+
+        '<button class="expand-btn'+(isExp?' open':'')+'" onclick="toggleRow(\''+e.id+'\')">'+
+          '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg>'+
+        '</button>'+
+      '</div></td>'+
+      '<td><div class="tc tc-mid"><span style="font-family:DM Mono,monospace;font-size:11px;font-weight:500">'+e.id+'</span></div></td>'+
+      '<td><div class="tc tc-mid"><span class="exc-type" style="'+typeColor(e.type)+'">'+e.type+'</span></div></td>'+
+      '<td><div class="tc tc-mid">'+
+        '<div style="width:26px;height:26px;border-radius:7px;background:'+e.vc+';display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:600;flex-shrink:0;margin-right:8px">'+e.vid+'</div>'+
+        '<div><div style="font-size:12px;font-weight:500">'+e.vendor+'</div></div>'+
+      '</div></td>'+
+      '<td><div class="tc" style="flex-direction:column;justify-content:center;padding-top:10px">'+
+        '<span style="font-family:DM Mono,monospace;font-size:10px;color:var(--text-2)">'+e.po+'</span>'+
+        '<span style="font-family:DM Mono,monospace;font-size:10px;color:var(--text-3);margin-top:1px">'+e.inv+'</span>'+
+      '</div></td>'+
+      '<td><div class="tc tc-r tc-mid"><span class="mono" style="font-weight:600;font-size:12px;color:'+(e.amt>10000?'var(--red)':e.amt>1000?'var(--amber)':'var(--text-1)')+'">$'+e.amt.toLocaleString()+'</span></div></td>'+
+      '<td><div class="tc tc-c tc-mid">'+
+        '<div class="risk-wrap">'+
+          '<div class="risk-score '+rc+'">'+e.risk+'</div>'+
+          '<span class="risk-label" style="color:'+(e.risk>=80?'var(--red-dk)':e.risk>=55?'var(--amber-dk)':'var(--green-dk)')+'">'+
+            (e.risk>=80?'High':e.risk>=55?'Medium':'Low')+
+          '</span>'+
+        '</div>'+
+      '</div></td>'+
+      '<td><div class="tc tc-c" style="flex-direction:column;align-items:center;justify-content:center;gap:3px">'+
+        '<span class="age-badge" style="color:'+ageColor(e.age,e.sla)+'">'+e.age+'d</span>'+
+        slaStatus(e.age,e.sla)+
+      '</div></td>'+
+      '<td><div class="tc tc-c tc-mid">'+statusBadge(e.status,resolved)+'</div></td>'+
+      '<td><div class="tc tc-c tc-mid">'+
+        (resolved||e.status==='auto'?
+          '<span style="font-size:10px;color:var(--text-3)">Closed</span>':
+          '<div class="act-row">'+
+            '<button class="act-btn" title="Expand details" onclick="toggleRow(\''+e.id+'\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke-width="1.5"/></svg></button>'+
+            '<button class="act-btn green" title="Approve" onclick="doApprove(\''+e.id+'\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-width="1.5" stroke-linecap="round"/></svg></button>'+
+            '<button class="act-btn red" title="Reject" onclick="doReject(\''+e.id+'\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-width="1.5" stroke-linecap="round"/></svg></button>'+
+            '<button class="act-btn gold" title="Escalate" onclick="doEscalate(\''+e.id+'\')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 19V5m0 0l-7 7m7-7l7 7" stroke-width="1.5" stroke-linecap="round"/></svg></button>'+
+          '</div>'
+        )+
+      '</div></td>';
+    tbody.appendChild(tr);
+    if(isExp){
+      var detTr=document.createElement('tr');
+      detTr.className='detail-row';
+      detTr.innerHTML=detailHTML(e);
+      tbody.appendChild(detTr);
+    }
+  });
+}
+
+function toggleRow(id){expanded[id]=!expanded[id];renderTable();}
+function doApprove(id){resolvedRows[id]='approved';expanded[id]=true;renderTable();}
+function doReject(id){alert('Dispute logged for '+id+'. Credit memo request sent to vendor.');renderTable();}
+function doEscalate(id){alert('Exception '+id+' escalated to AP Director.');}
+
+function setFilter(el){
+  var f=el.dataset.filter,v=el.dataset.val;
+  activeFilters[f]=v;
+  document.querySelectorAll('[data-filter="'+f+'"]').forEach(function(c){c.classList.remove('active');});
+  el.classList.add('active');
+  renderTable();
+}
+
+function filterByKpi(type){
+  if(type==='open'){activeFilters.status='open';}
+  else if(type==='hitl'){activeFilters.status='open';}
+  else if(type==='auto'){activeFilters.status='auto';}
+  document.querySelectorAll('[data-filter="status"]').forEach(function(c){
+    c.classList.toggle('active',c.dataset.val===activeFilters.status||(activeFilters.status!=='all'&&c.dataset.val==='all'&&false));
+  });
+  renderTable();
+}
+
+function toggleChart(bodyId,btnId){
+  var b=document.getElementById(bodyId);
+  var btn=document.getElementById(btnId);
+  var c=b.classList.toggle('collapsed');
+  btn.classList.toggle('open',c);
+  /* Sync topnav chart button active state */
+  var bodies = document.querySelectorAll('.chart-body');
+  var anyVisible = Array.prototype.some.call(bodies, function(x){ return !x.classList.contains('collapsed'); });
+  var tnBtn = document.getElementById('dk-chart-toggle-btn');
+  if (tnBtn) tnBtn.classList.toggle('dk-charts-active', !anyVisible);
+}
+
+// CHARTS
+window.addEventListener('load',function(){
+  new Chart(document.getElementById('trendChart').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:['Jul','Aug','Sep','Oct','Nov','Dec'],
+      datasets:[
+        {label:'Open',data:[11,14,9,13,8,14],backgroundColor:'rgba(239,68,68,.7)',borderRadius:3,stack:'a'},
+        {label:'Auto-resolved',data:[6,8,7,9,8,9],backgroundColor:'rgba(16,185,129,.6)',borderRadius:3,stack:'b'},
+        {label:'HITL',data:[3,4,2,3,3,5],backgroundColor:'rgba(245,158,11,.7)',borderRadius:3,stack:'c'},
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:10}}},
+      y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:10},stepSize:4}}},animation:{duration:500}}
+  });
+  new Chart(document.getElementById('typeChart').getContext('2d'),{
+    type:'doughnut',
+    data:{
+      labels:['Price Var.','Dup. Inv.','Missing GRN','EDI','Qty'],
+      datasets:[{data:[4,3,4,2,1],backgroundColor:['#ef4444','#f59e0b','#3b82f6','#FFC000','#10b981'],borderWidth:0,hoverOffset:4}]
+    },
+    options:{cutout:'65%',plugins:{legend:{display:false}},animation:{duration:500}}
+  });
+  renderTable();
+});
+
+// ── NAV INIT (sidenav-bar.js + topnav-bar.js) ──
+DoKrunchNav.init({
+  active: "exception-queue",
+});
+DoKrunchTopNav.init({
+  title: "Exception Queue",
+  crumbs: [{label:"PO Dashboard",href:"dokrunch-po-dashboard.html"},{label:"Invoice Dashboard",href:"dokrunch-dashboard.html"},{label:"Exception Queue"}],
+  search: "Search exceptions, vendors…",
+  sorBar: {
+    rightText: "SLA: 5 days",
+    rightHighlight: "2 exceptions breaching SLA",
+    rightColor: "red",
+  },
+});
+</script>
+</body>
+</html>

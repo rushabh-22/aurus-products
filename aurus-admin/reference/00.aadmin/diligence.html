@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Due diligence — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'diligence', crumbs: [{ label: 'Due diligence' }] });
+  const I = Shell.icon, esc = Shell.esc, S = Store;
+  function render() {
+    const clients = S.clients().filter(function (c) { return c.verifications.some(function (v) { return v.status !== 'verified'; }); });
+    wrap.innerHTML =
+      Shell.pageHead({ eyebrow: 'Client lifecycle', title: 'Due diligence',
+        sub: 'Identity and business verification worklist. Tax ID, business registration and an authorized-signer ID must clear before a client can be provisioned.' }) +
+      (clients.length ? clients.map(function (c) {
+        const items = c.verifications.map(function (v) {
+          const st = v.status === 'verified' ? 'check' : v.status === 'rejected' ? 'x' : 'upload';
+          const act = v.status === 'verified' ? '<span class="adm-muted">cleared ' + esc(v.at || '') + '</span>'
+            : '<button class="dk-btn" data-c="' + c.id + '" data-v="' + v.id + '" data-s="rejected">Reject</button><button class="dk-btn primary" data-c="' + c.id + '" data-v="' + v.id + '" data-s="verified">Verify</button>';
+          return '<div class="adm-vrow"><span class="adm-vstate ' + v.status + '">' + I(st, 14) + '</span><div class="adm-vmid"><div class="nm">' + esc(v.label) + '</div><div class="nt">' + (v.note ? esc(v.note) : 'Awaiting verification') + '</div></div><div class="adm-vact">' + act + '</div></div>';
+        }).join('');
+        return Shell.card(c.orgName, items, '<a class="adm-go2" href="client.html?id=' + c.id + '">Open gateway ' + I('arrow-right', 13) + '</a>');
+      }).join('') : Shell.empty('shieldcheck', 'All clear', 'Every client has cleared due diligence.'));
+    wrap.querySelectorAll('button[data-v]').forEach(function (b) { b.addEventListener('click', function () {
+      S.setVerification(b.getAttribute('data-c'), b.getAttribute('data-v'), b.getAttribute('data-s'), b.getAttribute('data-s') === 'verified' ? 'Verified by Aurus-admin' : 'Rejected — resubmission needed');
+      render(); Shell.toast(b.getAttribute('data-s') === 'verified' ? 'Verified' : 'Rejected', b.getAttribute('data-s') === 'verified' ? '' : 'x');
+    }); });
+  }
+  render();
+})();
+</script></body></html>

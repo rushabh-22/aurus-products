@@ -1,0 +1,734 @@
+.resultsContent {
+    padding: 1.5rem;
+    overflow-y: auto;
+    color: var(--text-primary);
+    background-color: var(--bg-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.filePreview {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: white;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    padding: 0;
+}
+
+.resultsPanels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    min-height: 500px;
+    height: calc(100vh - 130px);
+    
+}
+
+/* Ensure the iframe has same styling as images */
+iframe.previewContent {
+    border: none;
+    min-height: 100%;
+    background: white;
+}
+
+/* Panel headers styling */
+.panelHeader {
+    padding: 1rem;
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: bold;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+.extData {
+    background-color: var(--bg-primary);
+    display: flex;
+    flex-direction: column;
+    height: calc(100% - 50px);
+    overflow-y: auto;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    -ms-border-radius: 8px;
+    -o-border-radius: 8px;
+}
+
+.previewContainer {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    height: auto;
+    overflow: auto;
+    cursor: grabbing;
+}
+
+.transform-component-module_wrapper__SPB86 {
+    overflow: auto !important;
+}
+
+.zoomControls {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 10;
+    display: flex;
+    gap: 0.25rem;
+    background-color: rgba(255, 255, 255, 0.8);
+    padding: 0.25rem;
+    border-radius: 0.375rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.zoomButton {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #4a5568;
+    font-size: 12px;
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.zoomButton:hover {
+    background-color: #edf2f7;
+    color: #2d3748;
+}
+
+.previewWrapper {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    position: relative;
+}
+
+.previewContent {
+    width: auto;
+    height: auto;
+    display: block;
+    transition: transform 0.2s ease;
+    transform-origin: top left;
+}
+
+/* For fullscreen mode */
+.previewContainer:fullscreen {
+    background-color: white;
+    padding: 0.5rem;
+}
+
+.previewContainer:fullscreen .zoomControls {
+    top: 1rem;
+    right: 1rem;
+}
+
+.fileInfoContent {
+    padding: 1.5rem;
+}
+
+.fileInfoItem {
+    display: flex;
+    margin-bottom: 0.75rem;
+}
+
+.fileInfoLabel {
+    width: 150px;
+    font-weight: 500;
+    color: #4a5568;
+}
+
+.fileInfoValue {
+    flex: 1;
+    color: #2d3748;
+}
+
+.fileInfoActions {
+    display: flex;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 1.25rem;
+}
+
+.deleteButton {
+    background-color: var(--danger);
+    color: rgb(255, 255, 255);
+    cursor: pointer;
+    border: none;
+    border-radius: 0.375rem;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s ease-in-out;
+    display: flex;
+    -webkit-transition: all 0.2s ease-in-out;
+    -moz-transition: all 0.2s ease-in-out;
+    -ms-transition: all 0.2s ease-in-out;
+    -o-transition: all 0.2s ease-in-out;
+}
+
+.deleteButton:hover {
+    filter: brightness(1.2);
+    -webkit-filter: brightness(1.2);
+}
+
+.deleteButton:active {
+    position: relative;
+    top: 2px
+}
+
+/* Accordion Container */
+.infoAccordionContainer {
+    border-radius: 0.5rem;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    background-color: white;
+}
+
+.accordionSection {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.accordionSection:last-child {
+    border-bottom: none;
+}
+
+.accordionHeader {
+    padding: 1rem 1.5rem;
+    background-color: #f8f9fa;
+    user-select: none;
+}
+
+.accordionTitle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.accordionTitle h3 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.accordionIcon {
+    color: #3182ce;
+    font-size: 1.125rem;
+}
+
+.accordionBody {
+    background-color: white;
+    overflow: hidden;
+}
+
+/* Processing count badge */
+.processingCount {
+    margin-left: auto;
+    font-size: 0.75rem;
+    background-color: #edf2f7;
+    color: #4a5568;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+}
+
+/* Log Accordion Styles */
+.logsListContainer {
+    padding: 0.5rem 0;
+}
+
+.logAccordionItem {
+    border-bottom: 1px solid #edf2f7;
+}
+
+.logAccordionItem:last-child {
+    border-bottom: none;
+}
+
+.logSummary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.logSummary:hover {
+    background-color: #f7fafc;
+}
+
+.logSummaryLeft {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.logToggleIcon {
+    color: #718096;
+    font-size: 0.875rem;
+    transition: transform 0.2s;
+}
+
+.logDate {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: #4a5568;
+}
+
+.logStatus {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.logDetails {
+    padding: 0.75rem 1.5rem 1.25rem 3.25rem;
+    background-color: #f8fafc;
+    font-size: 0.875rem;
+    color: #4a5568;
+}
+
+.logDetailsItem {
+    margin-bottom: 0.5rem;
+}
+
+.logDetailsItem:last-child {
+    margin-bottom: 0;
+}
+
+.logDetailsItem strong {
+    color: #2d3748;
+    margin-right: 0.5rem;
+}
+
+.logDetailsPre {
+    margin: 0.5rem 0 0;
+    padding: 0.75rem;
+    background-color: #edf2f7;
+    border-radius: 0.25rem;
+    font-family: Inter, system-ui, Arial, Helvetica, sans-serif;
+    font-size: 0.8125rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+}
+
+.noLogsMessage {
+    padding: 1rem 1.5rem;
+    color: #718096;
+    font-style: italic;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .resultsPanels {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+}
+
+.resultDetails {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    overflow-y: auto;
+    max-height: 100%;
+}
+
+.editControls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.editButton,
+.saveButton,
+.cancelButton {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.editButton {
+    background-color: #3b82f6;
+    color: white;
+}
+
+.editButton:hover {
+    background-color: #2563eb;
+}
+
+.saveButton {
+    background-color: #10b981;
+    color: white;
+}
+
+.saveButton:hover {
+    background-color: #059669;
+}
+
+.cancelButton {
+    background-color: #ef4444;
+    color: white;
+}
+
+.cancelButton:hover {
+    background-color: #dc2626;
+}
+
+.errorMessage {
+    color: #ef4444;
+    padding: 0.5rem;
+    margin: 0.5rem 0;
+    background-color: #fee2e2;
+    border-radius: 0.375rem;
+}
+
+/* File Extracted Data display */
+.resultItem {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #edf2f7;
+}
+
+.resultItem label {
+    font-weight: 500;
+    min-width: 120px;
+    flex: 1;
+    color: #4a5568;
+}
+
+.resultItem span {
+    flex: 1;
+    word-break: break-word;
+}
+
+.inputContainer {
+    flex: 2;
+}
+
+.inputExtractedData {
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    width: 250px;
+    background-color: var(--light);
+    color: var(--text-primary);
+    -webkit-border-radius: 0.375rem;
+    -moz-border-radius: 0.375rem;
+    -ms-border-radius: 0.375rem;
+    -o-border-radius: 0.375rem;
+    transition: all 0.2s;
+    -webkit-transition: all 0.2s;
+    -moz-transition: all 0.2s;
+    -ms-transition: all 0.2s;
+    -o-transition: all 0.2s;
+}
+
+.inputExtractedData:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+}
+
+.inputExtractedData:disabled {
+    background-color: var(--bg-tertiary);
+}
+
+.resultList {
+    border-top: 2px solid rgb(104, 104, 104);
+}
+
+.resultList>.resultList {
+    border-top: none;
+    padding-left: 1rem;
+}
+
+.resultListObject {
+    border-top: 1px solid rgb(104, 104, 104) !important;
+}
+
+.listHeader {
+    font-weight: bold;
+    padding: 1rem 0;
+    font-size: 1.1em;
+    color: #333;
+}
+
+.listSubHeader {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.headerContent {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.expandIcon {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    transition: transform 0.2s ease;
+}
+
+.listHeader {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s ease;
+    -webkit-transition: background-color 0.2s ease;
+    -moz-transition: background-color 0.2s ease;
+    -ms-transition: background-color 0.2s ease;
+    -o-transition: background-color 0.2s ease;
+}
+
+.listContent {
+    padding: 0.5rem 1rem;
+}
+
+.listSubHeader {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s ease;
+}
+
+.listSubHeader:hover {
+    background-color: var(--bg-secondary);
+}
+
+/* === Result Details – Light theme (vault.css-inspired) === */
+
+/* Panel container */
+.extData {
+    background-color: var(--light);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: var(--box-shadow);
+    display: flex;
+    flex-direction: column;
+    height: calc(100% - 50px);
+    overflow: hidden;
+}
+
+/* Sticky, compact header like vault toolbars */
+.panelHeader {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: linear-gradient(180deg,  70%, rgba(0, 0, 0, 0) 100%);
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Main scroll area */
+.resultDetails {
+    flex: 1;
+    overflow: auto;
+    padding: 0.75rem 1rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* Rows: compact, subtle hover, grid alignment */
+.resultItem {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+    background-color: transparent;
+    transition: background-color 0.15s ease;
+}
+
+.resultItem:hover {
+    background-color: var(--bg-primary);
+}
+
+/* Labels mimic 'muted' style */
+.resultItem label {
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.8125rem;
+}
+
+/* Inputs */
+.inputContainer {
+    flex: 1;
+}
+
+.inputExtractedData {
+    width: 100%;
+    max-width: 100%;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 10px 12px;
+    border-radius: 10px;
+    outline: none;
+    box-shadow: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.inputExtractedData:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-light);
+}
+
+.inputExtractedData:disabled {
+    background-color: var(--bg-tertiary);
+}
+
+/* Accordion headers and sections (object/array) */
+.listHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.5rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--bg-secondary);
+    transition: background-color 0.15s ease;
+}
+
+.listHeader:hover {
+    background-color: var(--bg-primary);
+}
+
+.listSubHeader {
+    display: flex;
+    align-items: center;
+    padding: 0.375rem 0.5rem;
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-color);
+    font-weight: 600;
+}
+
+.listContent {
+    padding: 0.5rem 0.75rem;
+}
+
+.expandIcon {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+/* Edit controls -> vault-like buttons */
+.editControls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.editButton,
+.saveButton,
+.cancelButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    background: #ffffff;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.editButton:hover,
+.saveButton:hover,
+.cancelButton:hover {
+    border-color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* Primary (Save) and Danger (Cancel) accents to match vault buttons */
+.saveButton {
+    background: var(--success);
+    border-color: transparent;
+    color: #fff;
+}
+
+.saveButton:hover {
+    filter: brightness(0.95);
+}
+
+.cancelButton {
+    background: var(--danger);
+    border-color: transparent;
+    color: #fff;
+}
+
+.cancelButton:hover {
+    filter: brightness(0.95);
+}
+
+/* Responsive tweaks */
+@media (max-width: 1024px) {
+    .resultItem {
+        grid-template-columns: 1fr;
+        align-items: flex-start;
+    }
+
+    .resultItem label {
+        margin-bottom: 0.25rem;
+    }
+
+    .panelHeader {
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+
+
+

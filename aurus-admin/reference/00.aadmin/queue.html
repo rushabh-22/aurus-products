@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provisioning queue — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'queue', crumbs: [{ label: 'Provisioning queue' }] });
+  const I = Shell.icon, esc = Shell.esc, S = Store;
+  let filter = 'pipeline';
+
+  function pchip(pid) { const p = S.product(pid); return '<span class="adm-pchip"><span class="adm-pdot" style="background:' + p.color + '"></span>' + esc(p.name) + '</span>'; }
+  const order = { registered: 0, under_review: 1, awaiting_card: 2, provisioned_trial: 3, suspended: 4, active: 5, expired: 6 };
+
+  function match(c) {
+    if (filter === 'all') return true;
+    if (filter === 'pipeline') return ['registered', 'under_review', 'awaiting_card'].indexOf(c.status) >= 0;
+    if (filter === 'trial') return c.status === 'provisioned_trial';
+    return c.status === filter;
+  }
+
+  function render() {
+    const rows = S.clients().slice().filter(match).sort(function (a, b) { return order[a.status] - order[b.status]; });
+    const tab = function (id, label) { return '<button class="adm-tab' + (filter === id ? ' active' : '') + '" data-f="' + id + '">' + label + '</button>'; };
+    wrap.innerHTML =
+      Shell.pageHead({ eyebrow: 'Client lifecycle', title: 'Provisioning queue',
+        sub: 'New registrations waiting to clear the gateway. Open a client to run due diligence, take payment, and turn on products.' }) +
+      '<div class="adm-tabs">' + tab('pipeline', 'Needs action') + tab('trial', 'In trial') + tab('active', 'Active') + tab('all', 'All') + '</div>' +
+      (rows.length ? Shell.card('Clients', rows.map(function (c) {
+        return '<div class="adm-clientrow">' +
+          '<div class="adm-corg"><div class="nm">' + esc(c.orgName) + '</div><div class="mt">' + esc(c.contact.name) + ' · ' + esc(c.contact.email) + ' · ' + esc(c.createdAt) + '</div></div>' +
+          pchip(c.productRequested) + Shell.gateChips(c.id, true) + Shell.lifecycle(c.status) +
+          '<a class="adm-go2" href="client.html?id=' + c.id + '">Open ' + I('arrow-right', 13) + '</a></div>';
+      }).join(''), '<span style="font-size:11px;color:var(--text-3)">' + rows.length + ' client' + (rows.length === 1 ? '' : 's') + '</span>')
+        : Shell.empty('inbox', 'Nothing here', 'No clients match this filter right now.'));
+    Array.prototype.forEach.call(document.querySelectorAll('.adm-tab[data-f]'), function (b) {
+      b.addEventListener('click', function () { filter = b.getAttribute('data-f'); render(); });
+    });
+  }
+  render();
+})();
+</script></body></html>

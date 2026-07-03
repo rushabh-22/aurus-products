@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integrations — Aurus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shell.css"><link rel="stylesheet" href="assets/css/admin.css"></head><body>
+<script src="assets/js/icons.js"></script><script src="assets/js/store.js"></script>
+<script src="assets/js/topnav-bar.js"></script><script src="assets/js/footer.js"></script><script src="assets/js/admin-shell.js"></script>
+<script>
+(function () {
+  const wrap = Shell.mount({ active: 'integrations', crumbs: [{ label: 'Integrations' }] });
+  const I = Shell.icon, esc = Shell.esc, S = Store;
+  const conns = [
+    { name: 'SAP S/4HANA', kind: 'ERP', status: 'connected', note: 'Vendor master & invoice posting' },
+    { name: 'Oracle NetSuite', kind: 'ERP', status: 'connected', note: 'GL and AP sync' },
+    { name: 'EDI 810 / 850', kind: 'EDI', status: 'connected', note: 'Invoice & PO interchange' },
+    { name: 'Encompass', kind: 'LOS', status: 'available', note: 'Concord loan origination sync' },
+    { name: 'Veeva Vault', kind: 'QMS', status: 'available', note: 'Provenza document & QMS bridge' },
+    { name: 'Okta', kind: 'SSO', status: 'connected', note: 'SAML SSO & SCIM provisioning' },
+    { name: 'Snowflake', kind: 'DWH', status: 'connected', note: 'Cortus data source' },
+    { name: 'DocuSign', kind: 'eSign', status: 'available', note: 'Agreement execution' }
+  ];
+  wrap.innerHTML =
+    Shell.pageHead({ eyebrow: 'Platform', title: 'Integrations',
+      sub: 'Connectors available across the Aurus suite. Connection state is managed per client during onboarding.' }) +
+    Shell.card('Connectors', conns.map(function (c) {
+      return '<div class="adm-vrow"><span class="adm-vstate ' + (c.status === 'connected' ? 'verified' : 'pending') + '">' + I('plug', 14) + '</span>' +
+        '<div class="adm-vmid"><div class="nm">' + esc(c.name) + ' <span class="adm-muted">' + esc(c.kind) + '</span></div><div class="nt">' + esc(c.note) + '</div></div>' +
+        '<span class="adm-life L-' + (c.status === 'connected' ? 'ok' : 'neutral') + '">' + c.status + '</span></div>';
+    }).join(''));
+})();
+</script></body></html>

@@ -1,0 +1,230 @@
+.menuBars {
+    font-size: 22px;
+    color: var(--gray-400);
+}
+
+.brandRow {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.85rem 0.9rem 0.65rem;
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+.logoFrame {
+    width: min(170px, calc(100% - 44px));
+    height: 64px;
+    flex: 1 1 auto;
+    min-width: 0;
+    /* border: 0.2px solid var(--newSBg); */
+    /* border-left: 3px solid var(--newSBg); */
+    /* border-right: 3px solid var(--newSBg); */
+    /* border-top: 0.5px solid var(--newSBg);
+    border-bottom: 0.5px solid var(--newSBg); */
+    border-radius: 6px;
+    /* background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.08)); */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* padding: 0.3rem 0.5rem; */
+    overflow: hidden;
+}
+
+.logoImageWrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.logoImage {
+    object-fit: contain;
+    object-position: 50% 50%;
+    transform: scale(1.02);
+    filter: saturate(1.03) contrast(1.02);
+}
+
+.toggleButton {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    flex: 0 0 36px;
+    
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--newSBg);
+    background: var(--newPBg);
+    background: transparent;
+    transition: all 0.4s ease;
+}
+
+.toggleButton:hover {
+    color: var(--newPBg);
+    background: var(--newSBg);
+}
+
+.toggleIcon {
+    width: 23px;
+    height: 23px;
+    transition: opacity 0.4s ease;
+    
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-height: 0;
+    padding: 1rem 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--secondary) 65%, transparent) transparent;
+}
+
+.menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.menu::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.menu::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--secondary) 65%, transparent);
+    border-radius: 999px;
+}
+
+.menu::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--secondary) 78%, transparent);
+}
+
+.categoryLabel {
+    padding: 0.5rem 1.5rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--gray-400);
+}
+
+.menu a {
+    width: 100%;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    text-decoration: none;
+    transition: all 0.2s;
+    -webkit-transition: all 0.2s;
+    -moz-transition: all 0.2s;
+    -ms-transition: all 0.2s;
+    -o-transition: all 0.2s;
+}
+
+.menu a svg {
+    flex: 0 0 auto;
+}
+
+.menu a span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.menu a:hover {
+    background-color: var(--primary-light);
+    color: var(--text-primary);
+}
+
+.menu a.active {
+    background-color: var(--secondary);
+    color: var(--sidebar-txt);
+}
+
+.footer {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--gray-700);
+    padding: 0.85rem 1rem;
+    flex-shrink: 0;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.userName {
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+
+.userRole {
+    font-size: 0.75rem;
+    color: var(--gray-400);
+}
+
+.roleSwitcher {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.roleLabel {
+    font-size: 0.7rem;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.roleSelect {
+    width: 100%;
+    background: var(--gray-900);
+    color: var(--gray-100);
+    border: 1px solid var(--gray-700);
+    border-radius: 6px;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.8rem;
+    outline: none;
+}
+
+.roleSelect:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.poweredBy {
+    font-size: 0.75rem;
+    color: var(--gray-400);
+    margin-top: 0.5rem;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Collapsed sidebar styles */
+.collapsed {
+    min-width: 70px !important;
+    width: 70px;
+    flex: 0 0 70px;
+}
+
+.collapsed .brandRow {
+    justify-content: center;
+    padding: 1rem 0.5rem 0.75rem;
+}
+
+.collapsed .menu a {
+    justify-content: center;
+    padding: 0.75rem;
+}
+
+.collapsed .menuBars {
+    margin: 0 auto;
+}

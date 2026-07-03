@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoKrunch — Vendor Detail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#061C39;--navy-2:#0a2a52;
+  --gold:#FFC000;--gold-dim:#e6ac00;--gold-pale:#fff8e1;
+  --surface:#f2f5fa;--white:#ffffff;
+  --border:#e2e8f0;--border-dark:#cbd5e1;
+  --text-1:#0f172a;--text-2:#475569;--text-3:#94a3b8;--text-4:#cbd5e1;
+  --green:#10b981;--green-bg:#ecfdf5;--green-dk:#065f46;
+  --red:#ef4444;--red-bg:#fef2f2;--red-dk:#991b1b;
+  --amber:#f59e0b;--amber-bg:#fffbeb;--amber-dk:#92400e;
+  --blue:#3b82f6;--blue-bg:#eff6ff;--blue-dk:#1e40af;
+  --purple:#8b5cf6;--purple-bg:#f5f3ff;--purple-dk:#5b21b6;
+  --sidebar-w:220px;--hdr-h:60px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-1);display:flex;height:100vh;overflow:hidden;font-size:13px}
+
+.sidebar{width:var(--sidebar-w);background:var(--navy);display:flex;flex-direction:column;height:100vh;flex-shrink:0;z-index:10}
+.logo-wrap{padding:0 18px;height:var(--hdr-h);display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.logo-mark{width:32px;height:32px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:var(--navy)}
+.nav-section{padding:16px 0 4px}
+.nav-label{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:0 18px 8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;color:rgba(255,255,255,.6);cursor:pointer;transition:all .15s;font-size:12.5px;border-left:2px solid transparent}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.9)}
+.nav-item.active{background:rgba(255,192,0,.12);color:var(--gold);border-left-color:var(--gold);font-weight:500}
+.nav-item.active svg{opacity:1}
+.nb{margin-left:auto;font-size:9px;font-weight:600;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center}
+.nb-red{background:var(--red);color:#fff}.nb-gold{background:var(--gold);color:var(--navy)}.nb-blue{background:var(--blue);color:#fff}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.pulse{animation:pulse 2s infinite}
+.edi-pill{margin:auto 12px 14px;background:rgba(255,192,0,.1);border:1px solid rgba(255,192,0,.22);border-radius:8px;padding:9px 12px}
+.edi-label{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.edi-text{font-size:10px;color:rgba(255,255,255,.5);line-height:1.5}
+.user-strip{padding:11px 18px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:9px;flex-shrink:0}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--navy)}
+
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.header{height:var(--hdr-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:14px;flex-shrink:0}
+.page-title{font-size:16px;font-weight:600;letter-spacing:-.3px}
+.crumb{font-size:10.5px;color:var(--text-3);margin-top:2px;display:flex;align-items:center;gap:4px}
+.crumb a{color:var(--blue);text-decoration:none;cursor:pointer}
+.hdr-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
+.hdr-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);position:relative}
+.hdr-btn svg{width:15px;height:15px}
+.notif-dot{position:absolute;top:6px;right:6px;width:6px;height:6px;background:var(--red);border-radius:50%;border:1.5px solid #fff}
+.cortus-btn{padding:0 14px;height:34px;background:var(--navy);color:var(--gold);border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px}
+
+.content{flex:1;overflow-y:auto;padding:18px 22px 24px}
+
+/* VENDOR SELECTOR */
+.vendor-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.vtab{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--white);cursor:pointer;transition:all .15s}
+.vtab:hover{border-color:var(--border-dark)}
+.vtab.active{border-color:var(--navy);background:rgba(6,28,57,.04)}
+.vtab .vav{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff;flex-shrink:0}
+.vtab .vname{font-size:11.5px;font-weight:500;color:var(--text-1)}
+.vtab .vmeta{font-size:9.5px;color:var(--text-3)}
+
+/* VENDOR HERO CARD */
+.vendor-hero{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:16px;display:flex;align-items:flex-start;gap:18px}
+.vh-avatar{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0}
+.vh-name{font-size:18px;font-weight:600;color:var(--text-1);letter-spacing:-.3px}
+.vh-meta{font-size:11px;color:var(--text-3);margin-top:3px;display:flex;align-items:center;gap:10px}
+.vh-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.vh-badge{font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid}
+.risk-ring-wrap{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px}
+.risk-ring-label{font-size:10px;color:var(--text-3);text-align:center}
+.kpi-row{display:flex;gap:16px;margin-left:20px;flex-wrap:wrap}
+.vh-kpi{text-align:right}
+.vh-kpi-v{font-size:18px;font-weight:600;font-family:'DM Mono',monospace;letter-spacing:-.5px}
+.vh-kpi-l{font-size:9.5px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.vh-kpi-d{font-size:10px;margin-top:2px}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--text-3)}
+
+/* GRID LAYOUT */
+.score-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.score-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden}
+.score-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--ka,var(--border))}
+.sc-label{font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px}
+.sc-val{font-size:22px;font-weight:600;letter-spacing:-.5px;color:var(--kc,var(--text-1))}
+.sc-sub{font-size:9.5px;color:var(--text-3);margin-top:3px}
+.sc-bar{height:4px;border-radius:2px;background:var(--border);overflow:hidden;margin-top:6px}
+.sc-fill{height:100%;border-radius:2px}
+
+/* CHART GRID */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.chart-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.panel{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.panel-hdr{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.panel-title{font-size:12.5px;font-weight:600;color:var(--text-1)}
+.panel-sub{font-size:10px;color:var(--text-3);margin-top:1px}
+.collapse-btn{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);margin-left:auto}
+.collapse-btn svg{width:11px;height:11px;transition:transform .25s}
+.collapse-btn.open svg{transform:rotate(-90deg)}
+.collapsible{transition:max-height .35s ease,opacity .3s ease;max-height:400px;overflow:hidden;opacity:1}
+.collapsible.collapsed{max-height:0;opacity:0}
+.chart-body{padding:12px 16px 10px}
+.leg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-2)}
+.leg-dot{width:7px;height:7px;border-radius:2px}
+
+/* DETAIL TABLE */
+.detail-table{width:100%;border-collapse:collapse}
+.detail-table th{padding:7px 12px;font-size:9px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);border-bottom:1px solid var(--border);background:#f8fafd;text-align:left}
+.detail-table th.r{text-align:right}
+.detail-table td{padding:8px 12px;border-bottom:1px solid var(--border);font-size:11.5px}
+.detail-table tr:last-child td{border-bottom:none}
+.detail-table tr:hover td{background:#fafcff}
+.mono{font-family:'DM Mono',monospace}
+.badge{font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:4px}
+.b-ok{background:var(--green-bg);color:var(--green-dk)}
+.b-warn{background:var(--amber-bg);color:var(--amber-dk)}
+.b-err{background:var(--red-bg);color:var(--red-dk)}
+.b-info{background:var(--blue-bg);color:var(--blue-dk)}
+
+/* STAT LIST */
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;border-bottom:1px solid var(--border);font-size:11.5px}
+.stat-row:last-child{border-bottom:none}
+.stat-key{color:var(--text-2)}
+.stat-val{font-weight:600;font-family:'DM Mono',monospace}
+
+/* DISPUTE TIMELINE */
+.dispute-row{display:flex;align-items:flex-start;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);font-size:11.5px}
+.dispute-row:last-child{border-bottom:none}
+.dispute-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.dispute-body{flex:1}
+.dispute-type{font-weight:500;color:var(--text-1)}
+.dispute-meta{font-size:10px;color:var(--text-3);margin-top:2px}
+.dispute-amt{font-family:'DM Mono',monospace;font-weight:600;font-size:12px}
+
+.btn-sm{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:all .15s}
+.btn-sm svg{width:11px;height:11px}
+.btn-navy{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.btn-gold{background:var(--gold-pale);color:#92650a;border-color:rgba(255,192,0,.4)}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:10px}
+</style>
+  <script src="sidenav-bar.js"></script>
+  <script src="topnav-bar.js"></script>
+</head>
+<body>
+
+<aside id="sidenav-root"></aside>
+
+<div class="main">
+  <div id="topnav-root"></div>
+
+  <div class="content">
+
+    <!-- VENDOR SELECTOR TABS -->
+    <div class="vendor-tabs" id="vendor-tabs"></div>
+
+    <!-- HERO CARD -->
+    <div class="vendor-hero" id="vendor-hero"></div>
+
+    <!-- SCORE CARDS -->
+    <div class="score-grid" id="score-grid"></div>
+
+    <!-- CHARTS ROW 1 -->
+    <div class="chart-grid">
+      <div class="panel">
+        <div class="panel-hdr">
+          <div><div class="panel-title">DSO Trend — 6 Months</div><div class="panel-sub">Days Sales Outstanding vs target</div></div>
+          <button class="collapse-btn" id="cb-dso" onclick="toggleChart('dso-body','cb-dso')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="collapsible" id="dso-body">
+          <div class="chart-body"><canvas id="dsoChart" height="110"></canvas></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-hdr">
+          <div><div class="panel-title">PO Fulfillment Trend</div><div class="panel-sub">% of PO value fulfilled on-time</div></div>
+          <button class="collapse-btn" id="cb-ful" onclick="toggleChart('ful-body','cb-ful')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="collapsible" id="ful-body">
+          <div class="chart-body"><canvas id="fulChart" height="110"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW 2 -->
+    <div class="chart-grid-3">
+      <div class="panel">
+        <div class="panel-hdr">
+          <div><div class="panel-title">Invoice Accuracy</div><div class="panel-sub">By type · 6 months</div></div>
+          <button class="collapse-btn" id="cb-acc" onclick="toggleChart('acc-body','cb-acc')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="collapsible" id="acc-body">
+          <div class="chart-body"><canvas id="accChart" height="130"></canvas>
+            <div class="leg"><div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>First-pass</div><div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>Disputed</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-hdr">
+          <div><div class="panel-title">Match Type Distribution</div></div>
+          <button class="collapse-btn" id="cb-mt" onclick="toggleChart('mt-body','cb-mt')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="collapsible" id="mt-body">
+          <div class="chart-body"><canvas id="mtChart" height="130"></canvas>
+            <div class="leg"><div class="leg-item"><div class="leg-dot" style="background:#3b82f6"></div>2W</div><div class="leg-item"><div class="leg-dot" style="background:#10b981"></div>3W</div><div class="leg-item"><div class="leg-dot" style="background:#8b5cf6"></div>4W</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-hdr">
+          <div><div class="panel-title">Payment Behavior</div></div>
+          <button class="collapse-btn" id="cb-pay" onclick="toggleChart('pay-body','cb-pay')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="collapsible" id="pay-body">
+          <div class="chart-body"><canvas id="payChart" height="130"></canvas>
+            <div class="leg"><div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>On-time</div><div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>Late</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW: PO List + Dispute History + Contact -->
+    <div style="display:grid;grid-template-columns:1fr 280px;gap:14px">
+      <!-- RECENT POs TABLE -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div><div class="panel-title">Recent Purchase Orders</div><div class="panel-sub">Anchor documents for this vendor</div></div>
+          <button class="btn-sm" style="margin-left:auto;font-size:10px" onclick="location.href='dokrunch-po-dashboard.html'">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-width="1.5"/></svg>
+            All POs ↗
+          </button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="detail-table" id="po-table">
+          </table>
+        </div>
+      </div>
+
+      <!-- RIGHT STACK -->
+      <div style="display:flex;flex-direction:column;gap:10px">
+
+        <!-- Dispute History -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Dispute History</div>
+            <span style="margin-left:auto;font-size:10px;color:var(--text-3)" id="dispute-count"></span>
+          </div>
+          <div id="dispute-list"></div>
+        </div>
+
+        <!-- Contact & IDs -->
+        <div class="panel">
+          <div class="panel-hdr"><div class="panel-title">Vendor Profile</div></div>
+          <div id="vendor-profile"></div>
+          <div style="padding:10px 14px;border-top:1px solid var(--border);display:flex;gap:6px">
+            <button class="btn-sm" style="flex:1;justify-content:center" onclick="alert('Send email to vendor')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-width="1.5"/></svg>
+              Email
+            </button>
+            <button class="btn-sm btn-navy" style="flex:1;justify-content:center" onclick="location.href='dokrunch-vendor-resolution.html'">
+              HITL ↗
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var VENDORS=[
+  {id:'CM',name:'Coastal Marine Supply Co.',color:'#185FA5',since:2019,vid:'VND-001234',
+   contact:'billing@coastalmarine.com',phone:'(555) 123-4567',address:'412 Harbor Dr, Los Angeles, CA',
+   taxId:'88-1234567',terms:'Net 30',sources:['Oracle','SAP'],status:'Active',hitl:false,
+   inv:18,total:847250,outstanding:47325,fulfil:78,dso:38,matchRate:82,accuracy:91,risk:62,
+   dsoTrend:[44,41,39,38,40,38],fulTrend:[70,72,75,78,77,78],
+   accTrend:[88,89,90,92,91,91],disputes:3,
+   pos:[
+     {po:'PO-SLX-2024-1203',val:52400,inv:'CMS-2024-8847',match:'2W',status:'exception',fulfil:90},
+     {po:'PO-SLX-2024-1198',val:38800,inv:'CMS-2024-8823',match:'3W',status:'matched',fulfil:84},
+     {po:'PO-SLX-2024-1187',val:22600,inv:'CMS-2024-8801',match:'3W',status:'matched',fulfil:92},
+     {po:'PO-SLX-2024-1172',val:64900,inv:'CMS-2024-8789',match:'4W',status:'matched',fulfil:100},
+     {po:'PO-SLX-2024-1155',val:48750,inv:'CMS-2024-8740',match:'3W',status:'closed',fulfil:100},
+   ],
+   disputeHistory:[
+     {type:'Price Variance',date:'Dec 15',amt:2340,status:'open',color:'var(--red)'},
+     {type:'Duplicate Invoice',date:'Dec 03',amt:18900,status:'open',color:'var(--red)'},
+     {type:'Price Variance',date:'Oct 22',amt:1100,status:'resolved',color:'var(--green)'},
+   ],
+   mtDist:[3,9,6]},
+  {id:'PL',name:'Pacific Logistics Inc.',color:'#0F6E56',since:2021,vid:'VND-001891',
+   contact:'ap@pacificlogistics.com',phone:'(555) 234-5678',address:'800 Port Way, Long Beach, CA',
+   taxId:'77-9876543',terms:'Net 30',sources:['Oracle','Coupa'],status:'Active',hitl:false,
+   inv:24,total:1124800,outstanding:28950,fulfil:94,dso:22,matchRate:94,accuracy:97,risk:18,
+   dsoTrend:[28,26,25,23,22,22],fulTrend:[88,90,91,93,94,94],
+   accTrend:[95,96,96,97,97,97],disputes:1,
+   pos:[
+     {po:'PO-SLX-2024-1241',val:89400,inv:'PLI-2024-0891',match:'3W',status:'partial',fulfil:94},
+     {po:'PO-SLX-2024-1229',val:124600,inv:'PLI-2024-0877',match:'4W',status:'matched',fulfil:97},
+     {po:'PO-SLX-2024-1211',val:76800,inv:'PLI-2024-0860',match:'4W',status:'matched',fulfil:100},
+     {po:'PO-SLX-2024-1188',val:145200,inv:'PLI-2024-0844',match:'3W',status:'partial',fulfil:88},
+   ],
+   disputeHistory:[
+     {type:'Qty Mismatch',date:'Dec 12',amt:890,status:'auto-resolved',color:'var(--blue)'},
+   ],
+   mtDist:[2,11,11]},
+  {id:'HS',name:'Harbor Services Ltd.',color:'#BA7517',since:2022,vid:'VND-002104',
+   contact:'ap@harborservices.com',phone:'(555) 345-6789',address:'800 Port Ave, Long Beach, CA',
+   taxId:'92-4456789',terms:'Net 30',sources:['NetSuite'],status:'Pending',hitl:true,
+   inv:15,total:235200,outstanding:15680,fulfil:61,dso:45,matchRate:61,accuracy:74,risk:78,
+   dsoTrend:[50,48,47,46,46,45],fulTrend:[55,57,58,60,61,61],
+   accTrend:[68,70,72,73,74,74],disputes:2,
+   pos:[
+     {po:'PO-SLX-2024-1244',val:28400,inv:'—',match:'2W',status:'open',fulfil:0},
+     {po:'PO-SLX-2024-1219',val:52800,inv:'HS-2024-1104',match:'2W',status:'exception',fulfil:40},
+     {po:'PO-SLX-2024-1196',val:48900,inv:'HS-2024-1091',match:'2W',status:'partial',fulfil:72},
+   ],
+   disputeHistory:[
+     {type:'Missing GRN',date:'Dec 12',amt:5200,status:'open',color:'var(--red)'},
+     {type:'Missing GRN',date:'Nov 22',amt:21100,status:'open',color:'var(--red)'},
+   ],
+   mtDist:[9,4,2]},
+  {id:'GF',name:'Global Freight Solutions',color:'#534AB7',since:2020,vid:'VND-001567',
+   contact:'invoices@globalfreight.com',phone:'(555) 456-7890',address:'2200 Shipping Lane, Oakland, CA',
+   taxId:'77-8891234',terms:'Net 30',sources:['Oracle','SAP'],status:'Active',hitl:false,
+   inv:12,total:456750,outstanding:0,fulfil:100,dso:18,matchRate:98,accuracy:99,risk:8,
+   dsoTrend:[22,21,20,19,19,18],fulTrend:[96,97,98,99,100,100],
+   accTrend:[97,98,98,99,99,99],disputes:0,
+   pos:[
+     {po:'PO-SLX-2024-1238',val:68200,inv:'GFS-2024-1102',match:'4W',status:'matched',fulfil:100},
+     {po:'PO-SLX-2024-1224',val:112400,inv:'GFS-2024-1089',match:'4W',status:'closed',fulfil:100},
+     {po:'PO-SLX-2024-1200',val:88600,inv:'GFS-2024-1072',match:'3W',status:'closed',fulfil:100},
+   ],
+   disputeHistory:[],
+   mtDist:[1,4,7]},
+];
+
+var activeVendor='CM';
+var charts={};
+
+function selectVendor(id){
+  activeVendor=id;
+  renderTabs();
+  renderHero();
+  renderScoreCards();
+  renderCharts();
+  renderPOTable();
+  renderDisputes();
+  renderProfile();
+}
+
+function renderTabs(){
+  document.getElementById('vendor-tabs').innerHTML=VENDORS.map(function(v){
+    return '<div class="vtab'+(activeVendor===v.id?' active':'')+'" onclick="selectVendor(\''+v.id+'\')">'+
+      '<div class="vav" style="background:'+v.color+'">'+v.id+'</div>'+
+      '<div><div class="vname">'+v.name.split(' ').slice(0,2).join(' ')+'</div>'+
+      '<div class="vmeta">DSO: '+v.dso+'d · '+v.fulfil+'% fulfil</div></div>'+
+    '</div>';
+  }).join('');
+}
+
+function getV(){return VENDORS.find(function(v){return v.id===activeVendor;});}
+
+function riskRing(risk){
+  var r=22,cx=25,cy=25,circ=2*Math.PI*r,fill=circ*(risk/100);
+  var col=risk<=25?'var(--green)':risk<=60?'var(--amber)':'var(--red)';
+  var label=risk<=25?'Low':risk<=60?'Med':'High';
+  return '<svg width="50" height="50" viewBox="0 0 50 50">'+
+    '<circle cx="25" cy="25" r="22" fill="none" stroke="var(--border)" stroke-width="4"/>'+
+    '<circle cx="25" cy="25" r="22" fill="none" stroke="'+col+'" stroke-width="4" stroke-dasharray="'+fill+' '+circ+'" stroke-dashoffset="'+(circ/4)+'" stroke-linecap="round"/>'+
+    '<text x="25" y="22" text-anchor="middle" font-size="9" font-weight="700" fill="'+col+'" font-family="DM Mono,monospace">'+risk+'</text>'+
+    '<text x="25" y="32" text-anchor="middle" font-size="8" fill="'+col+'" font-family="DM Sans,sans-serif">'+label+'</text>'+
+  '</svg>';
+}
+
+function renderHero(){
+  var v=getV();
+  var riskColor=v.risk<=25?'var(--green)':v.risk<=60?'var(--amber)':'var(--red)';
+  var srcBadges=v.sources.map(function(s){
+    var m={Oracle:'#fdf2f0 #b91c0c #fecaca',SAP:'#fef9c3 #92650a #fde68a',Coupa:'#ecfdf5 #065f46 #a7f3d0',NetSuite:'#eff6ff #1d4ed8 #bfdbfe',EDI:'#fff8e1 #92650a #fde68a'}[s]||'#f1efeb #888780 #d3d1c7';
+    var p=m.split(' ');
+    return '<span class="vh-badge" style="background:'+p[0]+';color:'+p[1]+';border-color:'+p[2]+'">'+s+'</span>';
+  }).join('');
+  document.getElementById('vendor-hero').innerHTML=
+    '<div class="vh-avatar" style="background:'+v.color+'">'+v.id+'</div>'+
+    '<div style="flex:1">'+
+      '<div class="vh-name">'+v.name+'</div>'+
+      '<div class="vh-meta">'+
+        '<span>'+v.vid+'</span>'+
+        '<span>·</span><span>Active since '+v.since+'</span>'+
+        '<span>·</span><span>'+v.terms+'</span>'+
+        (v.hitl?'<span style="background:var(--purple-bg);color:var(--purple-dk);font-size:9.5px;font-weight:600;padding:1px 7px;border-radius:10px;border:1px solid #ddd6fe">HITL Pending</span>':'<span style="background:var(--green-bg);color:var(--green-dk);font-size:9.5px;font-weight:600;padding:1px 7px;border-radius:10px;border:1px solid #a7f3d0">'+v.status+'</span>')+
+      '</div>'+
+      '<div class="vh-badges">'+srcBadges+'</div>'+
+    '</div>'+
+    '<div class="risk-ring-wrap">'+riskRing(v.risk)+'<div class="risk-ring-label">Risk Score</div></div>'+
+    '<div class="kpi-row">'+
+      '<div class="vh-kpi"><div class="vh-kpi-v">$'+Math.round(v.total/1000)+'K</div><div class="vh-kpi-l">Total Value</div></div>'+
+      '<div class="vh-kpi"><div class="vh-kpi-v" style="color:'+(v.outstanding>0?'var(--amber)':'var(--green)')+'">$'+Math.round(v.outstanding/1000)+'K</div><div class="vh-kpi-l">Outstanding</div></div>'+
+      '<div class="vh-kpi"><div class="vh-kpi-v">'+v.inv+'</div><div class="vh-kpi-l">Invoices</div></div>'+
+      '<div class="vh-kpi"><div class="vh-kpi-v" style="color:'+(v.dso<=30?'var(--green)':v.dso<=45?'var(--amber)':'var(--red)')+'">'+v.dso+'d</div><div class="vh-kpi-l">Avg DSO</div></div>'+
+    '</div>';
+}
+
+function renderScoreCards(){
+  var v=getV();
+  var cards=[
+    {l:'PO Fulfillment',v:v.fulfil+'%',sub:'Qty received vs ordered',bar:v.fulfil,col:v.fulfil>=90?'var(--green)':v.fulfil>=70?'var(--amber)':'var(--red)',ka:v.fulfil>=90?'var(--green)':v.fulfil>=70?'var(--amber)':'var(--red)'},
+    {l:'Invoice Accuracy',v:v.accuracy+'%',sub:'First-pass approval rate',bar:v.accuracy,col:v.accuracy>=95?'var(--green)':v.accuracy>=80?'var(--amber)':'var(--red)',ka:v.accuracy>=95?'var(--green)':v.accuracy>=80?'var(--amber)':'var(--red)'},
+    {l:'Match Rate',v:v.matchRate+'%',sub:'2W/3W/4W combined',bar:v.matchRate,col:v.matchRate>=90?'var(--green)':v.matchRate>=70?'var(--amber)':'var(--red)',ka:v.matchRate>=90?'var(--green)':v.matchRate>=70?'var(--amber)':'var(--red)'},
+    {l:'Open Disputes',v:v.disputes,sub:v.disputes===0?'Clean record':v.disputes+' active exception'+(v.disputes>1?'s':''),bar:null,col:v.disputes===0?'var(--green)':v.disputes<=2?'var(--amber)':'var(--red)',ka:v.disputes===0?'var(--green)':v.disputes<=2?'var(--amber)':'var(--red)'},
+    {l:'Risk Score',v:v.risk,sub:v.risk<=25?'Low risk':v.risk<=60?'Medium risk':'High risk — review',bar:v.risk,col:v.risk<=25?'var(--green)':v.risk<=60?'var(--amber)':'var(--red)',ka:v.risk<=25?'var(--green)':v.risk<=60?'var(--amber)':'var(--red)'},
+  ];
+  document.getElementById('score-grid').innerHTML=cards.map(function(c){
+    return '<div class="score-card" style="--ka:'+c.ka+';--kc:'+c.col+'">'+
+      '<div class="sc-label">'+c.l+'</div>'+
+      '<div class="sc-val">'+c.v+'</div>'+
+      '<div class="sc-sub">'+c.sub+'</div>'+
+      (c.bar!==null?'<div class="sc-bar"><div class="sc-fill" style="width:'+c.bar+'%;background:'+c.col+'"></div></div>':'')+
+    '</div>';
+  }).join('');
+}
+
+function renderCharts(){
+  var v=getV();
+  var months=['Jul','Aug','Sep','Oct','Nov','Dec'];
+  var opts={responsive:true,plugins:{legend:{display:false}},animation:{duration:400}};
+
+  if(charts.dso) charts.dso.destroy();
+  charts.dso=new Chart(document.getElementById('dsoChart').getContext('2d'),{
+    type:'line',
+    data:{labels:months,datasets:[
+      {data:v.dsoTrend,borderColor:'var(--amber)',backgroundColor:'rgba(245,158,11,.08)',borderWidth:2,pointRadius:3,pointBackgroundColor:'var(--amber)',tension:.35,fill:true},
+      {data:[30,30,30,30,30,30],borderColor:'rgba(16,185,129,.5)',borderDash:[4,4],borderWidth:1.5,pointRadius:0,fill:false,label:'Target'}
+    ]},
+    options:{...opts,scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:10},callback:function(v){return v+'d';}}}}}
+  });
+
+  if(charts.ful) charts.ful.destroy();
+  charts.ful=new Chart(document.getElementById('fulChart').getContext('2d'),{
+    type:'bar',
+    data:{labels:months,datasets:[
+      {data:v.fulTrend,backgroundColor:'rgba(6,28,57,.15)',borderColor:'var(--navy)',borderWidth:1.5,borderRadius:4}
+    ]},
+    options:{...opts,scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:10},callback:function(v){return v+'%';}},max:100}}}
+  });
+
+  if(charts.acc) charts.acc.destroy();
+  charts.acc=new Chart(document.getElementById('accChart').getContext('2d'),{
+    type:'bar',
+    data:{labels:months,datasets:[
+      {data:v.accTrend,backgroundColor:'rgba(16,185,129,.65)',borderRadius:3,stack:'a',label:'First-pass'},
+      {data:v.accTrend.map(function(x){return 100-x;}),backgroundColor:'rgba(239,68,68,.45)',borderRadius:3,stack:'a',label:'Disputed'},
+    ]},
+    options:{...opts,scales:{x:{grid:{display:false},stacked:true,ticks:{font:{size:10}}},y:{stacked:true,max:100,ticks:{font:{size:10},callback:function(v){return v+'%';}}}}}
+  });
+
+  if(charts.mt) charts.mt.destroy();
+  charts.mt=new Chart(document.getElementById('mtChart').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:['2-Way','3-Way','4-Way'],datasets:[{data:v.mtDist,backgroundColor:['#3b82f6','#10b981','#8b5cf6'],borderWidth:0,hoverOffset:4}]},
+    options:{cutout:'65%',...opts}
+  });
+
+  if(charts.pay) charts.pay.destroy();
+  var onTime=Math.round(v.accuracy*0.98);
+  charts.pay=new Chart(document.getElementById('payChart').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:['On-time','Late'],datasets:[{data:[onTime,100-onTime],backgroundColor:['#10b981','#ef4444'],borderWidth:0}]},
+    options:{cutout:'65%',...opts}
+  });
+}
+
+function renderPOTable(){
+  var v=getV();
+  var stMap={matched:'b-ok Matched',partial:'b-warn Partial',open:'b-info Open',exception:'b-err Exception',closed:'b-ok Closed'};
+  var mtCol={'2W':'#eff6ff #1e40af','3W':'#ecfdf5 #065f46','4W':'#f5f3ff #5b21b6'};
+  document.getElementById('po-table').innerHTML=
+    '<thead><tr><th>PO Number</th><th>PO Value</th><th>Latest Invoice</th><th class="r">Fulfillment</th><th>Match</th><th>Status</th></tr></thead>'+
+    '<tbody>'+v.pos.map(function(p){
+      var sc=(stMap[p.status]||'b-info Open').split(' ');
+      var mc=(mtCol[p.match]||'#f1efeb #888780').split(' ');
+      var fc=p.fulfil>=90?'var(--green)':p.fulfil>=70?'var(--amber)':'var(--red)';
+      return '<tr>'+
+        '<td><span class="mono" style="font-size:10.5px;color:var(--blue);cursor:pointer" onclick="location.href=\'dokrunch-po-dashboard.html\'">'+p.po+'</span></td>'+
+        '<td><span class="mono">$'+p.val.toLocaleString()+'</span></td>'+
+        '<td><span class="mono" style="font-size:10px;color:var(--text-2)">'+p.inv+'</span></td>'+
+        '<td style="text-align:right"><span style="font-family:DM Mono,monospace;font-weight:600;color:'+fc+'">'+p.fulfil+'%</span></td>'+
+        '<td><span style="font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:'+mc[0]+';color:'+mc[1]+'">'+p.match+'</span></td>'+
+        '<td><span class="badge '+sc[0]+'">'+sc[1]+'</span></td>'+
+      '</tr>';
+    }).join('')+'</tbody>';
+}
+
+function renderDisputes(){
+  var v=getV();
+  document.getElementById('dispute-count').textContent=v.disputeHistory.length+' total';
+  if(v.disputeHistory.length===0){
+    document.getElementById('dispute-list').innerHTML='<div style="padding:16px;text-align:center;color:var(--text-3);font-size:11.5px">✓ No disputes on record</div>';
+    return;
+  }
+  document.getElementById('dispute-list').innerHTML=v.disputeHistory.map(function(d){
+    var sc=d.status==='open'?'b-err Open':d.status==='auto-resolved'?'b-info Auto':d.status==='resolved'?'b-ok Resolved':'b-ok '+d.status;
+    var sp=sc.split(' ');
+    return '<div class="dispute-row">'+
+      '<div class="dispute-dot" style="background:'+d.color+'"></div>'+
+      '<div class="dispute-body">'+
+        '<div class="dispute-type">'+d.type+'</div>'+
+        '<div class="dispute-meta">'+d.date+' · <span class="badge '+sp[0]+'" style="font-size:8.5px">'+sp.slice(1).join(' ')+'</span></div>'+
+      '</div>'+
+      '<div class="dispute-amt" style="color:'+d.color+'">$'+d.amt.toLocaleString()+'</div>'+
+    '</div>';
+  }).join('');
+}
+
+function renderProfile(){
+  var v=getV();
+  document.getElementById('vendor-profile').innerHTML=
+    '<div class="stat-row"><span class="stat-key">Tax ID</span><span class="stat-val">'+v.taxId+'</span></div>'+
+    '<div class="stat-row"><span class="stat-key">Contact</span><span class="stat-val" style="font-size:10px;font-family:DM Sans,sans-serif;font-weight:400;color:var(--blue)">'+v.contact+'</span></div>'+
+    '<div class="stat-row"><span class="stat-key">Phone</span><span class="stat-val" style="font-family:DM Sans,sans-serif;font-weight:400;font-size:11px">'+v.phone+'</span></div>'+
+    '<div class="stat-row"><span class="stat-key">Address</span><span class="stat-val" style="font-family:DM Sans,sans-serif;font-weight:400;font-size:10px;text-align:right;max-width:140px">'+v.address+'</span></div>'+
+    '<div class="stat-row"><span class="stat-key">Payment Terms</span><span class="stat-val">'+v.terms+'</span></div>'+
+    '<div class="stat-row"><span class="stat-key">SORs</span><span class="stat-val">'+v.sources.join(' · ')+'</span></div>';
+}
+
+function toggleChart(id,btnId){
+  var b=document.getElementById(id),btn=document.getElementById(btnId);
+  var c=b.classList.toggle('collapsed');
+  if(btn) btn.classList.toggle('open',c);
+}
+
+// Init
+selectVendor('CM');
+
+// ── NAV INIT (sidenav-bar.js + topnav-bar.js) ──
+DoKrunchNav.init({
+  active: "vendor-detail",
+});
+DoKrunchTopNav.init({
+  title: "Vendor Scorecard",
+  crumbs: [{label:"PO Dashboard",href:"dokrunch-po-dashboard.html"},{label:"Invoice Dashboard",href:"dokrunch-dashboard.html"},{label:"Vendor Detail"}],
+  search: "Search vendors…",
+  sorBar: {
+    rightText: "Vendor data synced",
+    rightHighlight: "All systems operational",
+    rightColor: "green",
+  },
+});
+</script>
+</body>
+</html>

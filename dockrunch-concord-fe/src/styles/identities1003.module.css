@@ -1,0 +1,567 @@
+/* Main Container */
+.identities
+{
+    display: inline-flex;
+    /* padding: 0.5rem; */
+    
+    /* border: 1px solid var(--dark); */
+    border-radius: 0.5rem;
+    -webkit-border-radius: 0.5rem;
+    -moz-border-radius: 0.5rem;
+    -ms-border-radius: 0.5rem;
+    -o-border-radius: 0.5rem;
+
+}
+
+.identitiesLeftBox
+{
+    max-width: 250px;
+    border-right: 1px solid #ccc;
+    border-bottom: none;
+    padding: 20px 20px 0px 0px;
+    overflow-y: auto;
+    max-height: none;
+    whitspace: nowrap;
+}
+
+.identitiesRightBox
+{
+    flex: 1;
+    padding: 1rem;
+    overflow-y: auto;
+}
+
+.identitiesLeftBox>h2
+{
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+/* Drop Zone Styles */
+.dropZone
+{
+    padding: 1rem;
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    transition: border-color 0.2s, background-color 0.2s;
+    background-color: var(--bg-tertiary);
+    -webkit-transition: border-color 0.2s, background-color 0.2s;
+    -moz-transition: border-color 0.2s, background-color 0.2s;
+    -ms-transition: border-color 0.2s, background-color 0.2s;
+    -o-transition: border-color 0.2s, background-color 0.2s;
+}
+
+.dropZone:hover
+{
+    border-color: #0070f3;
+    background-color: #f0f8ff;
+}
+
+.dropZoneError
+{
+    border-color: #dc2626;
+    background-color: #fff1f2;
+}
+
+.dropZoneError:hover
+{
+    border-color: #dc2626;
+    background-color: #fff1f2;
+}
+
+.dropZoneErrorMessage
+{
+    margin-top: 0.75rem;
+    color: #b91c1c;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.dropZoneLabel
+{
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.dropZoneContent
+{
+    min-height: 50px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: flex-start;
+}
+
+.dropZonePlaceholder
+{
+    color: #999;
+    font-style: italic;
+    padding: 1rem;
+    text-align: center;
+    width: 100%;
+    border: 1px dashed #ddd;
+    border-radius: 4px;
+    background-color: #fff;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    -ms-border-radius: 4px;
+    -o-border-radius: 4px;
+}
+
+/* Identity Tags in Drop Zones */
+.identityTag
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: var(--light);
+    border: 1px solid #2196f3;
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.9rem;
+    color: #1976d2;
+    -webkit-border-radius: 0.5rem;
+    -moz-border-radius: 0.5rem;
+    -ms-border-radius: 0.5rem;
+    -o-border-radius: 0.5rem;
+}
+
+.identityTag span
+{
+    font-weight: 500;
+}
+
+/* Remove Buttons */
+.removeButton
+{
+    background: none;
+    border: none;
+    color: #f44336;
+    cursor: pointer;
+    padding: 2px;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+    -webkit-transition: background-color 0.2s;
+    -moz-transition: background-color 0.2s;
+    -ms-transition: background-color 0.2s;
+    -o-transition: background-color 0.2s;
+    -webkit-border-radius: 1rem;
+    -moz-border-radius: 1rem;
+    -ms-border-radius: 1rem;
+    -o-border-radius: 1rem;
+}
+
+.removeButton:hover
+{
+    background-color: rgba(244, 67, 54, 0.1);
+}
+
+/* Co-Borrower Container */
+.coBorrowerContainer
+{
+    position: relative;
+}
+
+.coBorrowerHeader
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.removeBoxButton
+{
+    background: #dc3545;
+    border: none;
+    color: white;
+    border-radius: 4px;
+    padding: 0.4rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+.removeBoxButton:hover
+{
+    background: #c82333;
+}
+
+/* Add Co-Borrower Button */
+.addCoBorrowerButton
+{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: #28a745;
+    border: none;
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    margin: 1rem auto;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.addCoBorrowerButton:hover
+{
+    background: #218838;
+    transform: scale(1.05);
+}
+
+/* Draggable Items */
+.draggableItem
+{
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: grab;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    -ms-border-radius: 4px;
+    -o-border-radius: 4px;
+    -webkit-transition: transform 0.2s ease;
+    -moz-transition: transform 0.2s ease;
+    -ms-transition: transform 0.2s ease;
+    -o-transition: transform 0.2s ease;
+}
+
+.draggableItem:hover
+{
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    -webkit-transform: translateY(-1px);
+    -moz-transform: translateY(-1px);
+    -ms-transform: translateY(-1px);
+    -o-transform: translateY(-1px);
+}
+
+.draggableItem:active
+{
+    cursor: grabbing;
+}
+
+/* Draggable Item States */
+.draggableItem.selected
+{
+    background: #e3f2fd;
+    border-color: #2196f3;
+    box-shadow: 0 2px 4px rgba(33, 150, 243, 0.2);
+}
+
+.draggableItem.dragging
+{
+    opacity: 0.5;
+}
+
+.draggableItem.unsavedChanges
+{
+    border: 2px solid #ffc107 !important;
+    box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.3);
+    background: #fff8e1;
+}
+
+.draggableItem.unsavedChanges:hover
+{
+    background: #fff3cd;
+}
+
+.draggableItem.editing
+{
+    background: #e3f2fd;
+    border-color: #2196f3;
+    cursor: default;
+}
+
+.draggableItem.editing:hover
+{
+    background: #e3f2fd;
+    border-color: #2196f3;
+}
+
+/* Checkbox Styles */
+.checkboxLabel
+{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    width: 100%;
+}
+
+.identityCheckbox,
+.selectAllCheckbox
+{
+    margin: 0;
+    cursor: pointer;
+}
+
+.selectAllContainer
+{
+    margin: 1rem 0;
+    padding: 0.5rem;
+    background: #f0f0f0;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+}
+
+.selectionInfo
+{
+    margin-top: 1rem;
+    padding: 0.5rem;
+    background: #e8f4fd;
+    border: 1px solid #bee5eb;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: #0c5460;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.selectionInfo>button
+{
+    background-color: var(--danger);
+}
+
+.selectionInfo>button:hover
+{
+    background-color: var(--danger);
+    filter: brightness(0.9);
+    -webkit-filter: brightness(0.9);
+}
+
+/* Name Display and Editing */
+.nameContainer
+{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.identityName
+{
+    flex: 1;
+    user-select: none;
+    cursor: pointer;
+    /* padding: 0.2rem; */
+    border-radius: 3px;
+    transition: background-color 0.2s;
+    /* white-space: nowrap; */
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.identityName:hover
+{
+    background-color: rgba(0, 123, 255, 0.1);
+}
+
+/* Edit Name Button */
+.editNameButton
+{
+    background: none;
+    border: none;
+    color: #6c757d;
+    cursor: pointer;
+    padding: 0.2rem;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s, background-color 0.2s;
+}
+
+.draggableItem:hover .editNameButton
+{
+    opacity: 1;
+}
+
+.editNameButton:hover
+{
+    background-color: rgba(108, 117, 125, 0.1);
+    color: #495057;
+}
+
+/* Editing Container */
+.editingContainer
+{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.nameEditInput
+{
+    flex: 1;
+    padding: 0.3rem 0.5rem;
+    border: 2px solid #007bff;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    outline: none;
+    background: white;
+}
+
+.nameEditInput:focus
+{
+    border-color: #0056b3;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+/* Edit Action Buttons */
+.editButtons
+{
+    display: flex;
+    gap: 0.25rem;
+}
+
+.saveButton,
+.cancelButton
+{
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.saveButton
+{
+    background: #28a745;
+    color: white;
+}
+
+.saveButton:hover
+{
+    background: #218838;
+}
+
+.cancelButton
+{
+    background: #dc3545;
+    color: white;
+}
+
+.cancelButton:hover
+{
+    background: #c82333;
+}
+
+/* Submit Section */
+.submitSection
+{
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+}
+
+.resetButton
+{
+    padding: 0.75rem 1.5rem;
+    background: #6c757d;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.resetButton:hover
+{
+    background: #5a6268;
+}
+
+.buttonIcon
+{
+    font-size: 0.9rem;
+}
+
+.validationProgress
+{
+    margin-top: 1.5rem;
+    padding: 0.75rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+.validationTitle
+{
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 0.5rem;
+}
+
+.validationList
+{
+    display: grid;
+    gap: 0.4rem;
+}
+
+.validationItem
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+}
+
+.validationName
+{
+    font-weight: 500;
+    color: #0f172a;
+}
+
+.validationStatus
+{
+    font-size: 0.85rem;
+    color: #475569;
+}
+
+.validationActive
+{
+    border-color: #93c5fd;
+    background: #eff6ff;
+}
+
+.validationDone
+{
+    border-color: #86efac;
+    background: #ecfdf5;
+}

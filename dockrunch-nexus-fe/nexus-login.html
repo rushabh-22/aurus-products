@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlobalFlow Logistics — Nexus Sign In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+window.NEXUS_AUTH_CONFIG = {
+  apiBaseUrl: "__COMMON_SERVICES_API_URL__",
+  legacyApiBaseUrl: "__NEXUS_COMMON_SERVICES_API_URL__",
+  googleClientId: "__NEXUS_GOOGLE_CLIENT_ID__",
+  productSlug: "nexus"
+};
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#061C39;--navy-2:#0a2a52;--navy-3:#0d3366;
+  --teal:#00C9A7;--teal-2:#00a88a;--teal-3:#007a62;
+  --gold:#FFC000;
+  --surface:#f1f5f9;--white:#ffffff;
+  --border:#e2e8f0;--border-dark:#cbd5e1;
+  --text-1:#0f172a;--text-2:#334155;--text-3:#64748b;--text-4:#94a3b8;
+  --green:#10b981;--red:#ef4444;--blue:#3b82f6;
+}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--navy);
+  min-height:100vh;display:flex;
+  overflow:hidden;position:relative;
+}
+
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 90% at 10% 50%, rgba(0,201,167,.07) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 70% at 90% 15%, rgba(13,51,102,.95) 0%, transparent 58%),
+    radial-gradient(ellipse 45% 55% at 75% 88%, rgba(0,201,167,.05) 0%, transparent 52%),
+    linear-gradient(180deg,#041428 0%,#061C39 40%,#041020 100%);
+  pointer-events:none;z-index:0;
+}
+
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,201,167,.028) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,201,167,.028) 1px,transparent 1px);
+  background-size:52px 52px;
+  pointer-events:none;z-index:0;
+}
+
+/* ── ANIMATED FLOW LINES ── */
+.sc-canvas{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+
+.fl{position:absolute;height:1px;left:0;width:100%;}
+.fl::before{
+  content:'';position:absolute;top:0;height:1px;
+  background:linear-gradient(90deg,transparent 0%,rgba(0,201,167,.22) 20%,rgba(0,201,167,.5) 50%,rgba(0,201,167,.22) 80%,transparent 100%);
+  animation:fl-anim linear infinite;
+}
+.fl::after{
+  content:'';position:absolute;top:-2.5px;
+  width:6px;height:6px;border-radius:50%;background:var(--teal);
+  box-shadow:0 0 10px rgba(0,201,167,.7),0 0 20px rgba(0,201,167,.3);
+  animation:fl-dot linear infinite;
+}
+@keyframes fl-anim{from{left:-60%;width:60%}to{left:160%;width:60%}}
+@keyframes fl-dot{from{left:-1%;opacity:0}5%{opacity:1}95%{opacity:1}to{left:101%;opacity:0}}
+
+.fl:nth-child(1){top:14%}.fl:nth-child(1)::before{animation-duration:7s;animation-delay:0s}.fl:nth-child(1)::after{animation-duration:7s;animation-delay:.4s}
+.fl:nth-child(2){top:28%}.fl:nth-child(2)::before{animation-duration:10s;animation-delay:2.5s;opacity:.6}.fl:nth-child(2)::after{animation-duration:10s;animation-delay:3.1s}
+.fl:nth-child(3){top:47%}.fl:nth-child(3)::before{animation-duration:8.5s;animation-delay:1s}.fl:nth-child(3)::after{animation-duration:8.5s;animation-delay:1.6s}
+.fl:nth-child(4){top:63%}.fl:nth-child(4)::before{animation-duration:12s;animation-delay:4s;opacity:.55}.fl:nth-child(4)::after{animation-duration:12s;animation-delay:4.5s}
+.fl:nth-child(5){top:79%}.fl:nth-child(5)::before{animation-duration:9s;animation-delay:.8s}.fl:nth-child(5)::after{animation-duration:9s;animation-delay:1.2s}
+.fl:nth-child(6){top:91%}.fl:nth-child(6)::before{animation-duration:11s;animation-delay:3s;opacity:.45}.fl:nth-child(6)::after{animation-duration:11s;animation-delay:3.3s}
+
+.sc-node{
+  position:absolute;border-radius:50%;border:1px solid rgba(0,201,167,.25);
+  animation:node-pulse 4s ease-in-out infinite;
+}
+.sc-node::after{content:'';position:absolute;inset:3px;border-radius:50%;background:rgba(0,201,167,.18);}
+@keyframes node-pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,201,167,.3)}50%{box-shadow:0 0 0 6px rgba(0,201,167,0)}}
+.sc-node:nth-child(7){width:14px;height:14px;left:8%;top:14%;animation-delay:0s}
+.sc-node:nth-child(8){width:10px;height:10px;left:22%;top:28%;animation-delay:1s}
+.sc-node:nth-child(9){width:12px;height:12px;left:36%;top:47%;animation-delay:2s}
+.sc-node:nth-child(10){width:10px;height:10px;left:18%;top:63%;animation-delay:.5s}
+.sc-node:nth-child(11){width:14px;height:14px;left:42%;top:14%;animation-delay:1.5s}
+.sc-node:nth-child(12){width:8px;height:8px;left:55%;top:79%;animation-delay:2.5s}
+.sc-node:nth-child(13){width:12px;height:12px;left:28%;top:91%;animation-delay:3s}
+
+/* ══ LEFT PANEL ══ */
+.left-panel{
+  flex:1;min-width:0;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:52px 56px;position:relative;z-index:1;
+}
+
+.brand-lockup{display:flex;align-items:center;gap:15px;}
+.brand-logo{
+  width:54px;height:54px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.06) 100%);
+  border:1px solid rgba(255,255,255,.15);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;flex-shrink:0;
+  box-shadow:0 0 0 1px rgba(0,201,167,.15),0 0 30px rgba(0,201,167,.1);
+}
+.brand-logo img{width:100%;height:100%;object-fit:contain;}
+.brand-logo-fallback{font-size:16px;font-weight:800;color:var(--teal);letter-spacing:-.5px;}
+.brand-text .brand-name{font-size:20px;font-weight:700;color:#fff;letter-spacing:-.4px;line-height:1.1;}
+.brand-text .brand-sub{font-size:10.5px;color:rgba(255,255,255,.38);letter-spacing:.11em;text-transform:uppercase;margin-top:3px;}
+
+.hero-copy{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:44px 0;max-width:490px;
+}
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,201,167,.1);border:1px solid rgba(0,201,167,.22);
+  border-radius:20px;padding:5px 14px;margin-bottom:28px;width:fit-content;
+}
+.eyebrow-dot{
+  width:5px;height:5px;border-radius:50%;background:var(--teal);
+  box-shadow:0 0 8px rgba(0,201,167,.8);animation:edot 2s ease-in-out infinite;
+}
+@keyframes edot{0%,100%{opacity:1;box-shadow:0 0 8px rgba(0,201,167,.8)}50%{opacity:.35;box-shadow:none}}
+.eyebrow-text{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--teal);}
+
+.hero-headline{
+  font-family:'Instrument Serif',serif;
+  font-size:50px;font-weight:400;color:#fff;
+  line-height:1.1;letter-spacing:-.3px;margin-bottom:22px;
+}
+.hero-headline em{font-style:italic;color:var(--teal);}
+.hero-headline strong{font-weight:400;font-style:normal;color:var(--gold);}
+
+.hero-desc{
+  font-size:14.5px;color:rgba(255,255,255,.55);
+  line-height:1.72;max-width:420px;margin-bottom:40px;font-weight:300;
+}
+
+.stats-row{display:flex;gap:38px;margin-bottom:40px;}
+.stat-block .stat-num{font-family:'DM Mono',monospace;font-size:26px;font-weight:500;color:#fff;line-height:1;}
+.stat-block .stat-num span{color:var(--teal);}
+.stat-block .stat-label{font-size:11px;color:rgba(255,255,255,.38);margin-top:5px;}
+
+.modules-row{display:flex;flex-direction:column;gap:9px;}
+.module-pill{
+  display:flex;align-items:center;gap:13px;
+  padding:11px 15px;border:1px solid rgba(255,255,255,.07);
+  border-radius:10px;background:rgba(255,255,255,.03);
+  backdrop-filter:blur(4px);transition:border-color .2s,background .2s;
+}
+.module-pill:hover{border-color:rgba(0,201,167,.22);background:rgba(0,201,167,.05);}
+.module-icon{
+  width:30px;height:30px;border-radius:7px;
+  background:rgba(0,201,167,.1);border:1px solid rgba(0,201,167,.18);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.module-icon svg{width:14px;height:14px;color:var(--teal);}
+.module-name{font-size:12px;font-weight:600;color:rgba(255,255,255,.85);}
+.module-desc{font-size:10px;color:rgba(255,255,255,.35);margin-top:1px;}
+.module-badge{
+  margin-left:auto;font-size:8.5px;font-weight:700;letter-spacing:.05em;
+  padding:2px 8px;border-radius:10px;white-space:nowrap;
+}
+.mb-live{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.25);}
+.mb-trial{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.22);}
+
+.trust-badges{display:flex;flex-wrap:wrap;gap:9px;}
+.trust-badge{
+  display:flex;align-items:center;gap:7px;padding:6px 13px;
+  border:1px solid rgba(255,255,255,.08);border-radius:7px;background:rgba(255,255,255,.03);
+}
+.trust-badge svg{width:12px;height:12px;color:var(--teal);flex-shrink:0;}
+.trust-badge span{font-size:10.5px;color:rgba(255,255,255,.42);}
+
+/* ══ RIGHT PANEL ══ */
+.right-panel{
+  width:484px;flex-shrink:0;background:var(--white);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:44px 48px 36px;position:relative;z-index:1;overflow-y:auto;
+}
+.right-panel::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--teal-3) 0%,var(--teal) 55%,var(--teal-2) 100%);
+}
+
+.product-badge{
+  display:flex;align-items:center;gap:11px;
+  margin-bottom:32px;padding-bottom:24px;
+  border-bottom:1px solid var(--border);
+}
+.product-icon{
+  width:40px;height:40px;border-radius:10px;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 3px 10px rgba(6,28,57,.18);
+}
+.product-icon svg{width:19px;height:19px;color:var(--teal);}
+.product-name{font-size:14.5px;font-weight:700;color:var(--text-1);letter-spacing:-.25px;line-height:1.2;}
+.product-name span{color:var(--teal-3);}
+.product-sub{font-size:9.5px;color:var(--text-4);font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-top:2px;}
+.product-live{
+  margin-left:auto;display:flex;align-items:center;gap:5px;
+  background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.22);
+  border-radius:12px;padding:3px 10px;
+}
+.product-live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:edot 2s infinite;}
+.product-live span{font-size:9px;font-weight:700;color:var(--teal-3);letter-spacing:.06em;text-transform:uppercase;}
+
+.login-header{margin-bottom:26px;}
+.login-header h2{font-size:23px;font-weight:700;color:var(--text-1);letter-spacing:-.4px;margin-bottom:5px;}
+.login-header p{font-size:13px;color:var(--text-3);line-height:1.5;}
+
+.btn-google{
+  width:100%;height:46px;border:1.5px solid var(--border-dark);border-radius:10px;background:#fff;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:13.5px;font-weight:500;color:var(--text-1);cursor:pointer;
+  transition:all .18s;font-family:'DM Sans',sans-serif;
+}
+.btn-google:hover{background:var(--surface);box-shadow:0 2px 12px rgba(0,0,0,.08);transform:translateY(-1px);}
+.btn-google:active{transform:translateY(0);}
+.google-icon{width:18px;height:18px;flex-shrink:0;}
+
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;}
+.divider-line{flex:1;height:1px;background:var(--border);}
+.divider-text{font-size:11px;color:var(--text-4);white-space:nowrap;letter-spacing:.04em;}
+
+.form-group{margin-bottom:15px;}
+.form-label{display:block;font-size:11.5px;font-weight:600;color:var(--text-2);margin-bottom:6px;}
+.form-input{
+  width:100%;height:44px;padding:0 14px;
+  border:1.5px solid var(--border);border-radius:9px;
+  font-size:13.5px;color:var(--text-1);font-family:'DM Sans',sans-serif;
+  outline:none;transition:border .15s,box-shadow .15s;background:#fff;
+}
+.form-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,201,167,.1);}
+.form-input::placeholder{color:var(--text-4);}
+
+.form-row-split{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.remember-check{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--text-3);}
+.remember-check input[type=checkbox]{width:14px;height:14px;accent-color:var(--teal);cursor:pointer;}
+.forgot-link{font-size:12px;color:var(--teal-3);text-decoration:none;font-weight:500;}
+.forgot-link:hover{text-decoration:underline;}
+
+.btn-signin{
+  width:100%;height:46px;
+  background:linear-gradient(130deg,var(--navy) 0%,var(--navy-2) 100%);
+  color:#fff;border:none;border-radius:10px;
+  font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;
+  transition:all .18s;display:flex;align-items:center;justify-content:center;gap:8px;
+  position:relative;overflow:hidden;
+}
+.btn-signin::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(130deg,rgba(0,201,167,.18) 0%,transparent 60%);
+  opacity:0;transition:opacity .2s;
+}
+.btn-signin:hover::after{opacity:1;}
+.btn-signin:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(6,28,57,.3);}
+.btn-signin:active{transform:translateY(0);}
+.btn-signin svg{width:15px;height:15px;flex-shrink:0;}
+
+.sso-note{text-align:center;margin-top:13px;font-size:11.5px;color:var(--text-4);}
+.sso-note a{color:var(--teal-3);text-decoration:none;font-weight:500;}
+.sso-note a:hover{text-decoration:underline;}
+
+.security-note{
+  display:flex;align-items:flex-start;gap:8px;padding:9px 13px;
+  background:rgba(0,201,167,.05);border:1px solid rgba(0,201,167,.14);
+  border-radius:8px;margin-top:15px;
+}
+.security-note svg{width:13px;height:13px;color:var(--teal-3);flex-shrink:0;margin-top:1px;}
+.security-note span{font-size:10.5px;color:var(--text-3);line-height:1.5;}
+
+.login-loading{display:none;flex-direction:column;align-items:center;gap:14px;padding:28px 0;}
+.login-loading.active{display:flex;}
+.login-form-inner.hidden{display:none;}
+.loader-ring{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:spin .75s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{font-size:13px;color:var(--text-2);font-weight:500;}
+
+.login-footer{margin-top:26px;padding-top:20px;border-top:1px solid var(--border);}
+.powered-row{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text-4);margin-bottom:8px;}
+.powered-link{font-size:10px;font-weight:600;color:var(--text-3);text-decoration:none;}
+.powered-link:hover{color:var(--navy);}
+.powered-link.aurus{color:var(--teal-3);}
+.footer-legal{font-size:9.5px;color:var(--text-4);line-height:1.6;}
+.footer-legal a{color:var(--text-3);text-decoration:none;}
+.footer-legal a:hover{color:var(--navy);}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(4,16,36,.7);z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .22s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-card{
+  width:400px;max-width:calc(100vw - 32px);background:#fff;border-radius:16px;
+  overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.32);
+  transform:scale(.95) translateY(10px);transition:transform .24s cubic-bezier(.4,0,.2,1);
+}
+.modal-overlay.open .modal-card{transform:scale(1) translateY(0);}
+.modal-top{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);
+  padding:24px 28px 20px;position:relative;
+}
+.modal-top::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--teal-3),var(--teal));
+}
+.modal-close{
+  position:absolute;top:16px;right:16px;width:28px;height:28px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);
+  color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:16px;line-height:1;transition:background .15s;
+}
+.modal-close:hover{background:rgba(255,255,255,.18);}
+.modal-brand{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.modal-brand-logo{
+  width:34px;height:34px;border-radius:8px;
+  background:rgba(0,201,167,.18);border:1px solid rgba(0,201,167,.3);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.modal-brand-logo img{width:100%;height:100%;object-fit:contain;}
+.modal-brand-name{font-size:14px;font-weight:600;color:#fff;}
+.modal-brand-sub{font-size:9.5px;color:rgba(255,255,255,.38);letter-spacing:.07em;text-transform:uppercase;margin-top:1px;}
+.modal-title{font-size:13px;color:rgba(255,255,255,.6);line-height:1.4;}
+.modal-body{padding:28px;}
+.google-account-row{
+  display:flex;align-items:center;gap:14px;padding:14px 16px;
+  border:1.5px solid var(--border);border-radius:12px;margin-bottom:18px;
+  cursor:pointer;transition:all .16s;background:var(--surface);
+}
+.google-account-row:hover{border-color:var(--teal);background:#fff;box-shadow:0 2px 12px rgba(0,201,167,.1);}
+.google-avatar{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,#4285F4 0%,#34A853 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:600;color:#fff;flex-shrink:0;
+  border:2px solid rgba(66,133,244,.2);
+}
+.google-user-info .google-name{font-size:14px;font-weight:600;color:var(--text-1);}
+.google-user-info .google-email{font-size:12px;color:var(--text-3);margin-top:1px;}
+.google-check-icon{
+  margin-left:auto;width:20px;height:20px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal),var(--teal-2));
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.google-check-icon svg{width:11px;height:11px;stroke:#fff;stroke-width:2.5;}
+.modal-continue-btn{
+  width:100%;height:44px;background:#4285F4;color:#fff;border:none;border-radius:10px;
+  font-size:13.5px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;
+  transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.modal-continue-btn:hover{background:#3367d6;box-shadow:0 4px 16px rgba(66,133,244,.4);}
+.modal-note{margin-top:14px;font-size:10.5px;color:var(--text-3);text-align:center;line-height:1.5;}
+.modal-note a{color:var(--blue);text-decoration:none;}
+.google-real-button{display:flex;justify-content:center;min-height:44px;margin-bottom:14px;}
+.modal-body .google-account-row,.modal-body .modal-continue-btn{display:none;}
+.auth-alert{
+  margin:0 0 14px;padding:11px 13px;border-radius:9px;
+  font-size:12px;line-height:1.45;border:1px solid rgba(0,201,167,.22);
+  color:var(--teal-3);background:rgba(0,201,167,.07);
+}
+.auth-alert.error{border-color:rgba(239,68,68,.25);color:#b91c1c;background:rgba(239,68,68,.08);}
+.auth-alert.pending{border-color:rgba(245,158,11,.28);color:#92400e;background:rgba(245,158,11,.1);}
+
+@media(max-width:900px){
+  .left-panel{display:none;}
+  .right-panel{width:100%;max-width:480px;margin:auto;}
+  body{justify-content:center;align-items:center;}
+}
+</style>
+</head>
+<body>
+
+<div class="sc-canvas">
+  <div class="fl"></div><div class="fl"></div><div class="fl"></div>
+  <div class="fl"></div><div class="fl"></div><div class="fl"></div>
+  <div class="sc-node"></div><div class="sc-node"></div><div class="sc-node"></div>
+  <div class="sc-node"></div><div class="sc-node"></div><div class="sc-node"></div>
+  <div class="sc-node"></div>
+</div>
+
+<!-- ═══ LEFT MARKETING PANEL ═══ -->
+<div class="left-panel">
+
+  <div class="brand-lockup">
+    <div class="brand-logo">
+      <img src="client-logo.jpg" alt="GlobalFlow"
+           onerror="this.parentElement.innerHTML='<span class=\'brand-logo-fallback\'>GF</span>'">
+    </div>
+    <div class="brand-text">
+      <div class="brand-name">GlobalFlow Logistics</div>
+      <div class="brand-sub">Supply Chain Intelligence Group</div>
+    </div>
+  </div>
+
+  <div class="hero-copy">
+    <div class="eyebrow">
+      <div class="eyebrow-dot"></div>
+      <span class="eyebrow-text">AI-Powered Supply Chain Intelligence</span>
+    </div>
+
+    <h1 class="hero-headline">
+      Move faster.<br>
+      See <em>further</em>.<br>
+      Never <strong>miss a link.</strong>
+    </h1>
+
+    <p class="hero-desc">
+      GlobalFlow Nexus connects every node — from vendor POs to last-mile delivery — with AI-driven reconciliation, real-time exception routing, and predictive spend intelligence across every ERP and SOR.
+    </p>
+
+    <div class="stats-row">
+      <div class="stat-block">
+        <div class="stat-num">99<span>%</span></div>
+        <div class="stat-label">PO match accuracy</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-num">6<span>×</span></div>
+        <div class="stat-label">Faster dispute resolution</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-num">$0</div>
+        <div class="stat-label">Missed SLA breaches</div>
+      </div>
+    </div>
+
+    <div class="modules-row">
+      <div class="module-pill">
+        <div class="module-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-width="1.5"/></svg>
+        </div>
+        <div>
+          <div class="module-name">AP Intelligence</div>
+          <div class="module-desc">Multi-ERP document reconciliation &amp; exception routing</div>
+        </div>
+        <div class="module-badge mb-live">Live</div>
+      </div>
+      <div class="module-pill">
+        <div class="module-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-width="1.5"/></svg>
+        </div>
+        <div>
+          <div class="module-name">Nexus Analytics</div>
+          <div class="module-desc">Spend intelligence, vendor risk scoring &amp; DSO trends</div>
+        </div>
+        <div class="module-badge mb-live">Live</div>
+      </div>
+      <div class="module-pill">
+        <div class="module-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064" stroke-width="1.5"/></svg>
+        </div>
+        <div>
+          <div class="module-name">Supplier Network</div>
+          <div class="module-desc">EDI connectivity, vendor onboarding &amp; performance</div>
+        </div>
+        <div class="module-badge mb-trial">Trial</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="trust-badges">
+    <div class="trust-badge">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-width="1.5"/></svg>
+      <span>SOC 2 Type II</span>
+    </div>
+    <div class="trust-badge">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" stroke-width="1.5"/></svg>
+      <span>256-bit Encryption</span>
+    </div>
+    <div class="trust-badge">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" stroke-width="1.5"/></svg>
+      <span>ISO 27001</span>
+    </div>
+    <div class="trust-badge">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" stroke-width="1.5"/></svg>
+      <span>GDPR Ready</span>
+    </div>
+    <div class="trust-badge">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064" stroke-width="1.5"/></svg>
+      <span>DTTF Certified</span>
+    </div>
+  </div>
+
+</div><!-- /left-panel -->
+
+
+<!-- ═══ RIGHT LOGIN PANEL ═══ -->
+<div class="right-panel">
+
+  <div class="product-badge">
+    <div class="product-icon">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 8h16M4 8a2 2 0 01-2-2V6a2 2 0 012-2h16a2 2 0 012 2v0a2 2 0 01-2 2M4 8l2 6m14-6l-2 6m-12 0h8m-8 0a2 2 0 01-2 2v0a2 2 0 002 2h8a2 2 0 002-2v0a2 2 0 01-2-2" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <div class="product-name">DoKrunch <span>Nexus</span></div>
+      <div class="product-sub">Supply Chain Intelligence Platform</div>
+    </div>
+    <div class="product-live">
+      <div class="product-live-dot"></div>
+      <span>Live</span>
+    </div>
+  </div>
+
+  <div class="login-header">
+    <h2>Welcome back</h2>
+    <p>Sign in to your GlobalFlow Nexus workspace</p>
+  </div>
+
+  <div class="login-loading" id="loginLoading">
+    <div class="loader-ring"></div>
+    <div class="loader-text">Connecting to Nexus…</div>
+  </div>
+
+  <div class="login-form-inner" id="loginFormInner">
+
+    <button class="btn-google" type="button" onclick="startGoogleSignIn()">
+      <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Continue with Google
+    </button>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-text">or sign in with credentials</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Work email</label>
+      <input class="form-input" type="email" value="uday@globalflow.com" placeholder="you@globalflow.com" id="emailInput">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" value="••••••••" placeholder="Enter password" id="pwInput">
+    </div>
+
+    <div class="form-row-split">
+      <label class="remember-check">
+        <input type="checkbox" checked>
+        Remember me
+      </label>
+      <a href="#" class="forgot-link">Forgot password?</a>
+    </div>
+
+    <button class="btn-signin" onclick="doEmailLogin()">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Sign in to Nexus
+    </button>
+
+    <div class="sso-note">
+      Enterprise user? <a href="#">Sign in with SSO →</a>
+    </div>
+
+    <div class="security-note">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-width="1.5"/></svg>
+      <span>Protected by enterprise-grade encryption. Sessions are secured, logged, and SOC 2 audited.</span>
+    </div>
+
+  </div><!-- /login-form-inner -->
+
+  <!-- Footer — aurus.ai as footnote, subdued -->
+  <div class="login-footer">
+    <div class="powered-row">
+      <span>Powered by</span>
+      <a href="#" class="powered-link">DoKrunch · Nexus</a>
+      <span>·</span>
+      <span>a product of</span>
+      <a href="#" class="powered-link aurus">aurus.ai</a>
+    </div>
+    <div class="footer-legal">
+      By signing in you agree to GlobalFlow's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.<br>
+      <span style="opacity:.75">© 2026 GlobalFlow Logistics Inc. All rights reserved. DoKrunch™, Nexus™ and aurus.ai™ are trademarks of aurus, Inc.</span>
+    </div>
+  </div>
+
+</div><!-- /right-panel -->
+
+
+<!-- ═══ GOOGLE MODAL ═══ -->
+<div class="modal-overlay" id="googleModal" onclick="handleOverlayClick(event)">
+  <div class="modal-card">
+    <div class="modal-top">
+      <button class="modal-close" onclick="closeGoogleModal()">×</button>
+      <div class="modal-brand">
+        <div class="modal-brand-logo">
+          <img src="client-logo.jpg" alt="GlobalFlow"
+               onerror="this.parentElement.innerHTML='<span style=\'font-size:11px;font-weight:800;color:var(--teal)\'>GF</span>'">
+        </div>
+        <div>
+          <div class="modal-brand-name">GlobalFlow Logistics</div>
+          <div class="modal-brand-sub">Nexus · Supply Chain Intelligence</div>
+        </div>
+      </div>
+      <div class="modal-title">Choose a Google account to continue to Nexus</div>
+    </div>
+    <div class="modal-body">
+      <div id="googleButtonContainer" class="google-real-button"></div>
+      <div id="googleSetupMessage" class="modal-note"></div>
+      <div class="google-account-row" onclick="doGoogleLogin()">
+        <div class="google-avatar">UA</div>
+        <div class="google-user-info">
+          <div class="google-name">Uday Ayyagari</div>
+          <div class="google-email">uday@globalflow.com</div>
+        </div>
+        <div class="google-check-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </div>
+      </div>
+      <button class="modal-continue-btn" onclick="doGoogleLogin()">
+        <svg class="google-icon" viewBox="0 0 24 24" width="18" height="18">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#fff" opacity=".9"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#fff" opacity=".9"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#fff" opacity=".9"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#fff" opacity=".9"/>
+        </svg>
+        Continue as Uday Ayyagari
+      </button>
+      <div class="modal-note">
+        To continue, Google will share your name, email address, and profile picture with GlobalFlow Nexus.
+        See GlobalFlow's <a href="#">Privacy Policy</a> and <a href="#">Terms of Service</a>.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openGoogleModal(){document.getElementById('googleModal').classList.add('open');}
+function closeGoogleModal(){document.getElementById('googleModal').classList.remove('open');}
+function handleOverlayClick(e){if(e.target===document.getElementById('googleModal'))closeGoogleModal();}
+function doGoogleLogin(){
+  closeGoogleModal();showLoading();
+  setTimeout(function(){window.location.href='dokrunch-dashboard.html';},1600);
+}
+function doEmailLogin(){
+  var e=document.getElementById('emailInput').value;
+  var p=document.getElementById('pwInput').value;
+  if(!e||!p)return;
+  showLoading();
+  setTimeout(function(){window.location.href='dokrunch-dashboard.html';},1400);
+}
+function showLoading(){
+  document.getElementById('loginFormInner').classList.add('hidden');
+  document.getElementById('loginLoading').classList.add('active');
+}
+document.getElementById('pwInput').addEventListener('keydown',function(e){
+  if(e.key==='Enter')doEmailLogin();
+});
+</script>
+<script>
+(function(){
+  var PRODUCT_SLUG = "nexus";
+  var DASHBOARD_URL = "dokrunch-dashboard.html";
+  var googleInitialized = false;
+
+  function cleanConfigValue(value, fallback){
+    var normalized = String(value || "").trim();
+    if (!normalized || normalized.indexOf("__NEXUS_") === 0 || normalized.indexOf("__COMMON_") === 0) return fallback || "";
+    return normalized;
+  }
+
+  function defaultApiBase(){
+    return window.location.protocol + "//" + window.location.hostname + ":8000";
+  }
+
+  function apiBaseUrl(){
+    var config = window.NEXUS_AUTH_CONFIG || {};
+    return cleanConfigValue(
+      window.COMMON_SERVICES_API_URL || config.apiBaseUrl,
+      cleanConfigValue(config.legacyApiBaseUrl, defaultApiBase())
+    ).replace(/\/+$/, "");
+  }
+
+  function googleClientId(){
+    var config = window.NEXUS_AUTH_CONFIG || {};
+    return cleanConfigValue(config.googleClientId, "");
+  }
+
+  function authEndpoint(){
+    return apiBaseUrl() + "/api/auth/google/";
+  }
+
+  function decodeJwtPayload(token){
+    try {
+      var payload = token.split(".")[1] || "";
+      var normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+      var json = decodeURIComponent(atob(normalized).split("").map(function(char){
+        return "%" + ("00" + char.charCodeAt(0).toString(16)).slice(-2);
+      }).join(""));
+      return JSON.parse(json);
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function profileDisplayName(profile){
+    var name = String(profile.name || [profile.given_name, profile.family_name].filter(Boolean).join(" ") || "").trim();
+    if (name) return name;
+    var email = String(profile.email || "").trim();
+    return email ? email.split("@")[0] : "Nexus Client";
+  }
+
+  function setAuthMessage(message, type){
+    var container = document.getElementById("loginFormInner") || document.querySelector(".right-panel");
+    if (!container) return;
+    var alert = document.getElementById("nexusAuthAlert");
+    if (!alert) {
+      alert = document.createElement("div");
+      alert.id = "nexusAuthAlert";
+      container.insertBefore(alert, container.firstChild);
+    }
+    alert.className = "auth-alert" + (type ? " " + type : "");
+    alert.textContent = message;
+  }
+
+  function clearAuthMessage(){
+    var alert = document.getElementById("nexusAuthAlert");
+    if (alert) alert.remove();
+  }
+
+  function showNexusLoading(message){
+    clearAuthMessage();
+    var form = document.getElementById("loginFormInner");
+    var loading = document.getElementById("loginLoading");
+    if (form) form.classList.add("hidden");
+    if (loading) loading.classList.add("active");
+    var loadingText = document.querySelector(".loader-text");
+    if (loadingText && message) loadingText.textContent = message;
+  }
+
+  function hideNexusLoading(){
+    var form = document.getElementById("loginFormInner");
+    var loading = document.getElementById("loginLoading");
+    if (form) form.classList.remove("hidden");
+    if (loading) loading.classList.remove("active");
+  }
+
+  function findNexusContext(session){
+    var contexts = Array.isArray(session && session.available_contexts) ? session.available_contexts : [];
+    var live = contexts.find(function(context){
+      return context && context.product && context.product.slug === PRODUCT_SLUG && context.access_mode === "live";
+    });
+    if (live) return live;
+    return contexts.find(function(context){
+      return context && context.product && context.product.slug === PRODUCT_SLUG;
+    }) || null;
+  }
+
+  function storeSession(payload){
+    if (!payload) return;
+    if (payload.access) localStorage.setItem("accessToken", payload.access);
+    if (payload.refresh) localStorage.setItem("refreshToken", payload.refresh);
+    if (payload.session) localStorage.setItem("aurusSession", JSON.stringify(payload.session));
+    if (payload.session && payload.session.user) localStorage.setItem("nexusUser", JSON.stringify(payload.session.user));
+  }
+
+  function landingUrlForContext(context){
+    var route = String((context && context.landing_route) || "").trim();
+    if (route && route.indexOf(".html") > -1) return route.replace(/^\//, "");
+    return DASHBOARD_URL;
+  }
+
+  async function handleGoogleCredential(response){
+    closeGoogleModal();
+    if (!response || !response.credential) {
+      setAuthMessage("Google did not return a sign-in credential. Try again.", "error");
+      return;
+    }
+
+    showNexusLoading("Signing in with Google...");
+    var profile = decodeJwtPayload(response.credential);
+    var displayName = profileDisplayName(profile);
+
+    try {
+      var apiResponse = await fetch(authEndpoint(), {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          credential: response.credential,
+          product_slug: PRODUCT_SLUG,
+          workspace_name: displayName + " Nexus Workspace",
+          display_name: displayName,
+          legal_name: displayName,
+          company_type: "finance operations",
+          agreement_accepted: true,
+          training_acknowledged: true,
+          purpose_acknowledged: true
+        })
+      });
+      var payload = await apiResponse.json().catch(function(){ return {}; });
+      if (!apiResponse.ok) {
+        throw new Error(payload.detail || payload.error || "Google sign-in failed.");
+      }
+
+      storeSession(payload);
+      var nexusContext = findNexusContext(payload.session);
+      if (!nexusContext || nexusContext.access_mode !== "live") {
+        hideNexusLoading();
+        setAuthMessage("Your Nexus client account is created and visible in Aurus Admin. Approve the client and assign Nexus access, then refresh and sign in again.", "pending");
+        return;
+      }
+
+      window.location.href = landingUrlForContext(nexusContext);
+    } catch (error) {
+      hideNexusLoading();
+      setAuthMessage(error.message || "Unable to complete Google sign-in.", "error");
+    }
+  }
+
+  function initializeGoogle(){
+    if (googleInitialized) return true;
+    var clientId = googleClientId();
+    if (!clientId) {
+      setAuthMessage("Google Sign-In is not configured. Set GOOGLE_DRIVE_CLIENT_ID and rebuild Docker.", "error");
+      return false;
+    }
+    if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+      setAuthMessage("Google Sign-In is still loading. Try again in a moment.", "error");
+      return false;
+    }
+    window.google.accounts.id.initialize({
+      client_id: clientId,
+      callback: handleGoogleCredential,
+      ux_mode: "popup"
+    });
+    googleInitialized = true;
+    return true;
+  }
+
+  function renderGoogleButton(){
+    var target = document.getElementById("googleButtonContainer");
+    if (!target || !initializeGoogle()) return;
+    target.innerHTML = "";
+    window.google.accounts.id.renderButton(target, {
+      theme: "outline",
+      size: "large",
+      text: "continue_with",
+      shape: "rectangular",
+      logo_alignment: "left",
+      width: 344
+    });
+    var setupMessage = document.getElementById("googleSetupMessage");
+    if (setupMessage) {
+      setupMessage.textContent = "Use your Google account to sign in or create a Nexus client workspace for Aurus Admin approval.";
+    }
+  }
+
+  window.openGoogleModal = function(){
+    clearAuthMessage();
+    var modal = document.getElementById("googleModal");
+    if (modal) modal.classList.add("open");
+    renderGoogleButton();
+  };
+
+  window.closeGoogleModal = function(){
+    var modal = document.getElementById("googleModal");
+    if (modal) modal.classList.remove("open");
+  };
+
+  window.handleOverlayClick = function(event){
+    if (event.target === document.getElementById("googleModal")) closeGoogleModal();
+  };
+
+  window.startGoogleSignIn = function(){
+    if (!initializeGoogle()) return;
+    openGoogleModal();
+  };
+
+  window.doGoogleLogin = function(){
+    startGoogleSignIn();
+  };
+})();
+</script>
+</body>
+</html>

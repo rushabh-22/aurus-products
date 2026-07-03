@@ -1,0 +1,118 @@
+.pricing-matrix-module {
+  margin-top: 24px;
+}
+
+.pricing-matrix-toolbar {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  margin: 0 12px 12px;
+}
+
+.pricing-matrix-table-wrap {
+  overflow-x: auto;
+  padding: 0 12px 12px;
+}
+
+.pricing-matrix-table {
+  border-collapse: collapse;
+  min-width: 960px;
+  width: 100%;
+}
+
+.pricing-matrix-table th,
+.pricing-matrix-table td {
+  background: var(--body-bg, #fff);
+  border: 1px solid var(--hairline-color, #ddd);
+  color: var(--body-fg, #333);
+  padding: 10px;
+  vertical-align: top;
+}
+
+.pricing-matrix-table thead th {
+  background: var(--selected-bg, #f8f8f8);
+}
+
+.pricing-matrix-feature-col {
+  min-width: 240px;
+  width: 240px;
+}
+
+.pricing-matrix-plan-col {
+  min-width: 260px;
+}
+
+.pricing-matrix-add-col,
+.pricing-matrix-row-spacer {
+  background: var(--darkened-bg, #fafafa);
+  min-width: 120px;
+  text-align: center;
+  width: 120px;
+}
+
+.pricing-matrix-plan-card,
+.pricing-matrix-feature-card,
+.pricing-matrix-cell-card {
+  display: grid;
+  gap: 8px;
+}
+
+.pricing-matrix-plan-card__top {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.pricing-matrix-plan-card__top input {
+  flex: 1 1 auto;
+}
+
+.pricing-matrix-plan-card label,
+.pricing-matrix-feature-card label {
+  display: grid;
+  font-weight: 600;
+  gap: 4px;
+}
+
+.pricing-matrix-plan-card select,
+.pricing-matrix-plan-card textarea,
+.pricing-matrix-feature-card select,
+.pricing-matrix-cell-card input[type="text"],
+.pricing-matrix-cell-card input[type="number"] {
+  width: 100%;
+}
+
+.pricing-matrix-details {
+  border: 1px solid var(--hairline-color, #ddd);
+  border-radius: 4px;
+  padding: 8px;
+}
+
+.pricing-matrix-details summary {
+  color: var(--link-fg, #417690);
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.pricing-matrix-checkbox {
+  align-items: center;
+  display: flex !important;
+  font-weight: 400 !important;
+  gap: 8px;
+}
+
+.pricing-matrix-checkbox--small {
+  font-size: 12px;
+}
+
+.pricing-matrix-add-row td {
+  background: var(--darkened-bg, #fafafa);
+  text-align: center;
+}
+
+@media (max-width: 1024px) {
+  .pricing-matrix-toolbar {
+    flex-wrap: wrap;
+  }
+}

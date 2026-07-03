@@ -1,0 +1,33 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# ---- system deps ----
+RUN apt-get update && apt-get install -y \
+        libpq-dev gcc libmagic1 poppler-utils \
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get clean
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY ./app ./app
+COPY create_tables.py .
+COPY demo_azure_income_verification.py .
+COPY test_azure_integration.py .
+COPY dokrunch-1a816-firebase-adminsdk-fbsvc-27fc806505.json .
+
+# non-root user 
+RUN adduser --disabled-password --gecos '' appuser \
+    && chown -R appuser:appuser /app
+USER appuser
+
+# Expose both ports
+EXPOSE 8001
+# ENV PORT=8001
+
+# Use the multi-port startup script
+# Use shell form so $PORT expands; listen on IPv6 for Railway mesh
+CMD ["sh", "-c", "gunicorn -k uvicorn.workers.UvicornWorker app.main:app --workers 32 --bind \"[::]:${PORT}\" --timeout 90"]
+
+# CMD ["sh", "-c", "gunicorn -k uvicorn.workers.UvicornWorker app.main:app --workers 4 --bind 0.0.0.0:${PORT} --timeout 90"]
