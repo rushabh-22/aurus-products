@@ -236,14 +236,22 @@ services:
       NEXT_PUBLIC_COMMON_SERVICES_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
       NEXT_PUBLIC_AUTH_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}/api/legacy-auth
       NEXT_PUBLIC_PRICING_API_URL: ${COMMON_SERVICES_PUBLIC_API_URL}
-    ports:
-      - "${CONCORD_FRONTEND_HOST_PORT:-3000}:8080"
+      #    ports:
+      #      - "${CONCORD_FRONTEND_HOST_PORT:-3000}:8080"
     depends_on:
       common-services-be:
         condition: service_healthy
     restart: unless-stopped
     networks:
       - aurus-net
+      - global
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.concord-fe.rule=Host(`sandbox-concord.aurus.ai`)
+      - traefik.http.routers.concord-fe.entryPoints=websecure
+      - traefik.http.routers.concord-fe.tls.certresolver=resolver
+      - traefik.http.services.concord-fe.loadBalancer.server.port=8080
+
 
   dockrunch-provenza-fe:
     image: aurus-platform-dockrunch-provenza-fe:latest
@@ -303,3 +311,5 @@ volumes:
 networks:
   aurus-net:
     driver: bridge
+  global:
+    external: true
