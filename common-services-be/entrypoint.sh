@@ -23,6 +23,9 @@ if [ "$#" -gt 0 ]; then
   exec "$@"
 fi
 
+echo "📦 Collecting static files..."
+python manage.py collectstatic --noinput
+
 # Use Railway's assigned PORT, fallback to 8000
 PORT=${PORT:-8000}
 
