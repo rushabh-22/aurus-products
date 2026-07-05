@@ -18,6 +18,17 @@ def _normalize_origin(value):
     return f"{parsed.scheme}://{parsed.netloc}"
 
 
+def _csv_values(value):
+    return [item.strip() for item in str(value or "").split(",") if item.strip()]
+
+
+def _env_bool(name, default=False):
+    raw_value = os.getenv(name)
+    if raw_value is None or str(raw_value).strip() == "":
+        return default
+    return str(raw_value).strip().lower() in {"1", "true", "yes", "on"}
+
+
 def _unique(values):
     seen = set()
     ordered = []
@@ -47,7 +58,7 @@ def _origin_variants(origin):
 def _candidate_frontend_origins():
     candidates = []
     raw_cors_origins = os.getenv("CORS_ALLOWED_ORIGINS", "")
-    candidates.extend(raw_cors_origins.split(","))
+    candidates.extend(_csv_values(raw_cors_origins))
     candidates.extend(
         [
             os.getenv("PLATFORM_APP_ORIGIN", ""),
@@ -69,10 +80,10 @@ def _candidate_frontend_origins():
     return _unique(resolved_origins)
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dokrunch-platform-dev-secret-key")
-DEBUG = os.getenv("DEBUG", "False") == "True"
+DEBUG = _env_bool("DEBUG", False)
 
 raw_allowed_hosts = os.getenv("ALLOWED_HOSTS", "*")
-ALLOWED_HOSTS = [host.strip() for host in raw_allowed_hosts.split(",") if host.strip()] or ["*"]
+ALLOWED_HOSTS = _csv_values(raw_allowed_hosts) or ["*"]
 
 AUTH_USER_MODEL = "accounts.CustomUser"
 
@@ -259,9 +270,24 @@ else:
         }
     }
 
-CORS_ALLOW_ALL_ORIGINS = os.getenv("CORS_ALLOW_ALL_ORIGINS", "True") == "True"
+CORS_ALLOW_ALL_ORIGINS = _env_bool("CORS_ALLOW_ALL_ORIGINS", True)
 CORS_ALLOWED_ORIGINS = _candidate_frontend_origins()
-CSRF_TRUSTED_ORIGINS = list(CORS_ALLOWED_ORIGINS)
+csrf_origin_candidates = []
+csrf_origin_candidates.extend(_csv_values(os.getenv("CSRF_TRUSTED_ORIGINS", "")))
+csrf_origin_candidates.extend(CORS_ALLOWED_ORIGINS)
+csrf_origin_candidates.extend(
+    [
+        PLATFORM_APP_ORIGIN,
+        DOKRUNCH_BACKEND_URL,
+        os.getenv("COMMON_SERVICES_PUBLIC_API_URL", ""),
+        os.getenv("NEXT_PUBLIC_API_URL", ""),
+    ]
+)
+CSRF_TRUSTED_ORIGINS = _unique(
+    origin
+    for candidate in csrf_origin_candidates
+    for origin in _origin_variants(candidate)
+)
 CORS_ALLOW_HEADERS = list(default_headers) + [
     "x-workspace-id",
     "x-product-slug",
@@ -270,23 +296,17 @@ CORS_ALLOW_HEADERS = list(default_headers) + [
     "x-csrftoken",
 ]
 
-# CSRF and Cookie Security Settings
-if DEBUG:
-    # Development: Allow HTTP cookies (for localhost development)
-    CSRF_COOKIE_SECURE = False
-    SESSION_COOKIE_SECURE = False
-    CSRF_COOKIE_HTTPONLY = False  # Allow JavaScript to read CSRF token
-    SESSION_COOKIE_HTTPONLY = True  # Don't allow JavaScript access to session cookie
-else:
-    # Production: Enforce HTTPS and security
-    CSRF_COOKIE_SECURE = True
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_HTTPONLY = False  # Still allow JS to read CSRF token
-    SESSION_COOKIE_HTTPONLY = True
-
-# CSRF cookie settings (common for both dev and prod)
-CSRF_COOKIE_SAMESITE = "Lax"  # Allow CSRF token in cross-site requests from <a> tags
-SESSION_COOKIE_SAMESITE = "Lax"
+# CSRF and cookie security settings. HTTPS deployments should leave the secure
+# defaults enabled; direct HTTP/IP deployments can opt out through env vars.
+CSRF_COOKIE_SECURE = _env_bool("CSRF_COOKIE_SECURE", not DEBUG)
+SESSION_COOKIE_SECURE = _env_bool("SESSION_COOKIE_SECURE", not DEBUG)
+CSRF_COOKIE_HTTPONLY = _env_bool("CSRF_COOKIE_HTTPONLY", False)
+SESSION_COOKIE_HTTPONLY = _env_bool("SESSION_COOKIE_HTTPONLY", True)
+CSRF_COOKIE_SAMESITE = os.getenv("CSRF_COOKIE_SAMESITE", "Lax")
+SESSION_COOKIE_SAMESITE = os.getenv("SESSION_COOKIE_SAMESITE", "Lax")
+USE_X_FORWARDED_HOST = _env_bool("USE_X_FORWARDED_HOST", False)
+if _env_bool("USE_X_FORWARDED_PROTO", False):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 LOGGING = {
     "version": 1,

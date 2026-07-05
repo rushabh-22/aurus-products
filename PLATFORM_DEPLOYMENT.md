@@ -29,7 +29,11 @@ DJANGO_SECRET_KEY=<strong-secret>
 ALLOWED_HOSTS=api.yourdomain.com,localhost,127.0.0.1
 CORS_ALLOW_ALL_ORIGINS=False
 CORS_ALLOWED_ORIGINS=https://admin.yourdomain.com,https://concord.yourdomain.com,https://nexus.yourdomain.com,https://provenza.yourdomain.com
-CSRF_TRUSTED_ORIGINS=https://admin.yourdomain.com,https://concord.yourdomain.com,https://nexus.yourdomain.com,https://provenza.yourdomain.com
+CSRF_TRUSTED_ORIGINS=https://api.yourdomain.com,https://admin.yourdomain.com,https://concord.yourdomain.com,https://nexus.yourdomain.com,https://provenza.yourdomain.com
+CSRF_COOKIE_SECURE=True
+SESSION_COOKIE_SECURE=True
+USE_X_FORWARDED_PROTO=True
+USE_X_FORWARDED_HOST=True
 DATABASE_URL=postgresql://<user>:<password>@db:5432/<database>
 REDIS_URL=redis://redis:6379/0
 CHANNEL_LAYERS_REDIS_URL=redis://redis:6379/2
@@ -45,6 +49,8 @@ STRIPE_PUBLISHABLE_KEY=<stripe-publishable>
 GOOGLE_DRIVE_CLIENT_ID=<google-client-id>
 GOOGLE_DRIVE_CLIENT_SECRET=<google-client-secret>
 ```
+
+If you are accessing the backend directly over HTTP by server IP, use `http://YOUR_SERVER_IP:8120` in `CSRF_TRUSTED_ORIGINS` and set `CSRF_COOKIE_SECURE=False` and `SESSION_COOKIE_SECURE=False`. Keep both cookie settings `True` when serving through HTTPS.
 
 Start the whole platform:
 
